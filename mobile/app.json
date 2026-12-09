@@ -1,0 +1,56 @@
+{
+  "expo": {
+    "name": "BSS UINSA",
+    "slug": "bss-uinsa",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "bssuinsa",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "id.ac.uinsa.febi.bss",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#ECEBE7",
+        "foregroundImage": "./assets/images/android-icon-foreground.png"
+      },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.INTERNET"
+      ],
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.RECORD_AUDIO"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#ECEBE7",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 140
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "BSS UINSA memerlukan izin galeri untuk melampirkan bukti pendaftaran.",
+          "cameraPermission": "BSS UINSA memerlukan izin kamera untuk memfoto bukti pendaftaran.",
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}
