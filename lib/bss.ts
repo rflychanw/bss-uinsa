@@ -13,57 +13,36 @@
 import { catatSetoranTerakhirAkun, semuaAkun } from "./auth";
 import { hasSupabaseEnv } from "./supabase/client";
 import { getSupabaseStore } from "./supabase/store";
+import {
+  buatLinkWaPenarikanBendahara,
+  formatMetodePenarikan,
+  MINIMAL_PENARIKAN_NONTUNAI_RP,
+  MINIMAL_PENARIKAN_RP,
+  minimalPenarikanUntukMetode,
+  WA_BENDAHARA_NOMOR,
+  type MetodePenarikan,
+  type Status,
+  type StatusSetoran,
+  type StatusVerifikasiSetoran,
+} from "../shared/aturan";
+import { jt, kg, kg0, rp } from "../shared/format";
 
-export type StatusSetoran = "belum_terjual" | "disalurkan";
-export type StatusVerifikasiSetoran = "menunggu_verifikasi" | "terverifikasi";
-export type Status = "selesai" | "menunggu";
-export type MetodePenarikan = "tunai" | "bank" | "ewallet" | "transfer";
-
-export const MINIMAL_PENARIKAN_RP = 2000;
-export const MINIMAL_PENARIKAN_NONTUNAI_RP = 10000;
-export const WA_BENDAHARA_NOMOR = "6282142877426";
-
-export function minimalPenarikanUntukMetode(metode: MetodePenarikan): number {
-  return metode === "tunai"
-    ? MINIMAL_PENARIKAN_RP
-    : MINIMAL_PENARIKAN_NONTUNAI_RP;
-}
-
-export function buatLinkWaPenarikanBendahara(data: {
-  id: string;
-  nomorNasabah: string;
-  namaNasabah: string;
-  nominal: number;
-  metode: MetodePenarikan;
-  tujuan: string;
-  tanggal: string;
-  catatan?: string;
-}): string {
-  const labelMetode =
-    data.metode === "tunai"
-      ? "Tunai di Pos Jaga"
-      : data.metode === "ewallet"
-      ? "E-Wallet"
-      : "Transfer Bank";
-
-  const lines = [
-    "Assalamu'alaikum Ibu/Bapak Bendahara BSS UINSA,",
-    "",
-    "Saya mengajukan *Pencairan Saldo Tabungan Sampah* dengan rincian berikut:",
-    `- No. Pengajuan: ${data.id}`,
-    `- Nama Nasabah: ${data.namaNasabah} (${data.nomorNasabah})`,
-    `- Nominal Pencairan: Rp ${Math.round(data.nominal).toLocaleString("id-ID")}`,
-    `- Metode: ${labelMetode}`,
-    `- Tujuan: ${data.tujuan}`,
-    `- Tanggal: ${data.tanggal}`,
-  ];
-  if (data.catatan && data.catatan.trim()) {
-    lines.push(`- Catatan: ${data.catatan.trim()}`);
-  }
-  lines.push("", "Mohon dibantu verifikasi dan proses pencairannya. Terima kasih.");
-
-  return `https://wa.me/${WA_BENDAHARA_NOMOR}?text=${encodeURIComponent(lines.join("\n"))}`;
-}
+export {
+  buatLinkWaPenarikanBendahara,
+  formatMetodePenarikan,
+  jt,
+  kg,
+  kg0,
+  MINIMAL_PENARIKAN_NONTUNAI_RP,
+  MINIMAL_PENARIKAN_RP,
+  minimalPenarikanUntukMetode,
+  rp,
+  WA_BENDAHARA_NOMOR,
+  type MetodePenarikan,
+  type Status,
+  type StatusSetoran,
+  type StatusVerifikasiSetoran,
+};
 
 export type PenarikanUang = {
   id: string;
@@ -180,23 +159,6 @@ export type BatchPenjualanPengepul = {
   daftarSetoranId: string[];
   penyaluran: PenyaluranPerNasabah[];
 };
-
-/* ----------------------------------------------------------- format helper */
-
-export const rp = (n: number) => `Rp ${Math.round(n).toLocaleString("id-ID")}`;
-
-export const jt = (n: number) =>
-  `Rp ${(n / 1_000_000).toLocaleString("id-ID", {
-    maximumFractionDigits: 2,
-  })} jt`;
-
-export const kg = (n: number) =>
-  `${n.toLocaleString("id-ID", {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 2,
-  })} kg`;
-
-export const kg0 = (n: number) => `${Math.round(n).toLocaleString("id-ID")} kg`;
 
 /* ------------------------------------------- Master Jenis Sampah & Pricelist Resmi BSS */
 
@@ -745,12 +707,6 @@ const PRICELIST_KEY = "bss:pricelist:v4";
 const SETORAN_KEY = "bss:setoran:v3";
 
 const adaJendela = () => typeof window !== "undefined";
-
-export function formatMetodePenarikan(metode: MetodePenarikan): string {
-  if (metode === "tunai") return "Tunai di Pos Jaga";
-  if (metode === "ewallet") return "Saldo E-Wallet";
-  return "Transfer Bank";
-}
 
 export function getDaftarPenarikan(): PenarikanUang[] {
   if (hasSupabaseEnv() && adaJendela() && getSupabaseStore().ready) {

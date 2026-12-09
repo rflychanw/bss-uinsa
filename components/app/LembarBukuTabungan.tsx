@@ -211,6 +211,8 @@ export default function LembarBukuTabungan({
           sandiTarik = "TRK · E-Wallet";
         } else if (p.metode === "bank") {
           sandiTarik = "TRK · Transfer Bank";
+        } else if (p.metode === "donasi") {
+          sandiTarik = "TRK · Donasi ke BSS";
         }
 
         const parafPetugas = p.petugas

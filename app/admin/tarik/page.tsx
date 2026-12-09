@@ -119,7 +119,12 @@ export default function TarikTunaiAdminPage() {
 
   const totalNonTunai = useMemo(() => {
     return daftar
-      .filter((d) => d.metode !== "tunai" && d.status === "selesai")
+      .filter(
+        (d) =>
+          d.metode !== "tunai" &&
+          d.metode !== "donasi" &&
+          d.status === "selesai"
+      )
       .reduce((acc, curr) => acc + curr.nominal, 0);
   }, [daftar]);
 
@@ -384,7 +389,7 @@ export default function TarikTunaiAdminPage() {
                         <td>
                           <span
                             className={`dsh__chip ${
-                              item.metode === "tunai"
+                              item.metode === "tunai" || item.metode === "donasi"
                                 ? "dsh__chip--amber"
                                 : "dsh__chip--green"
                             }`}

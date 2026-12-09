@@ -9,6 +9,13 @@ import { hasSupabaseEnv } from "./lib/supabase/client";
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
+  if (
+    request.nextUrl.pathname.startsWith("/api/") &&
+    request.headers.get("authorization")
+  ) {
+    return response;
+  }
+
   if (!hasSupabaseEnv()) {
     return response;
   }

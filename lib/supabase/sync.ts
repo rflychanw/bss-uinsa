@@ -28,25 +28,19 @@ import type {
   VSaldoNasabahRow,
 } from "./types";
 
+import {
+  formatTanggalIndo,
+  formatTanggalJamIndo,
+  toIsoWibStartOfDay,
+  toYmdWib,
+} from "../../shared/format";
+
+export { formatTanggalIndo, formatTanggalJamIndo };
+
 const EMAIL_ALIASES: Record<string, string> = {
   "petugas@bss.test": "ahmadfauzigmail@petugas.com",
   "bendahara@bss.test": "sitinurhalizagmail@bendahara.com",
 };
-
-const BULAN_SHORT = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "Mei",
-  "Jun",
-  "Jul",
-  "Agu",
-  "Sep",
-  "Okt",
-  "Nov",
-  "Des",
-];
 
 const BULAN_INDO_MAP: Record<string, number> = {
   jan: 0,
@@ -79,49 +73,6 @@ const BULAN_INDO_MAP: Record<string, number> = {
   desember: 11,
   dec: 11,
 };
-
-export function formatTanggalIndo(iso?: string | null): string {
-  if (!iso) return "-";
-  const d = new Date(iso);
-  if (isNaN(d.getTime())) return "-";
-  const dd = String(d.getDate()).padStart(2, "0");
-  const mm = BULAN_SHORT[d.getMonth()] || "Jan";
-  const yyyy = d.getFullYear();
-  return `${dd} ${mm} ${yyyy}`;
-}
-
-export function formatTanggalJamIndo(iso?: string | null): string {
-  if (!iso) return "-";
-  const d = new Date(iso);
-  if (isNaN(d.getTime())) return "-";
-  const tgl = formatTanggalIndo(iso);
-  const hh = String(d.getHours()).padStart(2, "0");
-  const mi = String(d.getMinutes()).padStart(2, "0");
-  return `${tgl}, ${hh}:${mi}`;
-}
-
-function toYmdWib(iso?: string | null): string {
-  if (!iso) return "";
-  const d = new Date(iso);
-  if (isNaN(d.getTime())) return "";
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Jakarta",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(d);
-  const y = parts.find((p) => p.type === "year")?.value;
-  const m = parts.find((p) => p.type === "month")?.value;
-  const day = parts.find((p) => p.type === "day")?.value;
-  return y && m && day ? `${y}-${m}-${day}` : "";
-}
-
-function toIsoWibStartOfDay(ymd?: string): string {
-  if (ymd && /^\d{4}-\d{2}-\d{2}$/.test(ymd.trim())) {
-    return new Date(`${ymd.trim()}T00:00:00+07:00`).toISOString();
-  }
-  return new Date().toISOString();
-}
 
 function parseDateSafe(tgl?: string | null): Date | null {
   if (!tgl) return null;
@@ -989,14 +940,12 @@ export async function tambahBanyakSetoranSupabase(
   }
 
   const nowIso = new Date().toISOString();
-  const randSuffix = Date.now().toString().slice(-4);
-  const rows = items.map((it, idx) => {
+  const rows = items.map((it) => {
     const jenis = store.jenisByKode[it.jenisKode];
     if (!jenis) {
       throw new Error(`Kode sampah ${it.jenisKode} tidak ditemukan di server.`);
     }
     return {
-      no_transaksi: `S-${randSuffix}${idx + 1}`,
       nasabah_id: nasabahRow.id,
       petugas_id: store.sesi!.dbId,
       jenis_sampah_id: jenis.jenis_sampah_id,
@@ -1018,13 +967,16 @@ export async function tambahBanyakSetoranSupabase(
   });
 
   const supabase = createSupabaseBrowserClient();
-  const { error } = await supabase.from("setoran_nasabah").insert(rows);
+  const { data: insertedRows, error } = await supabase
+    .from("setoran_nasabah")
+    .insert(rows)
+    .select("no_transaksi");
   if (error) {
     return { ok: false, pesan: error.message };
   }
 
   await sinkronkanDataSupabase(true);
-  return { ok: true, count: rows.length };
+  return { ok: true, count: insertedRows?.length ?? rows.length };
 }
 
 export async function verifikasiSetoranSupabase(
@@ -1068,28 +1020,32 @@ export async function tambahPenarikanSupabase(input: {
     return { ok: false, pesan: "Rekening nasabah tidak ditemukan." };
   }
 
-  const noPenarikan = `TRK-${Date.now().toString().slice(-5)}`;
   const statusFinal = input.status === "selesai" ? "selesai" : "menunggu";
   const metodeDb = input.metode === "transfer" ? "bank" : input.metode;
   const nowIso = new Date().toISOString();
 
   const supabase = createSupabaseBrowserClient();
-  const { error } = await supabase.from("penarikan_saldo").insert({
-    no_penarikan: noPenarikan,
-    nasabah_id: nasabahRow.id,
-    validator_id: statusFinal === "selesai" ? store.sesi?.dbId || null : null,
-    nominal: input.nominal,
-    metode: metodeDb,
-    tujuan_pencairan: input.tujuan,
-    catatan: input.catatan || null,
-    status: statusFinal,
-    tanggal_pengajuan: nowIso,
-    tanggal_validasi: statusFinal === "selesai" ? nowIso : null,
-  });
+  const { data: insertedPenarikan, error } = await supabase
+    .from("penarikan_saldo")
+    .insert({
+      nasabah_id: nasabahRow.id,
+      validator_id: statusFinal === "selesai" ? store.sesi?.dbId || null : null,
+      nominal: input.nominal,
+      metode: metodeDb,
+      tujuan_pencairan: input.tujuan,
+      catatan: input.catatan || null,
+      status: statusFinal,
+      tanggal_pengajuan: nowIso,
+      tanggal_validasi: statusFinal === "selesai" ? nowIso : null,
+    })
+    .select("no_penarikan")
+    .single();
 
-  if (error) return { ok: false, pesan: error.message };
+  if (error || !insertedPenarikan) {
+    return { ok: false, pesan: error?.message || "Gagal mencatat penarikan." };
+  }
   await sinkronkanDataSupabase(true);
-  return { ok: true, id: noPenarikan };
+  return { ok: true, id: insertedPenarikan.no_penarikan };
 }
 
 export async function validasiPenarikanSupabase(

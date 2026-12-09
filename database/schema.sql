@@ -78,7 +78,7 @@ DO $$ BEGIN
 EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 DO $$ BEGIN
-  CREATE TYPE public.metode_penarikan_type AS ENUM ('tunai', 'bank', 'ewallet');
+  CREATE TYPE public.metode_penarikan_type AS ENUM ('tunai', 'bank', 'ewallet', 'donasi');
 EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 DO $$ BEGIN
@@ -113,6 +113,7 @@ CREATE TABLE IF NOT EXISTS public.users (
   is_email_verified boolean NOT NULL DEFAULT false,
   role              public.role_type NOT NULL DEFAULT 'nasabah',
   is_active         boolean NOT NULL DEFAULT true,
+  deleted_at        timestamptz,
   created_at        timestamptz NOT NULL DEFAULT NOW(),
   updated_at        timestamptz NOT NULL DEFAULT NOW(),
 
@@ -212,13 +213,17 @@ CREATE TRIGGER on_auth_user_created
   FOR EACH ROW
   EXECUTE FUNCTION private.handle_new_auth_user();
 
+CREATE SEQUENCE IF NOT EXISTS public.seq_no_buku_tabungan START WITH 211 INCREMENT BY 1;
+CREATE SEQUENCE IF NOT EXISTS public.seq_no_transaksi_setoran START WITH 1 INCREMENT BY 1;
+CREATE SEQUENCE IF NOT EXISTS public.seq_no_penarikan START WITH 1 INCREMENT BY 1;
+
 -- -----------------------------------------------------------------------------
 -- 4. TABEL NASABAH
 -- -----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.nasabah (
   id                   uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id              uuid NOT NULL UNIQUE REFERENCES public.users(id) ON DELETE CASCADE,
-  no_buku_tabungan     varchar(50) NOT NULL UNIQUE,
+  no_buku_tabungan     varchar(50) NOT NULL UNIQUE DEFAULT ('BSS-' || lpad(nextval('public.seq_no_buku_tabungan')::text, 4, '0')),
   no_hp                varchar(20),
   rekening_pencairan   varchar(100),
   metode_bayar_daftar  public.metode_bayar_daftar_type NOT NULL DEFAULT 'qris',
@@ -307,7 +312,7 @@ CREATE TABLE IF NOT EXISTS public.riwayat_tahapan_penjualan (
 -- -----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.setoran_nasabah (
   id                      uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  no_transaksi            varchar(50) NOT NULL UNIQUE,
+  no_transaksi            varchar(50) NOT NULL UNIQUE DEFAULT ('ST-' || lpad(nextval('public.seq_no_transaksi_setoran')::text, 7, '0')),
   nasabah_id              uuid NOT NULL REFERENCES public.nasabah(id) ON DELETE CASCADE,
   petugas_id              uuid NOT NULL REFERENCES public.users(id) ON DELETE RESTRICT,
   jenis_sampah_id         uuid NOT NULL REFERENCES public.jenis_sampah(id) ON DELETE RESTRICT,
@@ -351,7 +356,7 @@ CREATE TABLE IF NOT EXISTS public.penyaluran_nasabah (
 -- -----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.penarikan_saldo (
   id                uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  no_penarikan      varchar(50) NOT NULL UNIQUE,
+  no_penarikan      varchar(50) NOT NULL UNIQUE DEFAULT ('TRK-' || lpad(nextval('public.seq_no_penarikan')::text, 7, '0')),
   nasabah_id        uuid NOT NULL REFERENCES public.nasabah(id) ON DELETE CASCADE,
   validator_id      uuid REFERENCES public.users(id) ON DELETE SET NULL,
   nominal           numeric(12, 2) NOT NULL,
@@ -364,7 +369,7 @@ CREATE TABLE IF NOT EXISTS public.penarikan_saldo (
   created_at        timestamptz NOT NULL DEFAULT NOW(),
   updated_at        timestamptz NOT NULL DEFAULT NOW(),
 
-  CONSTRAINT chk_nominal_penarikan CHECK (nominal >= 2000)
+  CONSTRAINT chk_nominal_penarikan CHECK (nominal > 0 AND (metode::text = 'donasi' OR nominal >= 2000))
 );
 
 -- -----------------------------------------------------------------------------
@@ -1051,3 +1056,92 @@ GRANT USAGE ON SCHEMA public TO anon, authenticated;
 GRANT SELECT ON public.jenis_sampah, public.pricelist, public.v_pricelist_aktif TO anon;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;
 GRANT SELECT ON public.v_pricelist_aktif, public.v_saldo_dan_keaktifan_nasabah TO authenticated;
+GRANT USAGE, SELECT ON SEQUENCE public.seq_no_buku_tabungan, public.seq_no_transaksi_setoran, public.seq_no_penarikan TO authenticated;
+
+-- -----------------------------------------------------------------------------
+-- 19. RPC RINGKASAN BENDAHARA
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.ringkasan_bendahara()
+RETURNS jsonb
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_role text;
+  v_kewajiban_wadiah numeric(14, 2);
+  v_total_nasabah bigint;
+  v_nasabah_aktif bigint;
+  v_nasabah_menunggu bigint;
+  v_stok_gudang_kg numeric(14, 3);
+  v_estimasi_gudang_rp numeric(14, 2);
+  v_total_berat_terkelola_kg numeric(14, 3);
+  v_kas_operasional_bss numeric(14, 2);
+  v_penarikan_menunggu_jumlah bigint;
+  v_penarikan_menunggu_rp numeric(14, 2);
+  v_setoran_menunggu_jumlah bigint;
+  v_setoran_menunggu_rp numeric(14, 2);
+BEGIN
+  v_role := COALESCE(private.current_user_role()::text, '');
+  IF v_role NOT IN ('bendahara', 'admin') THEN
+    RAISE EXCEPTION 'Akses ditolak: hanya bendahara atau admin yang dapat mengakses ringkasan keuangan.';
+  END IF;
+
+  SELECT
+    COALESCE(SUM(saldo_akhir), 0),
+    COUNT(*),
+    COUNT(*) FILTER (WHERE status_pendaftaran = 'aktif'),
+    COUNT(*) FILTER (WHERE status_pendaftaran = 'menunggu')
+  INTO
+    v_kewajiban_wadiah,
+    v_total_nasabah,
+    v_nasabah_aktif,
+    v_nasabah_menunggu
+  FROM public.nasabah;
+
+  SELECT
+    COALESCE(SUM(berat_kg) FILTER (WHERE status_penjualan = 'belum_terjual'), 0),
+    COALESCE(SUM(estimasi_nilai_total) FILTER (WHERE status_penjualan = 'belum_terjual'), 0),
+    COALESCE(SUM(berat_kg), 0),
+    COUNT(*) FILTER (WHERE status_verifikasi = 'menunggu_verifikasi'),
+    COALESCE(SUM(estimasi_nilai_total) FILTER (WHERE status_verifikasi = 'menunggu_verifikasi'), 0)
+  INTO
+    v_stok_gudang_kg,
+    v_estimasi_gudang_rp,
+    v_total_berat_terkelola_kg,
+    v_setoran_menunggu_jumlah,
+    v_setoran_menunggu_rp
+  FROM public.setoran_nasabah;
+
+  SELECT COALESCE(SUM(selisih_kas_bss), 0)
+  INTO v_kas_operasional_bss
+  FROM public.penjualan_pengepul;
+
+  SELECT
+    COUNT(*) FILTER (WHERE status = 'menunggu'),
+    COALESCE(SUM(nominal) FILTER (WHERE status = 'menunggu'), 0)
+  INTO
+    v_penarikan_menunggu_jumlah,
+    v_penarikan_menunggu_rp
+  FROM public.penarikan_saldo;
+
+  RETURN jsonb_build_object(
+    'kewajiban_wadiah', v_kewajiban_wadiah,
+    'total_nasabah', v_total_nasabah,
+    'nasabah_aktif', v_nasabah_aktif,
+    'nasabah_menunggu', v_nasabah_menunggu,
+    'stok_gudang_kg', v_stok_gudang_kg,
+    'estimasi_gudang_rp', v_estimasi_gudang_rp,
+    'total_berat_terkelola_kg', v_total_berat_terkelola_kg,
+    'kas_operasional_bss', v_kas_operasional_bss,
+    'penarikan_menunggu_jumlah', v_penarikan_menunggu_jumlah,
+    'penarikan_menunggu_rp', v_penarikan_menunggu_rp,
+    'setoran_menunggu_jumlah', v_setoran_menunggu_jumlah,
+    'setoran_menunggu_rp', v_setoran_menunggu_rp
+  );
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.ringkasan_bendahara() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.ringkasan_bendahara() TO authenticated;

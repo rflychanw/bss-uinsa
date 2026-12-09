@@ -32,18 +32,6 @@ function parseDataUrl(input?: string): ParsedDataUrl | null {
   return { buffer, contentType, ext };
 }
 
-function nextBookNumber(existing: { no_buku_tabungan: string }[]): string {
-  let maxNum = 210;
-  for (const row of existing) {
-    const match = row.no_buku_tabungan?.match(/(\d+)/);
-    if (match) {
-      const n = parseInt(match[1], 10);
-      if (n > maxNum) maxNum = n;
-    }
-  }
-  return `BSS-${String(maxNum + 1).padStart(4, "0")}`;
-}
-
 export async function POST(request: Request) {
   let admin: ReturnType<typeof createSupabaseAdminClient>;
   try {
@@ -156,15 +144,6 @@ export async function POST(request: Request) {
     );
   }
 
-  // Generate nomor buku tabungan berikutnya
-  const { data: existingBooks } = await admin
-    .from("nasabah")
-    .select("no_buku_tabungan");
-
-  const noBuku = nextBookNumber(
-    (existingBooks as { no_buku_tabungan: string }[]) || []
-  );
-
   const usernameBase = email
     .split("@")[0]
     .replace(/[^a-z0-9._-]/gi, "")
@@ -237,27 +216,30 @@ export async function POST(request: Request) {
     ]);
 
     const nowIso = new Date().toISOString();
-    const { error: nasabahErr } = await admin.from("nasabah").insert({
-      user_id: userId,
-      no_buku_tabungan: noBuku,
-      no_hp: body.noHp?.trim() || null,
-      metode_bayar_daftar: metodeBayar,
-      status_pendaftaran: "menunggu",
-      bukti_bayar_url: buktiBayarPath,
-      bukti_ig_bss_url: buktiBssPath,
-      bukti_ig_lab_url: buktiLabPath,
-      tanggal_upload_bukti:
-        buktiBayarPath || buktiBssPath || buktiLabPath ? nowIso : null,
-      terakhir_setor_at: null,
-    });
+    const { data: insertedNasabah, error: nasabahErr } = await admin
+      .from("nasabah")
+      .insert({
+        user_id: userId,
+        no_hp: body.noHp?.trim() || null,
+        metode_bayar_daftar: metodeBayar,
+        status_pendaftaran: "menunggu",
+        bukti_bayar_url: buktiBayarPath,
+        bukti_ig_bss_url: buktiBssPath,
+        bukti_ig_lab_url: buktiLabPath,
+        tanggal_upload_bukti:
+          buktiBayarPath || buktiBssPath || buktiLabPath ? nowIso : null,
+        terakhir_setor_at: null,
+      })
+      .select("no_buku_tabungan")
+      .single();
 
-    if (nasabahErr) {
-      throw new Error(nasabahErr.message);
+    if (nasabahErr || !insertedNasabah) {
+      throw new Error(nasabahErr?.message || "Gagal membuat rekening nasabah.");
     }
 
     return NextResponse.json({
       ok: true,
-      nomor: noBuku,
+      nomor: insertedNasabah.no_buku_tabungan,
       email,
       nama,
       statusVerifikasi: "menunggu",

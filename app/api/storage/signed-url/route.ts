@@ -1,17 +1,13 @@
 import { NextResponse } from "next/server";
 import {
   createSupabaseAdminClient,
-  createSupabaseServerClient,
+  createSupabaseClientForRequest,
 } from "@/lib/supabase/server";
 
 const BUCKET_BUKTI = "bukti-pendaftaran";
 
 export async function POST(request: Request) {
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-    error: authErr,
-  } = await supabase.auth.getUser();
+  const { user, authError: authErr } = await createSupabaseClientForRequest(request);
 
   if (authErr || !user) {
     return NextResponse.json(

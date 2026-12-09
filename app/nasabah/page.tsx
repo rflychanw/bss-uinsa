@@ -249,6 +249,8 @@ export default function DashboardNasabah() {
         judul:
           p.metode === "tunai"
             ? "Tarik Tunai di Pos Jaga"
+            : p.metode === "donasi"
+            ? "Donasi ke BSS"
             : p.tujuan || "Pencairan Non-Tunai",
         sub: `${p.tanggal} · ${p.id}`,
         nominal: p.nominal,

@@ -19,6 +19,7 @@
     "@types/node": "26.6.6",
     "@types/react": "19.3.0",
     "@types/react-dom": "^19.3.0",
+    "supabase": "^3.5.0",
     "typescript": "7.0.2"
   }
 }
