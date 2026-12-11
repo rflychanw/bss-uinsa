@@ -1,11 +1,13 @@
+import { Ionicons } from "@expo/vector-icons";
 import { FlashList } from "@shopify/flash-list";
 import { formatTanggalIndo, kg, rp } from "@shared/format";
 import type { StatusTahapanType } from "@shared/types";
+import { router } from "expo-router";
 import React, { useMemo } from "react";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useBatchPengepulInfinite } from "../../../features/nasabah/queries";
-import { useSesi } from "../../../providers/SesiProvider";
+import { useBatchPengepulInfinite } from "../../features/nasabah/queries";
+import { useSesi } from "../../providers/SesiProvider";
 import {
   ErrorState,
   Kartu,
@@ -16,7 +18,7 @@ import {
   spasi,
   teks,
   warna,
-} from "../../../ui";
+} from "../../ui";
 
 const TAHAPAN_URUTAN = [
   "1. Sampah Terkumpul",
@@ -66,6 +68,14 @@ export default function NasabahPengepulScreen() {
         onEndReachedThreshold={0.4}
         ListHeaderComponent={
           <View style={styles.headerBox}>
+            <Pressable
+              onPress={() => router.back()}
+              style={styles.backRow}
+              hitSlop={8}
+            >
+              <Ionicons name="arrow-back" size={20} color={warna.ink} />
+              <Text style={styles.backTeks}>Kembali</Text>
+            </Pressable>
             <Text style={styles.judul}>Alur Penjualan Pengepul</Text>
             <Text style={styles.sub}>
               Transparansi penjualan sampah ke mitra pengepul dan penyaluran
@@ -169,6 +179,17 @@ const styles = StyleSheet.create({
   headerBox: {
     gap: spasi.md,
     marginBottom: spasi.md,
+  },
+  backRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    minHeight: 36,
+  },
+  backTeks: {
+    fontSize: teks.kecil,
+    fontWeight: "600",
+    color: warna.ink,
   },
   judul: {
     fontSize: teks.judul,

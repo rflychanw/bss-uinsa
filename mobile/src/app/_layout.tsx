@@ -41,7 +41,7 @@ function RootNavigator() {
       targetHref = "/(petugas)";
     } else if (profil.role === "bendahara") {
       targetGroup = "(bendahara)";
-      targetHref = "/(bendahara)";
+      targetHref = "/(bendahara)/(tabs)";
     } else {
       if (!nasabah || nasabah.status_pendaftaran === "menunggu") {
         targetGroup = "menunggu";
@@ -51,7 +51,7 @@ function RootNavigator() {
         targetHref = "/ditolak";
       } else {
         targetGroup = "(nasabah)";
-        targetHref = "/(nasabah)";
+        targetHref = "/(nasabah)/(tabs)";
       }
     }
 

@@ -136,7 +136,7 @@ export default function NasabahBerandaScreen() {
 
       <View style={styles.quickRow}>
         <Pressable
-          onPress={() => router.push("/(nasabah)/harga")}
+          onPress={() => router.push("/(nasabah)/(tabs)/harga")}
           style={styles.quickBtn}
         >
           <Ionicons
@@ -147,7 +147,7 @@ export default function NasabahBerandaScreen() {
           <Text style={styles.quickTeks}>Kalkulator &amp; Harga</Text>
         </Pressable>
         <Pressable
-          onPress={() => router.push("/(nasabah)/akun")}
+          onPress={() => router.push("/(nasabah)/(tabs)/tabungan")}
           style={styles.quickBtn}
         >
           <Ionicons name="book-outline" size={20} color={warna.ink} />
@@ -159,7 +159,7 @@ export default function NasabahBerandaScreen() {
         <View style={styles.cardHead}>
           <Text style={styles.cardJudul}>Aktivitas Terbaru</Text>
           <Pressable
-            onPress={() => router.push("/(nasabah)/riwayat")}
+            onPress={() => router.push("/(nasabah)/(tabs)/riwayat")}
             hitSlop={8}
           >
             <Text style={styles.link}>Lihat Semua</Text>
@@ -214,6 +214,29 @@ export default function NasabahBerandaScreen() {
           </View>
         )}
       </Kartu>
+
+      <Pressable onPress={() => router.push("/(nasabah)/pengepul")}>
+        <Kartu>
+          <View style={styles.pengepulRow}>
+            <Ionicons
+              name="git-branch-outline"
+              size={22}
+              color={warna.greenDeep}
+            />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={styles.pengepulJudul}>Alur Penjualan Pengepul</Text>
+              <Text style={styles.rowSub}>
+                Pantau batch penjualan ke pengepul &amp; penyaluran hasil
+              </Text>
+            </View>
+            <Ionicons
+              name="chevron-forward"
+              size={18}
+              color={warna.inkMuted}
+            />
+          </View>
+        </Kartu>
+      </Pressable>
 
       <TarikSaldoModal
         tampil={bukaTarik}
@@ -376,5 +399,15 @@ const styles = StyleSheet.create({
   },
   amberTeks: {
     color: warna.amberDeep,
+  },
+  pengepulRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spasi.md,
+  },
+  pengepulJudul: {
+    fontSize: teks.body,
+    fontWeight: "700",
+    color: warna.ink,
   },
 });

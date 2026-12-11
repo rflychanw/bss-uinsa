@@ -45,7 +45,7 @@ export default function BendaharaRingkasanScreen() {
         </Kartu>
       ) : d ? (
         <>
-          <Pressable onPress={() => router.push("/(bendahara)/nasabah")}>
+          <Pressable onPress={() => router.push("/(bendahara)/(tabs)/nasabah")}>
             <Kartu varian="hijau">
               <Lencana teksLabel="Akad Wadiah" varian="hijau" />
               <Text style={styles.label}>Kewajiban Tabungan Nasabah</Text>
@@ -61,7 +61,7 @@ export default function BendaharaRingkasanScreen() {
 
           <View style={styles.grid2}>
             <Pressable
-              onPress={() => router.push("/(bendahara)/penarikan")}
+              onPress={() => router.push("/(bendahara)/(tabs)/penarikan")}
               style={styles.gridItem}
             >
               <Kartu
@@ -78,7 +78,7 @@ export default function BendaharaRingkasanScreen() {
             </Pressable>
 
             <Pressable
-              onPress={() => router.push("/(bendahara)/setoran")}
+              onPress={() => router.push("/(bendahara)/(tabs)/setoran")}
               style={styles.gridItem}
             >
               <Kartu

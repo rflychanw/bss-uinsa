@@ -9,7 +9,7 @@
 | Bundle Android (`npx expo export --platform android`) | Lolos | 1593 modul ter-bundle ke Hermes (`.hbc` 4,5 MB) |
 | Kesehatan proyek (`npx expo-doctor`) | 19/20 lolos | 1 peringatan versi patch SDK 58 terbaru di npm sengaja tidak di-upgrade agar cocok dengan hasil uji emulator |
 | Build web (`npm run build` di root) | Lolos | Semua halaman & route `/api/akun/hapus` ter-build dan live di `https://bss-uinsa.vercel.app` |
-| Build release APK lokal (`gradlew assembleRelease`) | Lolos | `mobile/android/app/build/outputs/apk/release/BSS-UINSA-v1.0.0.apk` (**52,79 MB** / 55.355.021 byte, arsitektur `armeabi-v7a` + `arm64-v8a`), tanda tangan rilis V2 terverifikasi `apksigner` (`CN=BSS FEBI UINSA`) |
+| Build release APK lokal (`gradlew assembleRelease`) | Lolos | `mobile/android/app/build/outputs/apk/release/BSS-UINSA-v1.0.0.apk` (**52,8 MB** / 55.361.501 byte, arsitektur `armeabi-v7a` + `arm64-v8a`), tanda tangan rilis V2 terverifikasi `apksigner` (`CN=BSS FEBI UINSA`) |
 | Pemeriksaan kunci rahasia di `mobile/` | Lolos | Tidak ada `service_role` di kode maupun `.env` |
 | Uji RLS database (`docs/android/uji_rls.md`) | Lolos | 6/6 pembatasan nasabah lolos; perilaku petugas tercatat |
 | Uji API Fase 1 (`verify_fase1.mjs`) | Lolos | 10/10 skenario (`/api/daftar`, `/api/storage/signed-url`, 4 kasus `/api/akun/hapus`) |
@@ -20,7 +20,9 @@
 Diuji pada **Android Emulator API 34 (`bss_pixel`, RAM `2560 MB`, GPU SwiftShader)** memakai build rilis `x86_64` dari kode & konfigurasi yang sama (karena `SoLoader` dengan `extractNativeLibs=false` pada APK universal ARM membutuhkan `lib/x86_64` saat berjalan di host emulator `x86_64`), terhubung langsung ke `https://bss-uinsa.vercel.app` dan Supabase produksi, lalu seluruh data uji dibersihkan kembali.
 
 > [!NOTE]
-> **Bug navigasi ditemukan & diperbaiki saat uji emulator:** pada `expo-router ~58.0.34`, menandai rute dengan `options={{ href: null }}` di dalam `<Tabs>` memicu redirect otomatis kembali ke tab pertama (`Ringkasan`/`Beranda`). Arsitektur `(bendahara)` dan `(nasabah)` sudah diperbarui memakai `<Stack>` membungkus `(tabs)` sehingga `Alur Penjualan Pengepul`, `Master Pricelist`, `Rekap Keuangan`, dan `Hapus Akun` terbuka normal beserta dukungan tombol Back Android; lalu APK universal [BSS-UINSA-v1.0.0.apk](../../mobile/android/app/build/outputs/apk/release/BSS-UINSA-v1.0.0.apk) sudah di-build ulang dengan perbaikan tersebut.
+> **Bug navigasi ditemukan & diperbaiki saat uji emulator:** pada `expo-router ~58.0.34`, menandai rute dengan `options={{ href: null }}` di dalam `<Tabs>` memicu redirect otomatis kembali ke tab pertama (`Ringkasan`/`Beranda`). Arsitektur `(bendahara)` dan `(nasabah)` sudah diperbarui memakai `<Stack>` membungkus `(tabs)` sehingga `Alur Penjualan Pengepul`, `Master Pricelist`, `Rekap Keuangan`, dan `Hapus Akun` terbuka normal beserta dukungan tombol Back Android.
+>
+> **Penyempurnaan navigasi Nasabah (Opsi B):** tab bawah ke-4 Nasabah kini didedikasikan untuk **`Tabungan`** (*Buku Tabungan Digital* dengan ringkasan kredit/debet & mutasi urut nomor), sementara **`Alur Penjualan Pengepul`** dipindah ke rute `<Stack>` yang dibuka dari kartu di `Beranda` maupun menu `Akun`. Rute ketik `expo-router`, `tsc --noEmit`, `expo lint`, uji alur UI di emulator (`FINAL LOGCAT ERRORS: NONE`), dan build ulang APK universal [BSS-UINSA-v1.0.0.apk](../../mobile/android/app/build/outputs/apk/release/BSS-UINSA-v1.0.0.apk) sudah lulus.
 
 | # | Skenario | Hasil yang Diharapkan | Status | Catatan Emulator / Perangkat |
 |---|---|---|---|---|

@@ -1,15 +1,13 @@
+import { Ionicons } from "@expo/vector-icons";
 import {
   MINIMAL_PENARIKAN_NONTUNAI_RP,
   MINIMAL_PENARIKAN_RP,
 } from "@shared/aturan";
-import { formatTanggalIndo, kg, rp } from "@shared/format";
+import { rp } from "@shared/format";
 import { router } from "expo-router";
-import React, { useMemo, useState } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import React, { useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import {
-  useRiwayatPenarikanInfinite,
-  useRiwayatSetoranInfinite,
   useSaldoNasabah,
   useUpdateProfilNasabah,
 } from "../../../features/nasabah/queries";
@@ -37,15 +35,6 @@ export default function NasabahAkunScreen() {
   const saldoQuery = useSaldoNasabah(profil?.id);
   const updateProfil = useUpdateProfilNasabah(profil?.id, nasabah?.id);
 
-  // Buku tabungan digital (hanya mutasi valid/selesai)
-  const [bukaBuku, setBukaBuku] = useState(false);
-  const setoranValidQuery = useRiwayatSetoranInfinite(
-    nasabah?.id,
-    "semua",
-    "terverifikasi"
-  );
-  const penarikanBukuQuery = useRiwayatPenarikanInfinite(nasabah?.id, "semua");
-
   const [draftNama, setDraftNama] = useState<string | null>(null);
   const [draftNoHp, setDraftNoHp] = useState<string | null>(null);
   const [draftRekening, setDraftRekening] = useState<string | null>(null);
@@ -59,45 +48,6 @@ export default function NasabahAkunScreen() {
   const [ubahSandiLoading, setUbahSandiLoading] = useState(false);
 
   const [konfirmasiKeluar, setKonfirmasiKeluar] = useState(false);
-
-  const barisBuku = useMemo(() => {
-    const setor = (setoranValidQuery.data?.pages.flat() ?? []).map((s) => ({
-      uid: `s-${s.id}`,
-      tanggalIso: s.tanggal_setor,
-      ket: `${s.jenis_sampah?.kode_sampah || "STR"} · ${s.jumlah_satuan || kg(Number(s.berat_kg))}`,
-      kredit: Number(s.nilai_realisasi ?? s.estimasi_nilai_total),
-      debet: 0,
-    }));
-    const tarik = (penarikanBukuQuery.data?.pages.flat() ?? [])
-      .filter((p) => p.status === "selesai")
-      .map((p) => ({
-        uid: `p-${p.id}`,
-        tanggalIso: p.tanggal_validasi || p.tanggal_pengajuan,
-        ket: `TRK · ${p.no_penarikan} (${p.metode})`,
-        kredit: 0,
-        debet: Number(p.nominal),
-      }));
-
-    const gabungan = [...setor, ...tarik].sort((a, b) =>
-      a.tanggalIso.localeCompare(b.tanggalIso)
-    );
-    return gabungan.reduce<
-      {
-        uid: string;
-        tanggalIso: string;
-        ket: string;
-        kredit: number;
-        debet: number;
-        no: number;
-        saldo: number;
-      }[]
-    >((acc, row, idx) => {
-      const prevSaldo = idx > 0 ? acc[idx - 1].saldo : 0;
-      const nextSaldo = Math.max(0, prevSaldo + row.kredit - row.debet);
-      acc.push({ ...row, no: idx + 1, saldo: nextSaldo });
-      return acc;
-    }, []);
-  }, [setoranValidQuery.data, penarikanBukuQuery.data]);
 
   const handleSimpanProfil = async () => {
     try {
@@ -151,7 +101,7 @@ export default function NasabahAkunScreen() {
         saldoQuery.refetch();
       }}
     >
-      <Text style={styles.judul}>Akun &amp; Buku Tabungan</Text>
+      <Text style={styles.judul}>Akun &amp; Profil</Text>
 
       <Kartu varian="hijau">
         <View style={styles.headRow}>
@@ -171,12 +121,42 @@ export default function NasabahAkunScreen() {
           Akad Wadiah · Min. Tarik Tunai {rp(MINIMAL_PENARIKAN_RP)} /
           Non-Tunai {rp(MINIMAL_PENARIKAN_NONTUNAI_RP)}
         </Text>
+      </Kartu>
 
-        <Tombol
-          judul="Lihat Lembar Buku Tabungan"
-          varian="sekunder"
-          onPress={() => setBukaBuku(true)}
-        />
+      <Kartu>
+        <Text style={styles.subjudul}>Tabungan &amp; Transparansi</Text>
+
+        <Pressable
+          onPress={() => router.push("/(nasabah)/(tabs)/tabungan")}
+          style={styles.menuRow}
+        >
+          <Ionicons name="book-outline" size={22} color={warna.greenDeep} />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.menuJudul}>Buku Tabungan Digital</Text>
+            <Text style={styles.meta}>
+              Lihat saldo tercatat, kredit, debet, dan mutasi buku
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={warna.inkMuted} />
+        </Pressable>
+
+        <Pressable
+          onPress={() => router.push("/(nasabah)/pengepul")}
+          style={[styles.menuRow, styles.menuLast]}
+        >
+          <Ionicons
+            name="git-branch-outline"
+            size={22}
+            color={warna.greenDeep}
+          />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.menuJudul}>Alur Penjualan Pengepul</Text>
+            <Text style={styles.meta}>
+              Transparansi batch penjualan ke pengepul dan penyaluran hasil
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={warna.inkMuted} />
+        </Pressable>
       </Kartu>
 
       <Kartu>
@@ -245,55 +225,6 @@ export default function NasabahAkunScreen() {
         />
       </Kartu>
 
-      <Modal
-        visible={bukaBuku}
-        animationType="slide"
-        onRequestClose={() => setBukaBuku(false)}
-      >
-        <SafeAreaView style={styles.modalSafe}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.subjudul}>
-              Buku Tabungan ({nasabah?.no_buku_tabungan || "-"})
-            </Text>
-            <Pressable onPress={() => setBukaBuku(false)} hitSlop={10}>
-              <Text style={styles.tutupTeks}>Tutup</Text>
-            </Pressable>
-          </View>
-          <ScrollView contentContainerStyle={styles.bukuScroll}>
-            {barisBuku.length === 0 ? (
-              <Kartu>
-                <Text style={styles.meta}>
-                  Belum ada mutasi terverifikasi pada buku tabungan.
-                </Text>
-              </Kartu>
-            ) : (
-              barisBuku.map((b) => (
-                <View key={b.uid} style={styles.bukuRow}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.bukuKet}>
-                      #{b.no} · {b.ket}
-                    </Text>
-                    <Text style={styles.meta}>
-                      {formatTanggalIndo(b.tanggalIso)}
-                    </Text>
-                  </View>
-                  <View style={{ alignItems: "flex-end" }}>
-                    <Text
-                      style={
-                        b.kredit > 0 ? styles.kreditTeks : styles.debetTeks
-                      }
-                    >
-                      {b.kredit > 0 ? `+${rp(b.kredit)}` : `-${rp(b.debet)}`}
-                    </Text>
-                    <Text style={styles.meta}>Saldo: {rp(b.saldo)}</Text>
-                  </View>
-                </View>
-              ))
-            )}
-          </ScrollView>
-        </SafeAreaView>
-      </Modal>
-
       <Dialog
         tampil={konfirmasiKeluar}
         judul="Keluar dari Akun"
@@ -337,52 +268,22 @@ const styles = StyleSheet.create({
     color: warna.inkSoft,
     lineHeight: 20,
   },
-  modalSafe: {
-    flex: 1,
-    backgroundColor: warna.paper,
-  },
-  modalHeader: {
+  menuRow: {
+    minHeight: 58,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    padding: spasi.lg,
-    backgroundColor: warna.paper2,
+    gap: spasi.md,
+    paddingVertical: spasi.sm,
     borderBottomWidth: 1,
     borderBottomColor: warna.border,
+    borderRadius: radius.sm,
   },
-  tutupTeks: {
+  menuLast: {
+    borderBottomWidth: 0,
+  },
+  menuJudul: {
     fontSize: teks.body,
     fontWeight: "700",
-    color: warna.greenDeep,
-  },
-  bukuScroll: {
-    padding: spasi.lg,
-    gap: spasi.sm,
-  },
-  bukuRow: {
-    backgroundColor: warna.card,
-    borderWidth: 1,
-    borderColor: warna.border,
-    borderRadius: radius.sm,
-    padding: spasi.md,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    gap: spasi.sm,
-  },
-  bukuKet: {
-    fontSize: teks.kecil,
-    fontWeight: "600",
     color: warna.ink,
-  },
-  kreditTeks: {
-    fontSize: teks.kecil,
-    fontWeight: "700",
-    color: warna.greenDeep,
-  },
-  debetTeks: {
-    fontSize: teks.kecil,
-    fontWeight: "700",
-    color: warna.red,
   },
 });

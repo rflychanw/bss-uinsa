@@ -43,11 +43,11 @@ export default function NasabahTabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="pengepul"
+        name="tabungan"
         options={{
-          title: "Pengepul",
+          title: "Tabungan",
           tabBarIcon: ({ color, size }) => (
-            <TabIkon nama="git-branch-outline" size={size} color={color} />
+            <TabIkon nama="book-outline" size={size} color={color} />
           ),
         }}
       />

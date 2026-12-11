@@ -21,6 +21,7 @@ export default function NasabahStackLayout() {
       }}
     >
       <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="pengepul" />
       <Stack.Screen name="hapus-akun" />
     </Stack>
   );
