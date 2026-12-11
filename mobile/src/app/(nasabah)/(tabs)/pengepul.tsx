@@ -4,8 +4,8 @@ import type { StatusTahapanType } from "@shared/types";
 import React, { useMemo } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useBatchPengepulInfinite } from "../../features/nasabah/queries";
-import { useSesi } from "../../providers/SesiProvider";
+import { useBatchPengepulInfinite } from "../../../features/nasabah/queries";
+import { useSesi } from "../../../providers/SesiProvider";
 import {
   ErrorState,
   Kartu,
@@ -16,7 +16,7 @@ import {
   spasi,
   teks,
   warna,
-} from "../../ui";
+} from "../../../ui";
 
 const TAHAPAN_URUTAN = [
   "1. Sampah Terkumpul",

@@ -18,8 +18,8 @@ import {
   useRiwayatSetoranInfinite,
   type PenarikanRingkas,
   type SetoranDenganJenis,
-} from "../../features/nasabah/queries";
-import { useSesi } from "../../providers/SesiProvider";
+} from "../../../features/nasabah/queries";
+import { useSesi } from "../../../providers/SesiProvider";
 import {
   ErrorState,
   Kartu,
@@ -31,7 +31,7 @@ import {
   teks,
   Tombol,
   warna,
-} from "../../ui";
+} from "../../../ui";
 
 const NAMA_BULAN = [
   "Januari",

@@ -17,7 +17,7 @@ import {
   useDaftarNasabahInfinite,
   useDetailMutasiNasabah,
   type NasabahTabunganRow,
-} from "../../features/bendahara/queries";
+} from "../../../features/bendahara/queries";
 import {
   ErrorState,
   Input,
@@ -29,7 +29,7 @@ import {
   spasi,
   teks,
   warna,
-} from "../../ui";
+} from "../../../ui";
 
 export default function BendaharaNasabahScreen() {
   const [cari, setCari] = useState("");

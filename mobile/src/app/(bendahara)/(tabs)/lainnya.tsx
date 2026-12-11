@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import React, { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useSesi } from "../../providers/SesiProvider";
+import { useSesi } from "../../../providers/SesiProvider";
 import {
   Dialog,
   Kartu,
@@ -13,7 +13,7 @@ import {
   teks,
   Tombol,
   warna,
-} from "../../ui";
+} from "../../../ui";
 
 export default function BendaharaLainnyaScreen() {
   const { profil, keluar } = useSesi();

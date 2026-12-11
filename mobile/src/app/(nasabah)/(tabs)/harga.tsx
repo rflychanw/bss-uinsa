@@ -16,7 +16,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { usePricelistAktif } from "../../features/pricelist/queries";
+import { usePricelistAktif } from "../../../features/pricelist/queries";
 import {
   ErrorState,
   Input,
@@ -31,7 +31,7 @@ import {
   teks,
   Tombol,
   warna,
-} from "../../ui";
+} from "../../../ui";
 
 type ItemCalc = {
   uid: string;

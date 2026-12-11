@@ -21,10 +21,10 @@ import {
   usePenarikanBendaharaInfinite,
   useValidasiPenarikan,
   type PenarikanBendaharaItem,
-} from "../../features/bendahara/queries";
-import { useCariNasabahAktif } from "../../features/petugas/queries";
-import { formatPesanError } from "../../lib/pesanError";
-import { useSesi } from "../../providers/SesiProvider";
+} from "../../../features/bendahara/queries";
+import { useCariNasabahAktif } from "../../../features/petugas/queries";
+import { formatPesanError } from "../../../lib/pesanError";
+import { useSesi } from "../../../providers/SesiProvider";
 import {
   Dialog,
   ErrorState,
@@ -40,7 +40,7 @@ import {
   Tombol,
   useToast,
   warna,
-} from "../../ui";
+} from "../../../ui";
 
 type MetodeLangsung = "tunai" | "bank" | "ewallet";
 

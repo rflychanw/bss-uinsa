@@ -3,12 +3,12 @@ import { formatTanggalIndo, kg, rp } from "@shared/format";
 import { router } from "expo-router";
 import React, { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { TarikSaldoModal } from "../../components/TarikSaldoModal";
+import { TarikSaldoModal } from "../../../components/TarikSaldoModal";
 import {
   useAktivitasTerbaru,
   useSaldoNasabah,
-} from "../../features/nasabah/queries";
-import { useSesi } from "../../providers/SesiProvider";
+} from "../../../features/nasabah/queries";
+import { useSesi } from "../../../providers/SesiProvider";
 import {
   ErrorState,
   Kartu,
@@ -21,7 +21,7 @@ import {
   teks,
   Tombol,
   warna,
-} from "../../ui";
+} from "../../../ui";
 
 export default function NasabahBerandaScreen() {
   const { profil, nasabah, refreshProfil } = useSesi();

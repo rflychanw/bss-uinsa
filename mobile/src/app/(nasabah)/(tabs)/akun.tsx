@@ -12,10 +12,10 @@ import {
   useRiwayatSetoranInfinite,
   useSaldoNasabah,
   useUpdateProfilNasabah,
-} from "../../features/nasabah/queries";
-import { formatPesanError } from "../../lib/pesanError";
-import { supabase } from "../../lib/supabase";
-import { useSesi } from "../../providers/SesiProvider";
+} from "../../../features/nasabah/queries";
+import { formatPesanError } from "../../../lib/pesanError";
+import { supabase } from "../../../lib/supabase";
+import { useSesi } from "../../../providers/SesiProvider";
 import {
   Dialog,
   Input,
@@ -28,7 +28,7 @@ import {
   Tombol,
   useToast,
   warna,
-} from "../../ui";
+} from "../../../ui";
 
 export default function NasabahAkunScreen() {
   const { profil, nasabah, refreshProfil, keluar } = useSesi();

@@ -7,9 +7,9 @@ import {
   useSetoranMenungguInfinite,
   useVerifikasiSetoran,
   type SetoranMenungguItem,
-} from "../../features/bendahara/queries";
-import { formatPesanError } from "../../lib/pesanError";
-import { useSesi } from "../../providers/SesiProvider";
+} from "../../../features/bendahara/queries";
+import { formatPesanError } from "../../../lib/pesanError";
+import { useSesi } from "../../../providers/SesiProvider";
 import {
   Dialog,
   ErrorState,
@@ -21,7 +21,7 @@ import {
   Tombol,
   useToast,
   warna,
-} from "../../ui";
+} from "../../../ui";
 
 export default function BendaharaSetoranScreen() {
   const { profil } = useSesi();

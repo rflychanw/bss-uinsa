@@ -2,8 +2,8 @@ import { kg, rp } from "@shared/format";
 import { router } from "expo-router";
 import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useRingkasanBendahara } from "../../features/bendahara/queries";
-import { useSesi } from "../../providers/SesiProvider";
+import { useRingkasanBendahara } from "../../../features/bendahara/queries";
+import { useSesi } from "../../../providers/SesiProvider";
 import {
   ErrorState,
   Kartu,
@@ -14,7 +14,7 @@ import {
   spasi,
   teks,
   warna,
-} from "../../ui";
+} from "../../../ui";
 
 export default function BendaharaRingkasanScreen() {
   const { profil } = useSesi();
