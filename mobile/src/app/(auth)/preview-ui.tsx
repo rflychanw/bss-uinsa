@@ -104,7 +104,7 @@ export default function PreviewUiScreen() {
       <Kartu>
         <ErrorState
           pesan="Contoh tampilan saat gagal memuat data."
-          onCobaLagi={() => tampilkanToast("Mencoba memuat ulang...", "info")}
+          onCobaLagi={() => tampilkanToast("Mencoba memuat ulang…", "info")}
         />
       </Kartu>
 

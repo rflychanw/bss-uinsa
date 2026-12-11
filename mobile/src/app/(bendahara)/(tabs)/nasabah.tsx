@@ -57,7 +57,7 @@ export default function BendaharaNasabahScreen() {
         <Input
           value={cari}
           onChangeText={setCari}
-          placeholder="Cari nama, no. buku, atau email..."
+          placeholder="Cari nama, no. buku, atau email…"
           kiri={
             <Ionicons name="search-outline" size={20} color={warna.inkMuted} />
           }
@@ -341,11 +341,13 @@ const styles = StyleSheet.create({
     fontSize: teks.body,
     fontWeight: "700",
     color: warna.greenDeep,
+    fontVariant: ["tabular-nums"],
   },
   keluarTeks: {
     fontSize: teks.body,
     fontWeight: "700",
     color: warna.red,
+    fontVariant: ["tabular-nums"],
   },
   modalSafe: {
     flex: 1,
@@ -374,6 +376,7 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: "700",
     color: warna.greenDeep,
+    fontVariant: ["tabular-nums"],
   },
   mutasiRow: {
     flexDirection: "row",

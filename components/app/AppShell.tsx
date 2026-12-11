@@ -412,15 +412,6 @@ export default function AppShell({
           type="button"
           onClick={onKeluar}
           className="dsh__logoutbtn"
-          style={{
-            width: "100%",
-            justifyContent: "center",
-            background: "#fff5f5",
-            borderColor: "#f5c2c2",
-            color: "#991b1b",
-            fontWeight: 600,
-            padding: "9px 14px",
-          }}
           aria-label="Logout / Keluar dari akun"
         >
           {LOGOUT_ICON}

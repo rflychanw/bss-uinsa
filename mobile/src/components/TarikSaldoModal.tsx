@@ -10,7 +10,9 @@ import { formatTanggalIndo, rp } from "@shared/format";
 import * as Linking from "expo-linking";
 import React, { useState } from "react";
 import {
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -146,7 +148,7 @@ function TarikSaldoBody({
     const infoTujuan =
       metode === "tunai"
         ? "Tunai di Pos Meja Timbang"
-        : `${provider} — ${nomorTujuan.trim()}`;
+        : `${provider} · ${nomorTujuan.trim()}`;
 
     try {
       const noPenarikan = await mutasi.mutateAsync({
@@ -182,6 +184,10 @@ function TarikSaldoBody({
   };
 
   return (
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
       <SafeAreaView style={styles.safe}>
         <View style={styles.header}>
           <Text style={styles.headerJudul}>Penarikan Saldo Tabungan</Text>
@@ -369,6 +375,7 @@ function TarikSaldoBody({
           )}
         </ScrollView>
       </SafeAreaView>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -411,6 +418,7 @@ const styles = StyleSheet.create({
     fontSize: 26,
     fontWeight: "700",
     color: warna.greenDeep,
+    fontVariant: ["tabular-nums"],
   },
   segRow: {
     flexDirection: "row",
@@ -502,6 +510,7 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: "700",
     color: warna.greenDeep,
+    fontVariant: ["tabular-nums"],
   },
   strukMeta: {
     fontSize: teks.kecil,

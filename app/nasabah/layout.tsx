@@ -5,7 +5,7 @@ import AuthGuard from "../../components/app/AuthGuard";
 import "../dashboard.css";
 
 export const metadata: Metadata = {
-  title: "Ruang nasabah — Bank Sampah Syariah UINSA",
+  title: "Ruang Nasabah · Bank Sampah Syariah UINSA",
   description:
     "Saldo, riwayat setoran, dan data keanggotaan nasabah Bank Sampah Syariah UINSA.",
 };

@@ -34,7 +34,7 @@ export function Layar({
     <SafeAreaView style={[styles.safe, style]} edges={edges}>
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
         {gulir ? (
           <ScrollView

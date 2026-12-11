@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
-  title: "Daftar nasabah — Bank Sampah Syariah UINSA",
+  title: "Daftar Nasabah · Bank Sampah Syariah UINSA",
   description:
     "Daftar jadi nasabah Bank Sampah Syariah UINSA, dapat nomor nasabah sendiri.",
 };

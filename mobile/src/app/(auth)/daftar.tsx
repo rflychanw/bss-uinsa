@@ -69,7 +69,7 @@ function KartuFoto({
       {sedangProses ? (
         <View style={styles.prosesBox}>
           <ActivityIndicator size="small" color={warna.green} />
-          <Text style={styles.prosesTeks}>Mengompres foto...</Text>
+          <Text style={styles.prosesTeks}>Mengompres foto…</Text>
         </View>
       ) : foto ? (
         <View style={styles.previewWrap}>
@@ -91,11 +91,23 @@ function KartuFoto({
         </View>
       ) : (
         <View style={styles.pilihRow}>
-          <Pressable onPress={onKamera} style={styles.btnPilih}>
+          <Pressable
+            onPress={onKamera}
+            style={({ pressed }) => [
+              styles.btnPilih,
+              pressed && { opacity: 0.85, transform: [{ scale: 0.97 }] },
+            ]}
+          >
             <Ionicons name="camera-outline" size={20} color={warna.greenDeep} />
             <Text style={styles.btnPilihTeks}>Kamera</Text>
           </Pressable>
-          <Pressable onPress={onGaleri} style={styles.btnPilih}>
+          <Pressable
+            onPress={onGaleri}
+            style={({ pressed }) => [
+              styles.btnPilih,
+              pressed && { opacity: 0.85, transform: [{ scale: 0.97 }] },
+            ]}
+          >
             <Ionicons name="image-outline" size={20} color={warna.ink} />
             <Text style={styles.btnPilihTeks}>Galeri</Text>
           </Pressable>

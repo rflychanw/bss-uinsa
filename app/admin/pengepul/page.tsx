@@ -12,6 +12,7 @@ import { sesiSekarang, type Sesi } from "../../../lib/auth";
 import { hasSupabaseEnv } from "../../../lib/supabase/client";
 import { subscribeBssDataUpdated } from "../../../lib/supabase/store";
 import { updateTahapPengepulSupabase } from "../../../lib/supabase/sync";
+import { ScreenAlert, useNotifikasi } from "../../../components/app/UiFeedback";
 
 export default function PengepulAdmin() {
   const [sesi, setSesi] = useState<Sesi | null>(null);
@@ -23,6 +24,7 @@ export default function PengepulAdmin() {
     () => getBatchesPengepul()[1] || getBatchesPengepul()[0]
   );
   const [notif, setNotif] = useState<string>("");
+  const { notif: errorNotif, tampilkanNotif, tutupNotif } = useNotifikasi();
 
   useEffect(() => {
     const segarkan = () => {
@@ -47,7 +49,7 @@ export default function PengepulAdmin() {
     if (hasSupabaseEnv()) {
       const res = await updateTahapPengepulSupabase(batchId, tahapBaru);
       if (!res.ok) {
-        alert(res.pesan);
+        tampilkanNotif(res.pesan, "error");
         return;
       }
       const next = getBatchesPengepul();
@@ -112,10 +114,11 @@ export default function PengepulAdmin() {
       </header>
 
       {notif && (
-        <div className="dsh__alert dsh__alert--success" role="alert">
+        <div className="dsh__alert dsh__alert--success" role="status" aria-live="polite">
           {notif}
         </div>
       )}
+      <ScreenAlert notif={errorNotif} onClose={tutupNotif} />
 
       {/* Visualisasi 4 Tahap SRS */}
       <section className="dsh__card" aria-label="Visualisasi 4 Tahapan">

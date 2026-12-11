@@ -79,7 +79,7 @@ export default function ProfilNasabah() {
             Cetak Buku
           </button>
           <Link href="/nasabah/riwayat?tab=penarikan" className="dsh__btn">
-            Tarik Saldo →
+            Tarik Saldo
           </Link>
         </div>
       </header>

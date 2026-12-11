@@ -137,7 +137,10 @@ export default function NasabahBerandaScreen() {
       <View style={styles.quickRow}>
         <Pressable
           onPress={() => router.push("/(nasabah)/(tabs)/harga")}
-          style={styles.quickBtn}
+          style={({ pressed }) => [
+            styles.quickBtn,
+            pressed && { opacity: 0.85, transform: [{ scale: 0.97 }] },
+          ]}
         >
           <Ionicons
             name="calculator-outline"
@@ -148,7 +151,10 @@ export default function NasabahBerandaScreen() {
         </Pressable>
         <Pressable
           onPress={() => router.push("/(nasabah)/(tabs)/tabungan")}
-          style={styles.quickBtn}
+          style={({ pressed }) => [
+            styles.quickBtn,
+            pressed && { opacity: 0.85, transform: [{ scale: 0.97 }] },
+          ]}
         >
           <Ionicons name="book-outline" size={20} color={warna.ink} />
           <Text style={styles.quickTeks}>Buku Tabungan</Text>
@@ -215,7 +221,12 @@ export default function NasabahBerandaScreen() {
         )}
       </Kartu>
 
-      <Pressable onPress={() => router.push("/(nasabah)/pengepul")}>
+      <Pressable
+        onPress={() => router.push("/(nasabah)/pengepul")}
+        style={({ pressed }) =>
+          pressed ? { opacity: 0.9, transform: [{ scale: 0.985 }] } : undefined
+        }
+      >
         <Kartu>
           <View style={styles.pengepulRow}>
             <Ionicons
@@ -318,6 +329,7 @@ const styles = StyleSheet.create({
     fontSize: teks.kecil,
     fontWeight: "700",
     color: warna.ink,
+    fontVariant: ["tabular-nums"],
   },
   btnTarik: {
     marginTop: spasi.xs,
@@ -387,6 +399,7 @@ const styles = StyleSheet.create({
   rowNominal: {
     fontSize: teks.body,
     fontWeight: "700",
+    fontVariant: ["tabular-nums"],
   },
   masukTeks: {
     color: warna.greenDeep,

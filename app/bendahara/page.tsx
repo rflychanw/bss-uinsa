@@ -129,14 +129,14 @@ export default function BendaharaDashboardPage() {
               </p>
             </div>
             <Link className="dsh__link" href="/bendahara/pengepul">
-              Buka Alur →
+              Buka Alur
             </Link>
           </div>
           <div className="dsh__list">
             {batches.map((b) => (
               <div key={b.id} className="dsh__item">
                 <div>
-                  <strong>{b.id}</strong> — {b.tanggalJual}
+                  <strong>{b.id}</strong> · {b.tanggalJual}
                   <span className="dsh__subtext">
                     {b.namaPengepul} • {kg(b.totalBeratKg)} • Diterima{" "}
                     {rp(b.uangDiterima ?? 0)}
@@ -209,7 +209,7 @@ export default function BendaharaDashboardPage() {
             </p>
           </div>
           <Link className="dsh__link" href="/bendahara/tarik">
-            Kelola Tarik Tunai →
+            Kelola Tarik Tunai
           </Link>
         </div>
         <div className="dsh__tablewrap">

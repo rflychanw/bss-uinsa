@@ -24,6 +24,7 @@ import {
   tambahPenarikanSupabase,
   validasiPenarikanSupabase,
 } from "../../../lib/supabase/sync";
+import { ScreenAlert, useNotifikasi } from "../../../components/app/UiFeedback";
 
 export default function TarikTunaiAdminPage() {
   const router = useRouter();
@@ -44,6 +45,7 @@ export default function TarikTunaiAdminPage() {
     "Pencairan saldo tabungan di loket petugas"
   );
   const [notif, setNotif] = useState<string>("");
+  const { notif: errorNotif, tampilkanNotif, tutupNotif } = useNotifikasi();
   const [tampilSemua, setTampilSemua] = useState<boolean>(false);
   const [filterStatus, setFilterStatus] = useState<"semua" | "menunggu" | "selesai">("semua");
 
@@ -150,7 +152,7 @@ export default function TarikTunaiAdminPage() {
     if (hasSupabaseEnv()) {
       const res = await validasiPenarikanSupabase(item.id);
       if (!res.ok) {
-        alert(res.pesan);
+        tampilkanNotif(res.pesan, "error");
         return;
       }
       setDaftar(getDaftarPenarikan());
@@ -168,22 +170,24 @@ export default function TarikTunaiAdminPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!nasabahTerpilih) {
-      alert("Belum ada nasabah yang dipilih.");
+      tampilkanNotif("Belum ada nasabah yang dipilih.", "error");
       return;
     }
     if (nominal < minNominal) {
-      alert(
+      tampilkanNotif(
         metode === "tunai"
           ? `Minimal penarikan tunai adalah ${rp(minNominal)}.`
-          : `Minimal penarikan melalui ${metode === "ewallet" ? "E-Wallet" : "Transfer Bank"} adalah ${rp(minNominal)} karena ada biaya & pajak admin.`
+          : `Minimal penarikan melalui ${metode === "ewallet" ? "E-Wallet" : "Transfer Bank"} adalah ${rp(minNominal)} karena ada biaya & pajak admin.`,
+        "error"
       );
       return;
     }
     if (nominal > ringkasanNasabahTerpilih.saldoTersedia) {
-      alert(
+      tampilkanNotif(
         `Nominal melebihi saldo aktif nasabah (${rp(
           ringkasanNasabahTerpilih.saldoTersedia
-        )}).`
+        )}).`,
+        "error"
       );
       return;
     }
@@ -206,7 +210,7 @@ export default function TarikTunaiAdminPage() {
         status: "selesai",
       });
       if (!res.ok) {
-        alert(res.pesan);
+        tampilkanNotif(res.pesan, "error");
         return;
       }
       setDaftar(getDaftarPenarikan());
@@ -262,6 +266,7 @@ export default function TarikTunaiAdminPage() {
         </p>
       </header>
 
+      <ScreenAlert notif={errorNotif} onClose={tutupNotif} />
       {notif && (
         <div className="dsh__alert dsh__alert--success" role="alert" style={{ marginBottom: "20px" }}>
           <strong>Berhasil:</strong> {notif}
@@ -341,7 +346,7 @@ export default function TarikTunaiAdminPage() {
               </div>
               <input
                 type="search"
-                placeholder="Cari ID, nama nasabah..."
+                placeholder="Cari ID, nama nasabah…"
                 className="dsh__input dsh__input--sm"
                 value={cari}
                 onChange={(e) => setCari(e.target.value)}
@@ -487,7 +492,7 @@ export default function TarikTunaiAdminPage() {
                   const sld = hitungRingkasanSaldoNasabah(n.nomor).saldoTersedia;
                   return (
                     <option key={n.nomor} value={n.nomor}>
-                      {n.nomor} — {n.nama} (Saldo Aktif: {rp(sld)})
+                      {n.nomor} · {n.nama} (Saldo Aktif: {rp(sld)})
                     </option>
                   );
                 })}
@@ -531,8 +536,8 @@ export default function TarikTunaiAdminPage() {
                   setMetode(m);
                   setNominal((prev) => (prev < minBaru ? minBaru : prev));
                   if (m === "tunai") setTujuan("Tunai di Loket Bendahara");
-                  else if (m === "bank") setTujuan("Bank BSI — ");
-                  else if (m === "ewallet") setTujuan("DANA — ");
+                  else if (m === "bank") setTujuan("Bank BSI · ");
+                  else if (m === "ewallet") setTujuan("DANA · ");
                 }}
               >
                 <option value="tunai">Tunai di Loket Bendahara (Tervalidasi)</option>
@@ -555,8 +560,8 @@ export default function TarikTunaiAdminPage() {
                   onChange={(e) => setTujuan(e.target.value)}
                   placeholder={
                     metode === "bank"
-                      ? "Contoh: Bank BSI — 7182930412"
-                      : "Contoh: DANA — 081234567890"
+                      ? "Contoh: Bank BSI · 7182930412"
+                      : "Contoh: DANA · 081234567890"
                   }
                 />
               </div>

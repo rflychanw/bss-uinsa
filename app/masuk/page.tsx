@@ -107,7 +107,11 @@ export default function MasukPage() {
       kicker="Portal Nasabah"
       judul="Masuk Akun Nasabah"
       sub="Pantau saldo tabungan sampah, riwayat penimbangan, dan ajukan pencairan dana Anda."
-      catatan="Layanan nasabah Bank Sampah Syariah UINSA · Mode demo browser."
+      catatan={
+        hasSupabaseEnv()
+          ? "Layanan nasabah Bank Sampah Syariah UINSA."
+          : "Layanan nasabah Bank Sampah Syariah UINSA · Mode pratinjau lokal."
+      }
     >
       {sesiAktif ? (
         <div className="auth__session" role="status">
@@ -251,26 +255,28 @@ export default function MasukPage() {
         </button>
       </form>
 
-      <div className="auth__demo">
-        <p className="auth__demotitle">Akun contoh nasabah siap pakai</p>
-        {daftarAkunDemo.map((akun) => (
-          <div className="auth__demorow" key={akun.nomor + akun.email}>
-            <div className="auth__demoinfo">
-              <b>{akun.nama}</b>
-              <code>{akun.email}</code>
-              <code>{akun.sandi}</code>
+      {!hasSupabaseEnv() ? (
+        <div className="auth__demo">
+          <p className="auth__demotitle">Akun contoh nasabah siap pakai</p>
+          {daftarAkunDemo.map((akun) => (
+            <div className="auth__demorow" key={akun.nomor + akun.email}>
+              <div className="auth__demoinfo">
+                <b>{akun.nama}</b>
+                <code>{akun.email}</code>
+                <code>{akun.sandi}</code>
+              </div>
+              <button
+                type="button"
+                className="auth__fill"
+                onClick={() => isiDemo(akun)}
+                title={`Isi otomatis ${akun.nama}`}
+              >
+                Isi
+              </button>
             </div>
-            <button
-              type="button"
-              className="auth__fill"
-              onClick={() => isiDemo(akun)}
-              title={`Isi otomatis ${akun.nama}`}
-            >
-              Isi
-            </button>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      ) : null}
 
       <p className="auth__alt">
         Belum punya akun? <a href="/daftar">Daftar jadi nasabah baru</a>

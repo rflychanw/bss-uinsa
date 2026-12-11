@@ -8,7 +8,9 @@ import { formatTanggalJamIndo, rp } from "@shared/format";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -325,7 +327,11 @@ export default function BendaharaPenarikanScreen() {
         animationType="slide"
         onRequestClose={() => setBukaLangsung(false)}
       >
-        <SafeAreaView style={styles.modalSafe}>
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+        >
+          <SafeAreaView style={styles.modalSafe}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalJudul}>Catat Penarikan Loket</Text>
             <Pressable onPress={() => setBukaLangsung(false)} hitSlop={10}>
@@ -360,7 +366,7 @@ export default function BendaharaPenarikanScreen() {
                   <Input
                     value={cari}
                     onChangeText={setCari}
-                    placeholder="Cari nama atau no. buku..."
+                    placeholder="Cari nama atau no. buku…"
                   />
                   {(nasabahQuery.data || []).slice(0, 6).map((n) => (
                     <Pressable
@@ -437,8 +443,8 @@ export default function BendaharaPenarikanScreen() {
                   onChangeText={setTujuan}
                   placeholder={
                     metode === "ewallet"
-                      ? "DANA - 0812..."
-                      : "BSI - 7182..."
+                      ? "DANA - 0812…"
+                      : "BSI - 7182…"
                   }
                 />
               ) : null}
@@ -457,7 +463,8 @@ export default function BendaharaPenarikanScreen() {
               />
             </Kartu>
           </ScrollView>
-        </SafeAreaView>
+          </SafeAreaView>
+        </KeyboardAvoidingView>
       </Modal>
     </SafeAreaView>
   );
@@ -554,6 +561,7 @@ const styles = StyleSheet.create({
     fontSize: teks.body,
     fontWeight: "700",
     color: warna.greenDeep,
+    fontVariant: ["tabular-nums"],
   },
   aksiRow: {
     flexDirection: "row",

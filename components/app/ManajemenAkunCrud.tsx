@@ -25,6 +25,7 @@ import {
   tambahAkunSupabase,
   updateAkunSupabase,
 } from "../../lib/supabase/sync";
+import { useModalA11y } from "./UiFeedback";
 
 type RoleStaff = "petugas" | "bendahara";
 
@@ -71,6 +72,9 @@ export default function ManajemenAkunCrud({
 
   // Status mounted untuk React Portal agar render langsung ke document.body (layar penuh)
   const [mounted, setMounted] = useState(false);
+
+  const editModalRef = useModalA11y(Boolean(akunDiedit), () => setAkunDiedit(null));
+  const hapusModalRef = useModalA11y(Boolean(akunAkanDihapus), () => setAkunAkanDihapus(null));
 
   const idSearch = useId();
 
@@ -370,9 +374,7 @@ export default function ManajemenAkunCrud({
           document.body
         )}
 
-      {/* ===================================================================
-          BAGIAN 1: PEMBUATAN AKUN STAFF (KHUSUS PETUGAS & BENDAHARA)
-          =================================================================== */}
+      {/* Bagian 1: Pembuatan Akun Staff (Khusus Petugas & Bendahara) */}
       <section className="dsh__card" aria-label="Pembuatan Akun Petugas dan Bendahara">
         <div
           className="dsh__cardhead"
@@ -520,11 +522,7 @@ export default function ManajemenAkunCrud({
         )}
       </section>
 
-      {/* ===================================================================
-          BAGIAN 2: TABEL DATA AKUN
-          - Petugas & Bendahara: Create, Read, Update (Ikon Edit), Delete (Ikon Hapus)
-          - Nasabah: Read & Delete (Ikon Hapus saja)
-          =================================================================== */}
+      {/* Bagian 2: Tabel Data Akun */}
       <section className="dsh__card" aria-label="Tabel Direktori Akun Pengguna">
         <div className="dsh__cardhead" style={{ flexWrap: "wrap", gap: "12px" }}>
           <div>
@@ -555,7 +553,7 @@ export default function ManajemenAkunCrud({
               type="search"
               className="dsh__input"
               style={{ width: "250px", padding: "8px 12px", fontSize: "13px" }}
-              placeholder="Cari nama, email, atau ID..."
+              placeholder="Cari nama, email, atau ID…"
               value={cari}
               onChange={(e) => setCari(e.target.value)}
             />
@@ -877,10 +875,7 @@ export default function ManajemenAkunCrud({
         </div>
       </section>
 
-      {/* ===================================================================
-          MODAL EDIT AKUN (UPDATE CRUD — KHUSUS PETUGAS & BENDAHARA)
-          Ditampilkan langsung pada seluruh layar via React Portal
-          =================================================================== */}
+      {/* Modal Edit Akun Staff */}
       {mounted &&
         akunDiedit &&
         createPortal(
@@ -889,15 +884,19 @@ export default function ManajemenAkunCrud({
             onClick={() => setAkunDiedit(null)}
             role="dialog"
             aria-modal="true"
+            aria-labelledby="modal-edit-akun-title"
           >
             <div
+              ref={editModalRef}
+              tabIndex={-1}
               style={{
                 background: "#ffffff",
                 borderRadius: "14px",
                 maxWidth: "520px",
                 width: "100%",
-                maxHeight: "90vh",
+                maxHeight: "90dvh",
                 overflowY: "auto",
+                overscrollBehavior: "contain",
                 padding: "26px",
                 boxShadow: "0 24px 56px rgba(0, 0, 0, 0.32)",
                 boxSizing: "border-box",
@@ -917,7 +916,7 @@ export default function ManajemenAkunCrud({
               >
                 <div>
                   <span className="dsh__tagbadge">Perbarui Akun Staff</span>
-                  <h3 style={{ margin: "4px 0 0", fontSize: "18px" }}>
+                  <h3 id="modal-edit-akun-title" style={{ margin: "4px 0 0", fontSize: "18px" }}>
                     {akunDiedit.nama}
                   </h3>
                 </div>
@@ -1043,10 +1042,7 @@ export default function ManajemenAkunCrud({
           document.body
         )}
 
-      {/* ===================================================================
-          ALERT DIALOG KONFIRMASI DELETE AKUN (TAMPIL DI SELURUH LAYAR)
-          Ditampilkan di tengah layar penuh via React Portal
-          =================================================================== */}
+      {/* Alert Dialog Konfirmasi Hapus Akun */}
       {mounted &&
         akunAkanDihapus &&
         createPortal(
@@ -1058,6 +1054,8 @@ export default function ManajemenAkunCrud({
             aria-labelledby="alert-hapus-title"
           >
             <div
+              ref={hapusModalRef}
+              tabIndex={-1}
               className="dsh__screenmodalcard"
               onClick={(e) => e.stopPropagation()}
             >

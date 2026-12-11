@@ -5,7 +5,7 @@ import AuthGuard from "../../components/app/AuthGuard";
 import "../dashboard.css";
 
 export const metadata: Metadata = {
-  title: "Ruang Bendahara — Bank Sampah Syariah UINSA",
+  title: "Ruang Bendahara · Bank Sampah Syariah UINSA",
   description: "Area kerja bendahara keuangan dan rekapitulasi.",
 };
 

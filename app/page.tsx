@@ -218,7 +218,7 @@ export default function Home() {
                 loading="lazy"
               />
               <figcaption>
-                Masjid Ampel, penanda kawasan tempat kampus ini berdiri — beberapa
+                Masjid Ampel, penanda kawasan tempat kampus ini berdiri, beberapa
                 menit dari Jl. Ahmad Yani.
               </figcaption>
             </figure>
@@ -324,7 +324,7 @@ export default function Home() {
                   <p>
                     Karena akadnya titip jual: sampah yang kamu setor dijual
                     bersama, lalu hasilnya kembali ke nasabah sesuai berat yang
-                    tercatat — tanpa bunga dan tanpa potongan yang tidak
+                    tercatat, tanpa bunga dan tanpa potongan yang tidak
                     dijelaskan.
                   </p>
                 </details>
@@ -460,7 +460,7 @@ export default function Home() {
                 “Ampel Mosque in 2008”
               </a>{" "}
               oleh consigliere ivan,{" "}
-              <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a> — semua
+              <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>, semuanya
               via Wikimedia Commons.
             </p>
           </div>

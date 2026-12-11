@@ -291,6 +291,7 @@ const styles = StyleSheet.create({
     fontSize: teks.body,
     fontWeight: "700",
     color: warna.ink,
+    fontVariant: ["tabular-nums"],
   },
   statSub: {
     fontSize: teks.micro,

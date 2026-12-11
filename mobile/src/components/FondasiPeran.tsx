@@ -47,7 +47,7 @@ export function FondasiPeran({
         <Text style={styles.ket}>{keterangan}</Text>
         <Text style={styles.meta}>
           Pricelist aktif tersinkron:{" "}
-          {isLoading ? "Memuat..." : `${pricelist?.length ?? 0} jenis sampah`}
+          {isLoading ? "Memuat…" : `${pricelist?.length ?? 0} jenis sampah`}
           {pricelist?.[0]
             ? ` (berlaku ${formatTanggalIndo(pricelist[0].berlaku_mulai)})`
             : ""}

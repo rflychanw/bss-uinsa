@@ -9,7 +9,9 @@ import type { VPricelistAktifRow } from "@shared/types";
 import { router } from "expo-router";
 import React, { useMemo, useState } from "react";
 import {
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -175,7 +177,7 @@ export default function BendaharaPricelistScreen() {
       <Input
         value={cari}
         onChangeText={setCari}
-        placeholder="Cari kode atau nama sampah..."
+        placeholder="Cari kode atau nama sampah…"
         kiri={
           <Ionicons name="search-outline" size={20} color={warna.inkMuted} />
         }
@@ -195,7 +197,10 @@ export default function BendaharaPricelistScreen() {
           <Pressable
             key={item.jenis_sampah_id}
             onPress={() => bukaModalEdit(item)}
-            style={styles.rowCard}
+            style={({ pressed }) => [
+              styles.rowCard,
+              pressed && { opacity: 0.85, transform: [{ scale: 0.985 }] },
+            ]}
           >
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={styles.itemNama}>
@@ -221,11 +226,15 @@ export default function BendaharaPricelistScreen() {
         animationType="fade"
         onRequestClose={() => setEditItem(null)}
       >
-        <Pressable
-          style={styles.backdrop}
-          onPress={() => setEditItem(null)}
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
         >
-          <Pressable style={styles.modalCard} onPress={() => {}}>
+          <Pressable
+            style={styles.backdrop}
+            onPress={() => setEditItem(null)}
+          >
+            <Pressable style={styles.modalCard} onPress={() => {}}>
             <Text style={styles.subjudul}>
               Ubah Harga: {editItem?.kode_sampah} · {editItem?.nama_sampah}
             </Text>
@@ -257,6 +266,7 @@ export default function BendaharaPricelistScreen() {
             </View>
           </Pressable>
         </Pressable>
+        </KeyboardAvoidingView>
       </Modal>
 
       <Modal
@@ -264,7 +274,11 @@ export default function BendaharaPricelistScreen() {
         animationType="slide"
         onRequestClose={() => setBukaTambah(false)}
       >
-        <SafeAreaView style={styles.modalSafe}>
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+        >
+          <SafeAreaView style={styles.modalSafe}>
           <View style={styles.modalHeader}>
             <Text style={styles.subjudul}>Tambah Jenis Sampah</Text>
             <Pressable onPress={() => setBukaTambah(false)} hitSlop={10}>
@@ -331,7 +345,8 @@ export default function BendaharaPricelistScreen() {
               />
             </Kartu>
           </ScrollView>
-        </SafeAreaView>
+          </SafeAreaView>
+        </KeyboardAvoidingView>
       </Modal>
     </Layar>
   );
@@ -407,6 +422,7 @@ const styles = StyleSheet.create({
     fontSize: teks.body,
     fontWeight: "700",
     color: warna.greenDeep,
+    fontVariant: ["tabular-nums"],
   },
   backdrop: {
     flex: 1,

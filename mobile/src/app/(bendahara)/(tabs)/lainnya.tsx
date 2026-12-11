@@ -37,7 +37,10 @@ export default function BendaharaLainnyaScreen() {
 
         <Pressable
           onPress={() => router.push("/(bendahara)/pengepul")}
-          style={styles.menuRow}
+          style={({ pressed }) => [
+            styles.menuRow,
+            pressed && { opacity: 0.85, transform: [{ scale: 0.985 }] },
+          ]}
         >
           <Ionicons name="git-branch-outline" size={22} color={warna.greenDeep} />
           <View style={{ flex: 1 }}>
@@ -51,7 +54,10 @@ export default function BendaharaLainnyaScreen() {
 
         <Pressable
           onPress={() => router.push("/(bendahara)/pricelist")}
-          style={styles.menuRow}
+          style={({ pressed }) => [
+            styles.menuRow,
+            pressed && { opacity: 0.85, transform: [{ scale: 0.985 }] },
+          ]}
         >
           <Ionicons name="pricetag-outline" size={22} color={warna.greenDeep} />
           <View style={{ flex: 1 }}>
@@ -65,7 +71,11 @@ export default function BendaharaLainnyaScreen() {
 
         <Pressable
           onPress={() => router.push("/(bendahara)/rekap")}
-          style={[styles.menuRow, styles.menuLast]}
+          style={({ pressed }) => [
+            styles.menuRow,
+            styles.menuLast,
+            pressed && { opacity: 0.85, transform: [{ scale: 0.985 }] },
+          ]}
         >
           <Ionicons name="bar-chart-outline" size={22} color={warna.greenDeep} />
           <View style={{ flex: 1 }}>

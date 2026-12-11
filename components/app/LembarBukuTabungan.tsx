@@ -397,7 +397,7 @@ export default function LembarBukuTabungan({
           <input
             type="text"
             className="dsh__input dsh__input--sm"
-            placeholder="Cari transaksi, sandi sampah, tanggal..."
+            placeholder="Cari transaksi, sandi sampah, tanggal…"
             value={kataKunci}
             onChange={(e) => setKataKunci(e.target.value)}
             style={{ width: "100%", background: "#ffffff" }}

@@ -136,7 +136,7 @@ export default function PortalBssPage() {
               <img src="/logo-96.png" alt="" width={40} height={40} />
               <div className="portal__brandtext">
                 <strong>Bank Sampah Syariah UINSA</strong>
-                <span>Konsol Operasional Internal</span>
+                <span>Portal Layanan Staf BSS</span>
               </div>
             </a>
 
@@ -294,36 +294,38 @@ export default function PortalBssPage() {
               </button>
             </form>
 
-            <div className="portal__ledger">
-              <p className="portal__ledgertitle">
-                Kredensial Uji Pengelola (Admin · Bendahara · Petugas)
-              </p>
-              {akunStafDemo.map((akun) => (
-                <div className="portal__ledgerrow" key={akun.nomor + akun.email}>
-                  <div className="portal__ledgerinfo">
-                    <div className="portal__ledgerrole">
-                      <span className="portal__tag">
-                        {ROLE_LABEL[akun.role] || akun.role.toUpperCase()}
-                      </span>
-                      <span>{akun.nama}</span>
+            {!hasSupabaseEnv() ? (
+              <div className="portal__ledger">
+                <p className="portal__ledgertitle">
+                  Kredensial Uji Pengelola (Admin · Bendahara · Petugas)
+                </p>
+                {akunStafDemo.map((akun) => (
+                  <div className="portal__ledgerrow" key={akun.nomor + akun.email}>
+                    <div className="portal__ledgerinfo">
+                      <div className="portal__ledgerrole">
+                        <span className="portal__tag">
+                          {ROLE_LABEL[akun.role] || akun.role.toUpperCase()}
+                        </span>
+                        <span>{akun.nama}</span>
+                      </div>
+                      <div className="portal__cred">
+                        <span>{akun.email}</span>
+                        <span>·</span>
+                        <span>{akun.sandi}</span>
+                      </div>
                     </div>
-                    <div className="portal__cred">
-                      <span>{akun.email}</span>
-                      <span>·</span>
-                      <span>{akun.sandi}</span>
-                    </div>
+                    <button
+                      type="button"
+                      className="auth__fill"
+                      onClick={() => isiDemo(akun)}
+                      title={`Isi kredensial ${akun.nama}`}
+                    >
+                      Isi
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    className="auth__fill"
-                    onClick={() => isiDemo(akun)}
-                    title={`Isi kredensial ${akun.nama}`}
-                  >
-                    Isi
-                  </button>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            ) : null}
 
             <p className="portal__policy">
               Akses khusus personel internal. Pembuatan atau perubahan akun

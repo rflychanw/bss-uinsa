@@ -13,6 +13,12 @@ import {
   ambilSignedUrlBukti,
   verifikasiNasabahSupabase,
 } from "../../../lib/supabase/sync";
+import {
+  ConfirmDialog,
+  ScreenAlert,
+  useModalA11y,
+  useNotifikasi,
+} from "../../../components/app/UiFeedback";
 
 export default function AktivasiAkunPage() {
   const [semua, setSemua] = useState<Akun[]>([]);
@@ -29,8 +35,11 @@ export default function AktivasiAkunPage() {
     metode?: string;
     tanggal?: string;
   } | null>(null);
+  const [konfirmTolak, setKonfirmTolak] = useState<Akun | null>(null);
+  const { notif, tampilkanNotif, tutupNotif } = useNotifikasi(5000);
   const [pesan, setPesan] = useState<{ tipe: "sukses" | "info"; teks: string } | null>(null);
   const [cari, setCari] = useState<string>("");
+  const modalBuktiRef = useModalA11y(Boolean(modalBukti), () => setModalBukti(null));
 
   const resolveSrc = (val?: string) => {
     if (!val) return undefined;
@@ -69,7 +78,7 @@ export default function AktivasiAkunPage() {
     if (hasSupabaseEnv()) {
       const ok = await verifikasiNasabahSupabase(a.email, "aktif");
       if (!ok) {
-        alert("Gagal memverifikasi akun nasabah di Supabase.");
+        tampilkanNotif("Gagal memverifikasi akun nasabah di Supabase.", "error");
         return;
       }
     } else {
@@ -84,16 +93,19 @@ export default function AktivasiAkunPage() {
     setTimeout(() => setPesan(null), 6000);
   };
 
-  const handleTolak = async (a: Akun) => {
-    const konfirm = window.confirm(
-      `Yakin ingin menolak pendaftaran nasabah ${a.nama} (${a.nomor})?`
-    );
-    if (!konfirm) return;
+  const handleTolak = (a: Akun) => {
+    setKonfirmTolak(a);
+  };
+
+  const eksekusiTolak = async () => {
+    const a = konfirmTolak;
+    if (!a) return;
+    setKonfirmTolak(null);
 
     if (hasSupabaseEnv()) {
       const ok = await verifikasiNasabahSupabase(a.email, "ditolak");
       if (!ok) {
-        alert("Gagal menolak akun nasabah di Supabase.");
+        tampilkanNotif("Gagal menolak akun nasabah di Supabase.", "error");
         return;
       }
     } else {
@@ -166,26 +178,23 @@ export default function AktivasiAkunPage() {
       {/* Modal Preview Bukti Pembayaran */}
       {modalBukti && (
         <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(0, 0, 0, 0.65)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 9999,
-            padding: "20px",
-          }}
+          className="dsh__screenmodal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-bukti-title"
           onClick={() => setModalBukti(null)}
         >
           <div
+            ref={modalBuktiRef}
+            tabIndex={-1}
             style={{
               background: "#fff",
               borderRadius: "8px",
               maxWidth: "680px",
               width: "100%",
-              maxHeight: "90vh",
+              maxHeight: "90dvh",
               overflowY: "auto",
+              overscrollBehavior: "contain",
               padding: "24px",
               boxShadow: "0 20px 40px rgba(0,0,0,0.3)",
             }}
@@ -200,7 +209,7 @@ export default function AktivasiAkunPage() {
               }}
             >
               <div>
-                <h3 style={{ margin: 0, fontSize: "17px", color: "#1f1b13" }}>
+                <h3 id="modal-bukti-title" style={{ margin: 0, fontSize: "17px", color: "#1f1b13" }}>
                   Bukti Pembayaran & Syarat Follow Instagram
                 </h3>
                 <p style={{ margin: "4px 0 0", fontSize: "13px", color: "#6e685d" }}>
@@ -494,7 +503,7 @@ export default function AktivasiAkunPage() {
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
             <input
               type="search"
-              placeholder="Cari nama, email, no registrasi..."
+              placeholder="Cari nama, email, no registrasi…"
               value={cari}
               onChange={(e) => setCari(e.target.value)}
               className="dsh__select"
@@ -815,6 +824,21 @@ export default function AktivasiAkunPage() {
           </div>
         </section>
       )}
+
+      <ScreenAlert notif={notif} onClose={tutupNotif} />
+      <ConfirmDialog
+        open={Boolean(konfirmTolak)}
+        title="Tolak Pendaftaran Nasabah?"
+        message={
+          konfirmTolak
+            ? `Yakin ingin menolak pendaftaran nasabah ${konfirmTolak.nama} (${konfirmTolak.nomor})?`
+            : ""
+        }
+        confirmLabel="Tolak Pendaftaran"
+        danger
+        onConfirm={eksekusiTolak}
+        onCancel={() => setKonfirmTolak(null)}
+      />
     </div>
   );
 }

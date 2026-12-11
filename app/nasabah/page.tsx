@@ -28,6 +28,7 @@ import LembarBukuTabungan from "../../components/app/LembarBukuTabungan";
 import { hasSupabaseEnv } from "../../lib/supabase/client";
 import { subscribeBssDataUpdated } from "../../lib/supabase/store";
 import { tambahPenarikanSupabase } from "../../lib/supabase/sync";
+import { useModalA11y } from "../../components/app/UiFeedback";
 
 export default function DashboardNasabah() {
   const [sesi, setSesi] = useState<Sesi | null>(null);
@@ -48,12 +49,13 @@ export default function DashboardNasabah() {
   const [tabTampilan, setTabTampilan] = useState<"ringkasan" | "buku_tabungan">("ringkasan");
   const [metodeTarik, setMetodeTarik] = useState<MetodePenarikan>("ewallet");
   const [provider, setProvider] = useState<string>("DANA");
-  const [nomorTujuan, setNomorTujuan] = useState<string>("081234567890");
+  const [nomorTujuan, setNomorTujuan] = useState<string>("");
   const [nominalTarik, setNominalTarik] = useState<number>(10000);
   const [catatanTarik, setCatatanTarik] = useState<string>("Penarikan saldo tabungan");
   const [errorTarik, setErrorTarik] = useState<string>("");
   const [strukBerhasil, setStrukBerhasil] = useState<PenarikanUang | null>(null);
   const [waLinkStruk, setWaLinkStruk] = useState<string>("");
+  const modalTarikRef = useModalA11y(bukaModalTarik, () => setBukaModalTarik(false));
 
   const minNominalTarik = minimalPenarikanUntukMetode(metodeTarik);
 
@@ -102,10 +104,10 @@ export default function DashboardNasabah() {
     setNominalTarik((prev) => (prev < minBaru ? minBaru : prev));
     if (metode === "ewallet") {
       setProvider("DANA");
-      setNomorTujuan("081234567890");
+      setNomorTujuan("");
     } else if (metode === "bank") {
       setProvider("Bank BSI");
-      setNomorTujuan("7182930412");
+      setNomorTujuan("");
     } else {
       setProvider("Pos Jaga BSS FEBI");
       setNomorTujuan("Tunai di Meja Timbang");
@@ -145,7 +147,7 @@ export default function DashboardNasabah() {
     const isTunai = metodeTarik === "tunai";
     const infoTujuan = isTunai
       ? "Tunai di Pos Meja Timbang"
-      : `${provider} — ${nomorTujuan.trim()}`;
+      : `${provider} · ${nomorTujuan.trim()}`;
 
     const waWindow = typeof window !== "undefined" ? window.open("", "_blank") : null;
 
@@ -312,7 +314,7 @@ export default function DashboardNasabah() {
                 textUnderlineOffset: "4px",
               }}
             >
-              Halaman Penuh →
+              Halaman Penuh
             </Link>
           </div>
         </div>
@@ -398,32 +400,27 @@ export default function DashboardNasabah() {
         </div>
       </section>
 
-      {/* ==============================================================
-          2. MODAL PENCAIRAN SALDO (E-WALLET / BANK / TUNAI)
-         ============================================================== */}
+      {/* Modal Pencairan Saldo */}
       {bukaModalTarik && (
         <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(23, 20, 15, 0.6)",
-            zIndex: 9999,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "16px",
-          }}
+          className="dsh__screenmodal"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Penarikan Saldo Tabungan"
           onClick={() => setBukaModalTarik(false)}
         >
           <div
+            ref={modalTarikRef}
+            tabIndex={-1}
             style={{
               background: "#ffffff",
               borderRadius: "10px",
               border: "1px solid #dedad0",
               maxWidth: "460px",
               width: "100%",
-              maxHeight: "90vh",
+              maxHeight: "90dvh",
               overflowY: "auto",
+              overscrollBehavior: "contain",
               padding: "24px",
             }}
             onClick={(e) => e.stopPropagation()}
@@ -675,8 +672,8 @@ export default function DashboardNasabah() {
                         onChange={(e) => setNomorTujuan(e.target.value)}
                         placeholder={
                           metodeTarik === "ewallet"
-                            ? "081234567890"
-                            : "7182930412"
+                            ? "Contoh: 081234567890"
+                            : "Contoh: 7182930412"
                         }
                       />
                     </div>
@@ -885,7 +882,7 @@ export default function DashboardNasabah() {
                 className="dsh__expandbtn"
                 style={{ flex: 1, textAlign: "center" }}
               >
-                Semua Riwayat ({semuaAktivitas.length}) →
+                Semua Riwayat ({semuaAktivitas.length})
               </Link>
             </div>
           </section>
@@ -900,7 +897,7 @@ export default function DashboardNasabah() {
                 </p>
               </div>
               <Link href="/nasabah/kalkulator" className="dsh__more">
-                Lihat Daftar Harga →
+                Lihat Daftar Harga
               </Link>
             </div>
 
@@ -920,7 +917,7 @@ export default function DashboardNasabah() {
             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
               <span className="dsh__chip dsh__chip--green">Akad Wadiah Syariah</span>
               <Link href="/nasabah/pengepul" className="dsh__more">
-                Buka Halaman Lengkap →
+                Buka Halaman Lengkap
               </Link>
             </div>
           </div>
@@ -984,7 +981,7 @@ export default function DashboardNasabah() {
               {batches.map((b) => (
                 <div key={b.id} className="dsh__item" style={{ padding: "10px 12px" }}>
                   <div>
-                    <strong>{b.nomorBatch}</strong> — {b.tanggalJual}
+                    <strong>{b.nomorBatch}</strong> · {b.tanggalJual}
                     <span className="dsh__subtext">
                       Mitra: {b.namaPengepul} • Tonase: {kg(b.totalBeratKg)} • Diterima: {rp(b.uangDiterima ?? 0)}
                     </span>

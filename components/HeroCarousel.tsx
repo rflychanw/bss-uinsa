@@ -7,7 +7,7 @@ const SLIDES = [
     src: "/img/plastik.jpg",
     alt: "Botol PET bening yang sudah dipadatkan menjadi bal di gudang daur ulang",
     title: "Pilah",
-    line: "Botol, gelas, kardus, dan kaleng dipisah per jenis — lalu dipadatkan per jenis, tidak dicampur.",
+    line: "Botol, gelas, kardus, dan kaleng dipisah per jenis, lalu dipadatkan per jenis, tidak dicampur.",
   },
   {
     src: "/img/setor.jpg",

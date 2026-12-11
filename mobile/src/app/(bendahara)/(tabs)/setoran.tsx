@@ -228,6 +228,7 @@ const styles = StyleSheet.create({
     fontSize: teks.body,
     fontWeight: "700",
     color: warna.greenDeep,
+    fontVariant: ["tabular-nums"],
   },
   aksiRow: {
     flexDirection: "row",

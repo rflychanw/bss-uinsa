@@ -177,7 +177,7 @@ export default function NasabahAkunScreen() {
           label="Rekening / E-Wallet Pencairan"
           value={rekening}
           onChangeText={setDraftRekening}
-          placeholder="Contoh: BSI 7182930412 / DANA 0812..."
+          placeholder="Contoh: BSI 7182930412 / DANA 0812…"
         />
         <Tombol
           judul="Simpan Perubahan Profil"

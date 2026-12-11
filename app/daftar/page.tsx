@@ -852,7 +852,7 @@ export default function DaftarPage() {
               >
                 {isConvertingBayar ? (
                   <div style={{ color: "#25632d", fontSize: "13px", fontWeight: 600 }}>
-                    Memproses gambar...
+                    Memproses gambar…
                   </div>
                 ) : (
                   <>
@@ -1024,7 +1024,7 @@ export default function DaftarPage() {
                   <circle cx="12" cy="12" r="4" />
                   <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
                 </svg>
-                <span>@bss_uinsa ↗</span>
+                <span>@bss_uinsa</span>
               </a>
 
               <a
@@ -1054,7 +1054,7 @@ export default function DaftarPage() {
                   <circle cx="12" cy="12" r="4" />
                   <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
                 </svg>
-                <span>Lab FEBI UINSA ↗</span>
+                <span>Lab FEBI UINSA</span>
               </a>
             </div>
           </div>
@@ -1119,7 +1119,7 @@ export default function DaftarPage() {
               >
                 {isConvertingBss ? (
                   <div style={{ color: "#25632d", fontSize: "13px", fontWeight: 600 }}>
-                    Memproses gambar...
+                    Memproses gambar…
                   </div>
                 ) : (
                   <>
@@ -1294,7 +1294,7 @@ export default function DaftarPage() {
               >
                 {isConvertingLab ? (
                   <div style={{ color: "#25632d", fontSize: "13px", fontWeight: 600 }}>
-                    Memproses gambar...
+                    Memproses gambar…
                   </div>
                 ) : (
                   <>
@@ -1424,7 +1424,7 @@ export default function DaftarPage() {
               disabled={isSubmitting}
             >
               {isSubmitting
-                ? "Mengunggah Bukti & Menyimpan Pendaftaran..."
+                ? "Mengunggah Bukti & Menyimpan Pendaftaran…"
                 : "Kirim Bukti & Selesaikan Pendaftaran"}
             </button>
             <p
@@ -1450,7 +1450,7 @@ export default function DaftarPage() {
                 padding: "6px",
               }}
             >
-              ← Kembali Ubah Data Identitas
+              Kembali Ubah Data Identitas
             </button>
           </div>
         </div>
@@ -1463,7 +1463,11 @@ export default function DaftarPage() {
     <AuthShell
       judul="Daftar Nasabah Baru"
       sub="Buka buku tabungan syariah digital. Aktivasi membutuhkan bukti pembayaran serta screenshot follow Instagram Bank Sampah Syariah (@bss_uinsa) dan Lab FEBI."
-      catatan="Mode demo — data pendaftaran tersimpan di browser ini. Akun pengelola diterbitkan oleh sekretariat BSS."
+      catatan={
+        hasSupabaseEnv()
+          ? "Akun pengelola diterbitkan oleh sekretariat Bank Sampah Syariah UINSA."
+          : "Mode pratinjau lokal: data tersimpan di browser ini. Akun pengelola diterbitkan sekretariat BSS."
+      }
     >
       <form className="auth__fields" onSubmit={onLanjutPembayaran} noValidate>
         {/* Banner info persyaratan */}
@@ -1569,7 +1573,7 @@ export default function DaftarPage() {
         )}
 
         <button className="auth__btn" type="submit">
-          Lanjut ke Pembayaran & Unggah Bukti →
+          Lanjut ke Pembayaran & Unggah Bukti
         </button>
 
         <p className="auth__alt">

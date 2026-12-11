@@ -38,7 +38,7 @@ export default function RiwayatNasabah() {
   const [nominalTarik, setNominalTarik] = useState<number>(10000);
   const [metodeTarik, setMetodeTarik] = useState<MetodePenarikan>("ewallet");
   const [namaPenyedia, setNamaPenyedia] = useState<string>("DANA");
-  const [nomorTujuan, setNomorTujuan] = useState<string>("081234567890");
+  const [nomorTujuan, setNomorTujuan] = useState<string>("");
   const [notifTarik, setNotifTarik] = useState<string>("");
   const [notifWaUrl, setNotifWaUrl] = useState<string>("");
   const [errorTarik, setErrorTarik] = useState<string>("");
@@ -118,10 +118,10 @@ export default function RiwayatNasabah() {
     setNominalTarik((prev) => (prev < minBaru ? minBaru : prev));
     if (m === "bank") {
       setNamaPenyedia("Bank BSI");
-      setNomorTujuan("7182930412");
+      setNomorTujuan("");
     } else if (m === "ewallet") {
       setNamaPenyedia("DANA");
-      setNomorTujuan("081234567890");
+      setNomorTujuan("");
     }
   };
 
@@ -478,6 +478,11 @@ export default function RiwayatNasabah() {
                         className="dsh__input"
                         value={nomorTujuan}
                         onChange={(e) => setNomorTujuan(e.target.value)}
+                        placeholder={
+                          metodeTarik === "ewallet"
+                            ? "Contoh: 081234567890"
+                            : "Contoh: 7182930412"
+                        }
                       />
                     </div>
                   </div>

@@ -181,14 +181,14 @@ export default function AdminMonitoringPage() {
               </p>
             </div>
             <Link className="dsh__link" href="/admin/pengepul">
-              Buka Alur →
+              Buka Alur
             </Link>
           </div>
           <div className="dsh__list">
             {batches.map((b) => (
               <div key={b.id} className="dsh__item">
                 <div>
-                  <strong>{b.id}</strong> — {b.tanggalJual}
+                  <strong>{b.id}</strong> · {b.tanggalJual}
                   <span className="dsh__subtext">
                     {b.namaPengepul} • {kg(b.totalBeratKg)} • Diterima{" "}
                     {rp(b.uangDiterima ?? 0)}

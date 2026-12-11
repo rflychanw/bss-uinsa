@@ -14,6 +14,7 @@ import {
   tambahJenisSampahSupabase,
   updateHargaPricelistSupabase,
 } from "../../../lib/supabase/sync";
+import { ScreenAlert, useNotifikasi } from "../../../components/app/UiFeedback";
 
 const KELOMPOK_JENIS_DEFAULT = [
   "[A] KERTAS",
@@ -94,6 +95,7 @@ export default function PricelistAdmin() {
   const [cari, setCari] = useState<string>("");
   const [filterJenis, setFilterJenis] = useState<string>("semua");
   const [pesan, setPesan] = useState<string>("");
+  const { notif: errorNotif, tampilkanNotif, tutupNotif } = useNotifikasi();
   const [tampilSemua, setTampilSemua] = useState<boolean>(false);
 
   const idSelectPricelist = useId();
@@ -147,11 +149,11 @@ export default function PricelistAdmin() {
   const handleUpdateHarga = async (e: React.FormEvent) => {
     e.preventDefault();
     if (hargaEdit <= 0) {
-      alert("Harga harus lebih besar dari Rp 0.");
+      tampilkanNotif("Harga harus lebih besar dari Rp 0.", "error");
       return;
     }
     if (!tanggalBerlakuEdit) {
-      alert("Tanggal berlaku harga wajib diisi.");
+      tampilkanNotif("Tanggal berlaku harga wajib diisi.", "error");
       return;
     }
 
@@ -164,7 +166,7 @@ export default function PricelistAdmin() {
         tanggalBerlakuEdit
       );
       if (!res.ok) {
-        alert(res.pesan);
+        tampilkanNotif(res.pesan, "error");
         return;
       }
       setPricelist(getPricelist());
@@ -189,11 +191,11 @@ export default function PricelistAdmin() {
   const handleTambahJenis = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!namaBaru.trim() || hargaBaru <= 0) {
-      alert("Nama barang dan harga acuan wajib diisi.");
+      tampilkanNotif("Nama barang dan harga acuan wajib diisi.", "error");
       return;
     }
     if (!tanggalBerlakuBaru) {
-      alert("Tanggal berlaku harga wajib diisi.");
+      tampilkanNotif("Tanggal berlaku harga wajib diisi.", "error");
       return;
     }
 
@@ -203,8 +205,9 @@ export default function PricelistAdmin() {
       (p) => p.kode.trim().toUpperCase() === idKode
     );
     if (sudahAda) {
-      alert(
-        `Kode sampah "${idKode}" sudah terdaftar. Gunakan kode lain atau pakai kode otomatis (${kodeOtomatisSaatIni}).`
+      tampilkanNotif(
+        `Kode sampah "${idKode}" sudah terdaftar. Gunakan kode lain atau pakai kode otomatis (${kodeOtomatisSaatIni}).`,
+        "error"
       );
       return;
     }
@@ -234,7 +237,7 @@ export default function PricelistAdmin() {
         berlakuMulai: tanggalBerlakuBaru,
       });
       if (!res.ok) {
-        alert(res.pesan);
+        tampilkanNotif(res.pesan, "error");
         return;
       }
       setPricelist(getPricelist());
@@ -347,6 +350,7 @@ export default function PricelistAdmin() {
         </div>
       </header>
 
+      <ScreenAlert notif={errorNotif} onClose={tutupNotif} />
       {pesan && (
         <div className="dsh__alert dsh__alert--success" role="alert" style={{ marginBottom: "20px" }}>
           {pesan}
@@ -387,7 +391,7 @@ export default function PricelistAdmin() {
               type="search"
               className="dsh__input"
               style={{ padding: "6px 12px", fontSize: "13px", flex: "1 1 180px" }}
-              placeholder="Cari kategori, nama, kode (A1, B1)..."
+              placeholder="Cari kategori, nama, kode (A1, B1)…"
               value={cari}
               onChange={(e) => setCari(e.target.value)}
             />

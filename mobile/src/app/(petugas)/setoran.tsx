@@ -7,7 +7,9 @@ import {
 import type { VPricelistAktifRow } from "@shared/types";
 import React, { useEffect, useMemo, useState } from "react";
 import {
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -222,7 +224,7 @@ export default function PetugasSetoranScreen() {
             <Input
               value={cariNasabah}
               onChangeText={setCariNasabah}
-              placeholder="Cari nama atau no. buku (BSS-...)"
+              placeholder="Cari nama atau no. buku (BSS-…)"
               kiri={
                 <Ionicons
                   name="search-outline"
@@ -379,20 +381,24 @@ export default function PetugasSetoranScreen() {
         animationType="slide"
         onRequestClose={() => setPickerUid(null)}
       >
-        <SafeAreaView style={styles.modalSafe}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.subjudul}>Pilih Jenis Sampah</Text>
-            <Pressable onPress={() => setPickerUid(null)} hitSlop={10}>
-              <Ionicons name="close" size={24} color={warna.ink} />
-            </Pressable>
-          </View>
-          <View style={styles.modalSearch}>
-            <Input
-              value={cariSampah}
-              onChangeText={setCariSampah}
-              placeholder="Cari nama atau kode sampah..."
-            />
-          </View>
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+        >
+          <SafeAreaView style={styles.modalSafe}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.subjudul}>Pilih Jenis Sampah</Text>
+              <Pressable onPress={() => setPickerUid(null)} hitSlop={10}>
+                <Ionicons name="close" size={24} color={warna.ink} />
+              </Pressable>
+            </View>
+            <View style={styles.modalSearch}>
+              <Input
+                value={cariSampah}
+                onChangeText={setCariSampah}
+                placeholder="Cari nama atau kode sampah…"
+              />
+            </View>
           <ScrollView contentContainerStyle={styles.modalList}>
             {pricelistTersaring.map((p) => (
               <Pressable
@@ -421,7 +427,8 @@ export default function PetugasSetoranScreen() {
               </Pressable>
             ))}
           </ScrollView>
-        </SafeAreaView>
+          </SafeAreaView>
+        </KeyboardAvoidingView>
       </Modal>
     </Layar>
   );

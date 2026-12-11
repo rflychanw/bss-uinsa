@@ -6,7 +6,7 @@ export default function IndexScreen() {
   return (
     <View style={styles.wrap}>
       <ActivityIndicator size="large" color={warna.green} />
-      <Text style={styles.teks}>Memuat akun BSS UINSA...</Text>
+      <Text style={styles.teks}>Memuat akun BSS UINSA…</Text>
     </View>
   );
 }

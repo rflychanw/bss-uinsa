@@ -147,7 +147,7 @@ export default function NasabahHargaScreen() {
           <Input
             value={cari}
             onChangeText={setCari}
-            placeholder="Cari nama, kode, atau kategori sampah..."
+            placeholder="Cari nama, kode, atau kategori sampah…"
             kiri={<Ionicons name="search-outline" size={20} color={warna.inkMuted} />}
           />
 

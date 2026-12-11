@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
     paddingHorizontal: spasi.md,
     paddingVertical: spasi.xs,
-    borderRadius: radius.pill,
+    borderRadius: radius.sm,
     backgroundColor: warna.paper2,
   },
   hijauBg: {

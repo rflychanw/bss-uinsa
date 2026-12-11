@@ -10,11 +10,11 @@
   --ink: #17140f;
   --ink-soft: #4a4436;
   --amber: #de9f36;
-  --amber-deep: #b8791a;
-  --green: #2f7d3a;
+  --amber-deep: #8a5608;
+  --green: #25632d;
   --green-bright: #399b45;
   --green-deep: #12301d;
-  --blue: #158ab7;
+  --blue: #0e668a;
 
   --edge: clamp(20px, 4.6vw, 56px);
   --wrap: 1240px;
@@ -38,10 +38,9 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
   scroll-behavior: smooth;
   overflow-x: clip;
-  /* reserve the scrollbar on the right only: a both-edges gutter paints a
-     white strip down the left of every full-bleed section */
   scrollbar-gutter: stable;
   background: var(--paper);
 }
@@ -84,6 +83,22 @@ svg {
 a {
   color: inherit;
   text-decoration: none;
+}
+
+button,
+a,
+[role="button"],
+summary,
+select,
+input[type="checkbox"],
+input[type="radio"] {
+  touch-action: manipulation;
+}
+
+button,
+[role="button"] {
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 button {
@@ -167,8 +182,30 @@ h3 {
     translate 0.25s var(--ease);
 }
 
-.btn:hover {
-  translate: 0 -2px;
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover {
+    translate: 0 -2px;
+  }
+
+  .btn--amber:hover {
+    background: #c88922;
+  }
+
+  .btn--green:hover {
+    background: var(--green-deep);
+  }
+
+  .btn--ink:hover {
+    background: var(--green-deep);
+  }
+
+  .btn--paper:hover {
+    background: #fff;
+  }
+
+  .link:hover {
+    color: var(--green);
+  }
 }
 
 .btn--amber {
@@ -176,17 +213,9 @@ h3 {
   color: var(--ink);
 }
 
-.btn--amber:hover {
-  background: var(--amber-deep);
-}
-
 .btn--green {
-  background: #23692d;
+  background: var(--green);
   color: var(--paper);
-}
-
-.btn--green:hover {
-  background: var(--green-deep);
 }
 
 .btn--ink {
@@ -194,17 +223,9 @@ h3 {
   color: var(--paper);
 }
 
-.btn--ink:hover {
-  background: var(--green-deep);
-}
-
 .btn--paper {
   background: var(--paper);
   color: var(--ink);
-}
-
-.btn--paper:hover {
-  background: #fff;
 }
 
 .link {
@@ -213,10 +234,6 @@ h3 {
   text-decoration-thickness: 1px;
   text-underline-offset: 5px;
   transition: color 0.2s var(--ease);
-}
-
-.link:hover {
-  color: var(--green);
 }
 
 /* ---------- reveal ---------- */
@@ -298,10 +315,6 @@ section[id] {
   transition: color 0.2s var(--ease);
 }
 
-.hdr__nav a:hover {
-  color: var(--ink);
-}
-
 .hdr__nav a[data-active="true"] {
   color: var(--ink);
   font-weight: 600;
@@ -317,10 +330,6 @@ section[id] {
   margin-left: -2.5px;
   border-radius: 50%;
   background: var(--amber-deep);
-}
-
-.hdr__nav a:hover {
-  color: var(--ink);
 }
 
 .hdr__cta {
@@ -347,13 +356,19 @@ section[id] {
   transition: translate 0.2s var(--ease);
 }
 
-.hdr__cta:hover {
-  background: var(--green-deep);
-  translate: 0 -1px;
-}
+@media (hover: hover) and (pointer: fine) {
+  .hdr__nav a:hover {
+    color: var(--ink);
+  }
 
-.hdr__cta:hover svg {
-  translate: 2px 0;
+  .hdr__cta:hover {
+    background: var(--green-deep);
+    translate: 0 -1px;
+  }
+
+  .hdr__cta:hover svg {
+    translate: 2px 0;
+  }
 }
 
 /* ---------- menu ponsel ---------- */
@@ -707,16 +722,22 @@ section[id] {
   color: var(--paper);
 }
 
-.arrow:hover {
-  scale: 1.06;
-}
+@media (hover: hover) and (pointer: fine) {
+  .arrow:hover {
+    scale: 1.06;
+  }
 
-.arrow--prev:hover {
-  background: var(--green-deep);
-}
+  .arrow--prev:hover {
+    background: var(--green-deep);
+  }
 
-.arrow--next:hover {
-  background: #0f6f94;
+  .arrow--next:hover {
+    background: #0a4e6a;
+  }
+
+  .dots button:hover::before {
+    background: var(--ink-soft);
+  }
 }
 
 .dots {
@@ -746,10 +767,6 @@ section[id] {
 .dots button[aria-current="true"]::before {
   background: var(--ink);
   scale: 1.5;
-}
-
-.dots button:hover::before {
-  background: var(--ink-soft);
 }
 
 .stage__cap {
@@ -830,7 +847,24 @@ section[id] {
 .step {
   padding: clamp(16px, 1.8vw, 22px) clamp(14px, 1.6vw, 22px);
   transition: background-color 0.35s var(--ease);
-  cursor: default;
+}
+
+.step__btn {
+  display: block;
+  width: 100%;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.step__btn:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 4px;
+  border-radius: 4px;
 }
 
 .step[data-on="true"] {
@@ -950,9 +984,18 @@ section[id] {
     color 0.2s var(--ease);
 }
 
-.stepper button:hover {
-  background: var(--ink);
-  color: var(--paper);
+@media (hover: hover) and (pointer: fine) {
+  .stepper button:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+}
+
+@media (pointer: coarse) {
+  .stepper button {
+    width: 44px;
+    height: 44px;
+  }
 }
 
 .stepper output {
@@ -1365,10 +1408,16 @@ section[id] {
     text-decoration-color 0.2s var(--ease);
 }
 
-.faq__toc a:hover,
 .faq__toc a:focus-visible {
   color: var(--amber-deep);
   text-decoration-color: currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .faq__toc a:hover {
+    color: var(--amber-deep);
+    text-decoration-color: currentColor;
+  }
 }
 
 .faq__item {
@@ -1394,12 +1443,14 @@ section[id] {
   list-style: none;
 }
 
-.faq__item summary:hover {
-  color: var(--amber-deep);
-}
+@media (hover: hover) and (pointer: fine) {
+  .faq__item summary:hover {
+    color: var(--amber-deep);
+  }
 
-.faq__item summary:hover::after {
-  scale: 1.3;
+  .faq__item summary:hover::after {
+    scale: 1.3;
+  }
 }
 
 .faq__item summary::-webkit-details-marker {
@@ -1544,8 +1595,10 @@ section[id] {
   transition: color 0.2s var(--ease);
 }
 
-.ftr__col a:hover {
-  color: var(--amber);
+@media (hover: hover) and (pointer: fine) {
+  .ftr__col a:hover {
+    color: var(--amber);
+  }
 }
 
 .ftr__foot {
@@ -1575,8 +1628,10 @@ section[id] {
   transition: color 0.2s var(--ease);
 }
 
-.ftr__foot a:hover {
-  color: var(--amber);
+@media (hover: hover) and (pointer: fine) {
+  .ftr__foot a:hover {
+    color: var(--amber);
+  }
 }
 
 /* ============================================================
@@ -1869,8 +1924,10 @@ section[id] {
   transition: color 0.2s var(--ease);
 }
 
-.auth__back:hover {
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .auth__back:hover {
+    color: var(--ink);
+  }
 }
 
 .auth__back svg {
@@ -2029,7 +2086,6 @@ section[id] {
   background: #fff;
   border: 1px solid rgba(23, 20, 15, 0.18);
   border-radius: 4px;
-  outline: none;
   transition:
     border-color 0.2s var(--ease),
     box-shadow 0.2s var(--ease);
@@ -2037,7 +2093,12 @@ section[id] {
 
 .auth__input:focus {
   border-color: var(--ink);
-  box-shadow: 0 0 0 2px rgba(23, 20, 15, 0.12);
+  box-shadow: 0 0 0 2px rgba(23, 20, 15, 0.14);
+}
+
+.auth__input:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
 }
 
 .auth__peekwrap {
@@ -2064,8 +2125,10 @@ section[id] {
   border-radius: 4px;
 }
 
-.auth__peek:hover {
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .auth__peek:hover {
+    color: var(--ink);
+  }
 }
 
 .auth__err {
@@ -2098,9 +2161,11 @@ section[id] {
     translate 0.2s var(--ease);
 }
 
-.auth__btn:hover:not(:disabled) {
-  background: var(--green-deep);
-  translate: 0 -1px;
+@media (hover: hover) and (pointer: fine) {
+  .auth__btn:hover:not(:disabled) {
+    background: var(--green-deep);
+    translate: 0 -1px;
+  }
 }
 
 .auth__btn:disabled {
@@ -2185,10 +2250,12 @@ section[id] {
     border-color 0.2s var(--ease);
 }
 
-.auth__fill:hover {
-  background: var(--ink);
-  color: var(--paper);
-  border-color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .auth__fill:hover {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
 }
 
 .auth__alt {
@@ -2242,10 +2309,8 @@ section[id] {
 }
 
 .auth__kicker {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--green);
 }
 
@@ -2280,11 +2345,9 @@ section[id] {
 }
 
 .portal__env {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
+  font-size: 0.8125rem;
+  font-weight: 500;
   color: var(--ink-soft);
-  text-transform: uppercase;
 }
 
 .portal__card {
@@ -2335,9 +2398,7 @@ section[id] {
 
 .portal__brandtext span {
   font-size: 0.75rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: rgba(236, 235, 231, 0.7);
+  color: rgba(236, 235, 231, 0.78);
 }
 
 .portal__intro {
@@ -2374,10 +2435,8 @@ section[id] {
 }
 
 .portal__rolecode {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  font-weight: 700;
   color: var(--amber);
 }
 
@@ -2436,9 +2495,11 @@ section[id] {
     translate 0.2s var(--ease);
 }
 
-.portal__submit:hover:not(:disabled) {
-  background: var(--ink);
-  translate: 0 -1px;
+@media (hover: hover) and (pointer: fine) {
+  .portal__submit:hover:not(:disabled) {
+    background: var(--ink);
+    translate: 0 -1px;
+  }
 }
 
 .portal__submit:disabled {
@@ -2460,10 +2521,8 @@ section[id] {
 }
 
 .portal__ledgertitle {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: var(--ink-soft);
 }
 
@@ -2492,11 +2551,10 @@ section[id] {
 }
 
 .portal__tag {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  padding: 1px 6px;
+  padding: 2px 7px;
+  border-radius: 6px;
   border: 1px solid rgba(18, 48, 29, 0.25);
   color: var(--green-deep);
   background: rgba(47, 125, 58, 0.08);
@@ -2556,8 +2614,10 @@ section[id] {
   transition: background-color 0.2s var(--ease);
 }
 
-.auth__sessionbtn:hover {
-  background: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .auth__sessionbtn:hover {
+    background: var(--ink);
+  }
 }
 
 .auth__sessionout {
@@ -2573,6 +2633,8 @@ section[id] {
   transition: background-color 0.2s var(--ease);
 }
 
-.auth__sessionout:hover {
-  background: #fbf0f0;
+@media (hover: hover) and (pointer: fine) {
+  .auth__sessionout:hover {
+    background: #fbf0f0;
+  }
 }

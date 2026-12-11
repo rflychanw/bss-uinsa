@@ -79,7 +79,7 @@ export function Tombol({
 const styles = StyleSheet.create({
   base: {
     minHeight: 48,
-    borderRadius: radius.pill,
+    borderRadius: radius.md,
     paddingHorizontal: spasi.xl,
     paddingVertical: spasi.md,
     alignItems: "center",
@@ -88,6 +88,7 @@ const styles = StyleSheet.create({
   },
   utama: {
     backgroundColor: warna.green,
+    borderRadius: radius.pill,
   },
   sekunder: {
     backgroundColor: warna.card,
@@ -105,7 +106,8 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   pressed: {
-    opacity: 0.85,
+    opacity: 0.9,
+    transform: [{ scale: 0.97 }],
   },
   label: {
     fontSize: teks.body,

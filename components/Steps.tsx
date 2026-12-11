@@ -37,7 +37,7 @@ export default function Steps() {
         </h2>
         <p className="cara__intro" data-reveal style={{ "--d": "70ms" } as React.CSSProperties}>
           Setiap setoran mengikuti urutan yang sama. Sampah yang kamu bawa kembali ke
-          orang lain sebagai barang terpilah — karena itu kami menggambarnya sebagai
+          orang lain sebagai barang terpilah, karena itu kami menggambarnya sebagai
           lingkaran, bukan garis.
         </p>
         <div className="cara__ring" data-reveal style={{ "--d": "140ms" } as React.CSSProperties}>
@@ -53,15 +53,20 @@ export default function Steps() {
             data-on={i === on}
             data-reveal
             style={{ "--d": `${i * 70}ms` } as React.CSSProperties}
-            onMouseEnter={() => setOn(i)}
-            onFocus={() => setOn(i)}
-            onClick={() => setOn(i)}
-            tabIndex={0}
           >
-            <h3 className="step__t">
-              {s.title} <em>{s.note}</em>
-            </h3>
-            <p>{s.body}</p>
+            <button
+              type="button"
+              className="step__btn"
+              aria-pressed={i === on}
+              onMouseEnter={() => setOn(i)}
+              onFocus={() => setOn(i)}
+              onClick={() => setOn(i)}
+            >
+              <h3 className="step__t">
+                {s.title} <em>{s.note}</em>
+              </h3>
+              <p>{s.body}</p>
+            </button>
           </li>
         ))}
       </ol>

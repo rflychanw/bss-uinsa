@@ -18,6 +18,7 @@ import { sesiSekarang } from "../../../lib/auth";
 import { hasSupabaseEnv } from "../../../lib/supabase/client";
 import { subscribeBssDataUpdated } from "../../../lib/supabase/store";
 import { tambahBanyakSetoranSupabase } from "../../../lib/supabase/sync";
+import { ScreenAlert, useNotifikasi } from "../../../components/app/UiFeedback";
 
 export default function SetoranPetugasPage() {
   const [daftarNasabah, setDaftarNasabah] = useState(() =>
@@ -27,6 +28,7 @@ export default function SetoranPetugasPage() {
     () => getDaftarNasabahMaster()[0]?.nomor || ""
   );
   const [suksesMsg, setSuksesMsg] = useState<string>("");
+  const { notif: errorNotif, tampilkanNotif, tutupNotif } = useNotifikasi();
 
   const idSelectNasabah = useId();
 
@@ -63,7 +65,7 @@ export default function SetoranPetugasPage() {
 
     const validItems = list.filter((it) => it.beratKg > 0);
     if (validItems.length === 0) {
-      alert("Berat / jumlah sampah harus lebih besar dari 0.");
+      tampilkanNotif("Berat / jumlah sampah harus lebih besar dari 0.", "error");
       return;
     }
 
@@ -72,7 +74,7 @@ export default function SetoranPetugasPage() {
       daftarNasabah[0];
 
     if (!targetNasabah) {
-      alert("Pilih nasabah terlebih dahulu.");
+      tampilkanNotif("Pilih nasabah terlebih dahulu.", "error");
       return;
     }
 
@@ -88,7 +90,7 @@ export default function SetoranPetugasPage() {
         Boolean(data.langsungVerifikasi)
       );
       if (!res.ok) {
-        alert(res.pesan);
+        tampilkanNotif(res.pesan, "error");
         return;
       }
       setDaftarNasabah(getDaftarNasabahMaster());
@@ -179,10 +181,12 @@ export default function SetoranPetugasPage() {
               padding: "8px 14px",
             }}
           >
-            ← Lihat Riwayat Pencatatan
+            Lihat Riwayat Pencatatan
           </Link>
         </div>
       </header>
+
+      <ScreenAlert notif={errorNotif} onClose={tutupNotif} />
 
       {suksesMsg && (
         <div
@@ -218,7 +222,7 @@ export default function SetoranPetugasPage() {
             >
               {daftarNasabah.map((n) => (
                 <option key={n.nomor} value={n.nomor}>
-                  {n.nomor} — {n.nama} ({n.aktif ? "Aktif" : "Tidak Aktif > 1 Bln"})
+                  {n.nomor} · {n.nama} ({n.aktif ? "Aktif" : "Tidak Aktif > 1 Bln"})
                 </option>
               ))}
             </select>

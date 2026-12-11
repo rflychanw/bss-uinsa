@@ -10,6 +10,7 @@ import {
 } from "../../../lib/bss";
 import LembarBukuTabungan from "../../../components/app/LembarBukuTabungan";
 import { subscribeBssDataUpdated } from "../../../lib/supabase/store";
+import { useModalA11y } from "../../../components/app/UiFeedback";
 
 type NasabahRow = {
   nomor: string;
@@ -30,6 +31,7 @@ export default function NasabahBendaharaPage() {
   const [cari, setCari] = useState("");
   const [filterKeaktifan, setFilterKeaktifan] = useState<"semua" | "aktif" | "tidak_aktif">("semua");
   const [nasabahTerpilih, setNasabahTerpilih] = useState<NasabahRow | null>(null);
+  const modalCardRef = useModalA11y(Boolean(nasabahTerpilih), () => setNasabahTerpilih(null));
 
   const idCari = useId();
 
@@ -232,7 +234,7 @@ export default function NasabahBendaharaPage() {
               type="search"
               className="dsh__input"
               style={{ padding: "6px 12px", fontSize: "13px", minWidth: "220px" }}
-              placeholder="Cari nama, rekening (BSS-...), email..."
+              placeholder="Cari nama, rekening (BSS-…), email…"
               value={cari}
               onChange={(e) => setCari(e.target.value)}
             />
@@ -403,29 +405,23 @@ export default function NasabahBendaharaPage() {
       {/* MODAL LIHAT BUKU TABUNGAN NASABAH (READ-ONLY) */}
       {nasabahTerpilih && (
         <div
+          className="dsh__screenmodal"
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-tabungan-title"
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(0, 0, 0, 0.55)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 1000,
-            padding: "16px",
-          }}
           onClick={() => setNasabahTerpilih(null)}
         >
           <div
+            ref={modalCardRef}
+            tabIndex={-1}
             style={{
               background: "#ffffff",
               borderRadius: "12px",
               maxWidth: "960px",
               width: "100%",
-              maxHeight: "90vh",
+              maxHeight: "90dvh",
               overflowY: "auto",
+              overscrollBehavior: "contain",
               boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.2)",
               padding: "20px",
             }}

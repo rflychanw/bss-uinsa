@@ -15,6 +15,7 @@ import {
 import { hasSupabaseEnv } from "../../lib/supabase/client";
 import { subscribeBssDataUpdated } from "../../lib/supabase/store";
 import { verifikasiSetoranSupabase } from "../../lib/supabase/sync";
+import { ScreenAlert, useNotifikasi } from "../../components/app/UiFeedback";
 
 export default function PetugasDashboardPage() {
   const [sesi, setSesi] = useState<Sesi | null>(null);
@@ -28,6 +29,7 @@ export default function PetugasDashboardPage() {
     getDaftarSetoran()
   );
   const [suksesMsg, setSuksesMsg] = useState<string | null>(null);
+  const { notif: errorNotif, tampilkanNotif, tutupNotif } = useNotifikasi();
   const [tampilSemuaPetugas, setTampilSemuaPetugas] = useState(false);
   const [statistik, setStatistik] = useState(() => hitungStatistikMonitoring());
 
@@ -46,7 +48,7 @@ export default function PetugasDashboardPage() {
     if (hasSupabaseEnv()) {
       const res = await verifikasiSetoranSupabase(item.id);
       if (!res.ok) {
-        alert(res.pesan);
+        tampilkanNotif(res.pesan, "error");
         return;
       }
       muatUlangData();
@@ -126,6 +128,7 @@ export default function PetugasDashboardPage() {
 
   return (
     <div className="dsh__page">
+      <ScreenAlert notif={errorNotif} onClose={tutupNotif} />
       <header
         className="dsh__head"
         style={{
@@ -265,7 +268,7 @@ export default function PetugasDashboardPage() {
               type="search"
               className="dsh__input"
               style={{ padding: "7px 12px", fontSize: "13px" }}
-              placeholder="Ketik ID setoran, nama nasabah, nomor BSS, jenis sampah..."
+              placeholder="Ketik ID setoran, nama nasabah, nomor BSS, jenis sampah…"
               value={cari}
               onChange={(e) => setCari(e.target.value)}
             />

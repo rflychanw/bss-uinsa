@@ -20,7 +20,7 @@ export default function Queue() {
     return (
       <>
         <p className="dsh__empty">
-          Antrean bersih — semua setoran hari ini sudah diverifikasi.
+          Antrean bersih: semua setoran hari ini sudah diverifikasi.
         </p>
         {undo}
       </>

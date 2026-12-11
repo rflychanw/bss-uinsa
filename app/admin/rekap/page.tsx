@@ -430,7 +430,7 @@ export default function RekapKeuanganAdmin() {
               type="search"
               className="dsh__input"
               style={{ padding: "6px 12px", fontSize: "13px", minWidth: "200px" }}
-              placeholder="Cari sandi, tanggal..."
+              placeholder="Cari sandi, tanggal…"
               value={cari}
               onChange={(e) => setCari(e.target.value)}
             />
