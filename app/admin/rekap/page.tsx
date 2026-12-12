@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useState } from "react";
 import {
+  formatMetodePenarikan,
   getBatchesPengepul,
   getDaftarNasabahMaster,
   getDaftarPenarikan,
@@ -97,7 +98,8 @@ const TRANSAKSI_PDF_RESMI: BarisLaporanPdf[] = [
 ];
 
 export default function RekapKeuanganAdmin() {
-  const [periode, setPeriode] = useState<"semua" | "2026_2027" | "2024_2025">("semua");
+  const tahunIni = new Date().getFullYear();
+  const [periode, setPeriode] = useState<"semua" | "tahun_ini" | "arsip_lama">("semua");
   const [pilihanNasabah, setPilihanNasabah] = useState<string>("semua");
   const [cari, setCari] = useState<string>("");
   const [tampilSemua, setTampilSemua] = useState<boolean>(false);
@@ -157,7 +159,7 @@ export default function RekapKeuanganAdmin() {
         })),
         ...penarikanUser.map((p) => ({
           tanggal: p.tanggal,
-          sandiDanBerat: `TRK / ${p.metode.toUpperCase()}`,
+          sandiDanBerat: `Penarikan (${formatMetodePenarikan(p.metode)})`,
           debet: p.nominal,
           kredit: null,
           rawDate: p.tanggal,
@@ -194,10 +196,14 @@ export default function RekapKeuanganAdmin() {
       if (pilihanNasabah !== "semua" && t.namaNasabah !== pilihanNasabah) {
         return false;
       }
-      if (periode === "2026_2027" && !t.tanggal.includes("2026") && !t.tanggal.includes("2027")) {
+      if (
+        periode === "tahun_ini" &&
+        !t.tanggal.includes(String(tahunIni)) &&
+        !t.tanggal.includes(String(tahunIni + 1))
+      ) {
         return false;
       }
-      if (periode === "2024_2025" && !t.tanggal.includes("2024") && !t.tanggal.includes("2025")) {
+      if (periode === "arsip_lama" && !t.tanggal.includes("2024") && !t.tanggal.includes("2025")) {
         return false;
       }
       if (cari.trim()) {
@@ -352,7 +358,7 @@ export default function RekapKeuanganAdmin() {
       {/* FILTER PERIODE WAKTU (CHIP) */}
       <div className="dsh__toolbar no-print" style={{ marginBottom: "16px" }}>
         <div style={{ display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap" }}>
-          <span style={{ fontSize: "13px", fontWeight: 700, color: "#444", marginRight: "4px" }}>
+          <span style={{ fontSize: "13px", fontWeight: 700, color: "var(--ink-soft)", marginRight: "4px" }}>
             Periode Laporan:
           </span>
           <button
@@ -365,17 +371,17 @@ export default function RekapKeuanganAdmin() {
           </button>
           <button
             type="button"
-            className={`dsh__chip ${periode === "2026_2027" ? "dsh__chip--green" : ""}`}
-            style={{ cursor: "pointer", fontWeight: periode === "2026_2027" ? 700 : 500 }}
-            onClick={() => setPeriode("2026_2027")}
+            className={`dsh__chip ${periode === "tahun_ini" ? "dsh__chip--green" : ""}`}
+            style={{ cursor: "pointer", fontWeight: periode === "tahun_ini" ? 700 : 500 }}
+            onClick={() => setPeriode("tahun_ini")}
           >
-            Tahun 2026 - 2027
+            Tahun {tahunIni} - {tahunIni + 1}
           </button>
           <button
             type="button"
-            className={`dsh__chip ${periode === "2024_2025" ? "dsh__chip--green" : ""}`}
-            style={{ cursor: "pointer", fontWeight: periode === "2024_2025" ? 700 : 500 }}
-            onClick={() => setPeriode("2024_2025")}
+            className={`dsh__chip ${periode === "arsip_lama" ? "dsh__chip--green" : ""}`}
+            style={{ cursor: "pointer", fontWeight: periode === "arsip_lama" ? 700 : 500 }}
+            onClick={() => setPeriode("arsip_lama")}
           >
             Tahun 2024 - 2025
           </button>
@@ -562,8 +568,8 @@ export default function RekapKeuanganAdmin() {
             onClick={() => setTampilSemua((prev) => !prev)}
           >
             {tampilSemua
-              ? "Ringkas Rincian Transaksi ↑"
-              : `Lihat Lengkap Seluruh Data (${transaksiTerfilter.length} Transaksi) ↓`}
+              ? "Ringkas Rincian Transaksi"
+              : `Lihat Lengkap Seluruh Data (${transaksiTerfilter.length} Transaksi)`}
           </button>
         )}
       </section>

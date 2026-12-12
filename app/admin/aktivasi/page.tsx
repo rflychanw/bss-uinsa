@@ -209,11 +209,16 @@ export default function AktivasiAkunPage() {
               }}
             >
               <div>
-                <h3 id="modal-bukti-title" style={{ margin: 0, fontSize: "17px", color: "#1f1b13" }}>
+                <h3 id="modal-bukti-title" style={{ margin: 0, fontSize: "17px", color: "var(--ink)" }}>
                   Bukti Pembayaran & Syarat Follow Instagram
                 </h3>
-                <p style={{ margin: "4px 0 0", fontSize: "13px", color: "#6e685d" }}>
-                  {modalBukti.nama} ({modalBukti.nomor}) • Metode: {modalBukti.metode?.toUpperCase() || "QRIS"}
+                <p style={{ margin: "4px 0 0", fontSize: "13px", color: "var(--ink-muted)" }}>
+                  {modalBukti.nama} ({modalBukti.nomor}) • Metode:{" "}
+                  {modalBukti.metode === "va"
+                    ? "VA BSI"
+                    : modalBukti.metode === "tunai"
+                    ? "Tunai"
+                    : "QRIS"}
                   {modalBukti.tanggalUpload && ` • Upload: ${modalBukti.tanggalUpload}`}
                 </p>
               </div>
@@ -273,7 +278,7 @@ export default function AktivasiAkunPage() {
                         marginBottom: "8px",
                       }}
                     >
-                      <span style={{ fontSize: "12px", fontWeight: 700, color: "#1f1b13" }}>
+                      <span style={{ fontSize: "12px", fontWeight: 700, color: "var(--ink)" }}>
                         Struk / Bukti Bayar
                       </span>
                       <span
@@ -286,7 +291,7 @@ export default function AktivasiAkunPage() {
                           borderRadius: "3px",
                         }}
                       >
-                        ✓ Terlampir
+                        Terlampir
                       </span>
                     </div>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -336,7 +341,7 @@ export default function AktivasiAkunPage() {
                           borderRadius: "3px",
                         }}
                       >
-                        ✓ Terverifikasi
+                        Terverifikasi
                       </span>
                     </div>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -398,7 +403,7 @@ export default function AktivasiAkunPage() {
                           borderRadius: "3px",
                         }}
                       >
-                        ✓ Terverifikasi
+                        Terverifikasi
                       </span>
                     </div>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -448,7 +453,7 @@ export default function AktivasiAkunPage() {
               </div>
 
               {!modalBukti.foto && !modalBukti.fotoBss && !modalBukti.fotoLab && (
-                <p style={{ color: "#777", fontSize: "13px", margin: "20px 0", textAlign: "center" }}>
+                <p style={{ color: "var(--ink-muted)", fontSize: "13px", margin: "20px 0", textAlign: "center" }}>
                   Tidak ada berkas bukti gambar yang dilampirkan (kemungkinan bayar tunai di meja timbang).
                 </p>
               )}
@@ -471,7 +476,7 @@ export default function AktivasiAkunPage() {
                   if (target) handleVerifikasi(target);
                 }}
               >
-                ✓ Setujui & Aktifkan Akun
+                Setujui & Aktifkan Akun
               </button>
             </div>
           </div>
@@ -688,7 +693,7 @@ export default function AktivasiAkunPage() {
                           }}
                           onClick={() => handleVerifikasi(a)}
                         >
-                          ✓ Aktifkan
+                          Aktifkan
                         </button>
                         <button
                           type="button"
@@ -701,7 +706,7 @@ export default function AktivasiAkunPage() {
                           }}
                           onClick={() => handleTolak(a)}
                         >
-                          ✕ Tolak
+                          Tolak
                         </button>
                       </div>
                     </td>

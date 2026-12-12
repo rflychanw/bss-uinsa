@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -297,7 +298,7 @@ export default function AppShell({
       {/* Bar atas (ponsel / tablet < 940px) */}
       <header className="dsh__top">
         <Link className="dsh__topbrand" href="/">
-          <img src="/logo-96.png" alt="" width={28} height={28} />
+          <Image src="/logo-96.png" alt="" width={28} height={28} />
           <span>
             Bank Sampah Syariah <em>UINSA</em>
           </span>
@@ -375,7 +376,7 @@ export default function AppShell({
       {/* Sidebar (desktop >= 940px) */}
       <aside className="dsh__side">
         <Link className="dsh__brand" href="/">
-          <img src="/logo-96.png" alt="" width={34} height={34} />
+          <Image src="/logo-96.png" alt="" width={34} height={34} />
           <span>
             Bank Sampah Syariah <em>UINSA</em>
           </span>

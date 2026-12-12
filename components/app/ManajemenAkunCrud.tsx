@@ -29,6 +29,13 @@ import { useModalA11y } from "./UiFeedback";
 
 type RoleStaff = "petugas" | "bendahara";
 
+const ROLE_LABEL: Record<Role, string> = {
+  nasabah: "Nasabah",
+  petugas: "Petugas",
+  bendahara: "Bendahara",
+  admin: "Administrator",
+};
+
 export default function ManajemenAkunCrud({
   onDataChange,
   defaultRoleTab = "semua",
@@ -156,7 +163,7 @@ export default function ManajemenAkunCrud({
     setNomorBaru(nomorAkunBaru(roleBaru));
     tampilkanNotif(
       "sukses",
-      `Akun ${res.akun.role.toUpperCase()} "${res.akun.nama}" (${res.akun.email} • ID: ${res.akun.nomor}) berhasil ditambahkan.`
+      `Akun ${ROLE_LABEL[res.akun.role] || res.akun.role} "${res.akun.nama}" (${res.akun.email} • ID: ${res.akun.nomor}) berhasil ditambahkan.`
     );
   };
 
@@ -202,7 +209,7 @@ export default function ManajemenAkunCrud({
     muatUlang();
     tampilkanNotif(
       "sukses",
-      `Data akun ${res.akun.role.toUpperCase()} "${res.akun.nama}" (${res.akun.email}) berhasil diperbarui.`
+      `Data akun ${ROLE_LABEL[res.akun.role] || res.akun.role} "${res.akun.nama}" (${res.akun.email}) berhasil diperbarui.`
     );
   };
 
@@ -226,7 +233,7 @@ export default function ManajemenAkunCrud({
     muatUlang();
     tampilkanNotif(
       "sukses",
-      `Akun ${target.role.toUpperCase()} "${target.nama}" (${target.email}) telah berhasil dihapus.`
+      `Akun ${ROLE_LABEL[target.role] || target.role} "${target.nama}" (${target.email}) telah berhasil dihapus.`
     );
   };
 

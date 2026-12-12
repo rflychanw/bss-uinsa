@@ -5,10 +5,11 @@ import { useEffect, useState } from "react";
 import { sesiSekarang, type Sesi } from "../../lib/auth";
 import {
   admin,
+  formatMetodePenarikan,
   getBatchesPengepul,
   getDaftarPenarikan,
   getDaftarSetoran,
-  hitungRingkasanSaldoNasabah,
+  hitungRingkasanSaldoSemuaNasabah,
   hitungStatistikMonitoring,
   kg,
   rp,
@@ -21,16 +22,12 @@ import { subscribeBssDataUpdated } from "../../lib/supabase/store";
 
 export default function BendaharaDashboardPage() {
   const [, setSesi] = useState<Sesi | null>(null);
-  const [riwayat, setRiwayat] = useState<SetoranNasabah[]>(() =>
-    getDaftarSetoran()
-  );
-  const [penarikan, setPenarikan] = useState<PenarikanUang[]>(() =>
-    getDaftarPenarikan()
-  );
-  const [batches, setBatches] = useState<BatchPenjualanPengepul[]>(() =>
-    getBatchesPengepul()
-  );
-  const [statistik, setStatistik] = useState(() => hitungStatistikMonitoring());
+  const [riwayat, setRiwayat] = useState<SetoranNasabah[]>([]);
+  const [penarikan, setPenarikan] = useState<PenarikanUang[]>([]);
+  const [batches, setBatches] = useState<BatchPenjualanPengepul[]>([]);
+  const [statistik, setStatistik] = useState<
+    ReturnType<typeof hitungStatistikMonitoring> | null
+  >(null);
 
   const muatUlang = () => {
     setSesi(sesiSekarang());
@@ -58,9 +55,10 @@ export default function BendaharaDashboardPage() {
     0
   );
 
+  const saldoSemua = hitungRingkasanSaldoSemuaNasabah();
   const kewajibanWadiah = hasSupabaseEnv()
-    ? statistik.nasabahList.reduce(
-        (acc, n) => acc + hitungRingkasanSaldoNasabah(n.nomor).saldoTersedia,
+    ? (statistik?.nasabahList || []).reduce(
+        (acc, n) => acc + (saldoSemua.get(n.nomor)?.saldoTersedia ?? 0),
         0
       )
     : admin.saldoTerutang;
@@ -91,7 +89,7 @@ export default function BendaharaDashboardPage() {
           <p className="dsh__statlabel">Kewajiban Tabungan Nasabah</p>
           <p className="dsh__big dsh__big--green">{rp(kewajibanWadiah)}</p>
           <p className="dsh__statsmall">
-            Saldo akad wadiah milik {statistik.totalNasabah} nasabah terdaftar
+            Saldo akad wadiah milik {statistik?.totalNasabah ?? 0} nasabah terdaftar
           </p>
         </div>
 
@@ -236,7 +234,7 @@ export default function BendaharaDashboardPage() {
                     <strong style={{ color: "#b91c1c" }}>-{rp(p.nominal)}</strong>
                   </td>
                   <td>
-                    <span className="dsh__chip">{p.metode.toUpperCase()}</span>
+                    <span className="dsh__chip">{formatMetodePenarikan(p.metode)}</span>
                   </td>
                   <td>
                     <span

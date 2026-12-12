@@ -140,19 +140,31 @@ export default function PengepulAdmin() {
             <strong>Sampah Terkumpul</strong>
             <p>Sampah nasabah ditimbang dan disimpan di gudang BSS.</p>
           </div>
-          <div className="dsh__pipelinearrow">→</div>
+          <span className="dsh__pipelinearrow" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M6 3l5 5-5 5" />
+            </svg>
+          </span>
           <div className="dsh__pipelinestep">
             <span className="dsh__stepbadge">Tahap 2</span>
             <strong>Dijual ke Pengepul</strong>
             <p>Sampah diangkut oleh mitra daur ulang & dicatat nilai jualnya.</p>
           </div>
-          <div className="dsh__pipelinearrow">→</div>
+          <span className="dsh__pipelinearrow" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M6 3l5 5-5 5" />
+            </svg>
+          </span>
           <div className="dsh__pipelinestep">
             <span className="dsh__stepbadge">Tahap 3</span>
             <strong>Uang Diterima</strong>
             <p>Bendahara menerima transfer dan sistem membagi proporsi nasabah.</p>
           </div>
-          <div className="dsh__pipelinearrow">→</div>
+          <span className="dsh__pipelinearrow" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M6 3l5 5-5 5" />
+            </svg>
+          </span>
           <div className="dsh__pipelinestep dsh__pipelinestep--active">
             <span className="dsh__stepbadge">Tahap 4</span>
             <strong>Disalurkan ke Nasabah</strong>

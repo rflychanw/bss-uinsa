@@ -247,7 +247,7 @@ export default function BendaharaPricelistScreen() {
               label="Berlaku Mulai (YYYY-MM-DD)"
               value={berlakuEdit}
               onChangeText={setBerlakuEdit}
-              placeholder="2026-12-06"
+              placeholder={hariIniYmdWib()}
             />
             <View style={styles.aksiRow}>
               <Tombol

@@ -16,6 +16,8 @@ import {
   getSupabaseStore,
   notifyBssDataUpdated,
   resetAuthenticatedStore,
+  type RawSupabaseSnapshot,
+  type SupabaseHydratedStore,
 } from "./store";
 import type {
   NasabahRow,
@@ -207,6 +209,469 @@ export async function muatPricelistPublik(force = false): Promise<JenisSampah[]>
   return inFlightPricelist;
 }
 
+export type SyncScope =
+  | "pricelist"
+  | "users"
+  | "nasabah"
+  | "setoran"
+  | "penarikan"
+  | "pengepul";
+
+const COL_PRICELIST =
+  "jenis_sampah_id, pricelist_id, kode_sampah, nama_sampah, kategori, harga_per_satuan, satuan, deskripsi, berlaku_mulai";
+const COL_USER =
+  "id, email, username, nama_lengkap, nomor_induk_staf, jabatan, role, is_active, created_at";
+const COL_NASABAH =
+  "id, user_id, no_buku_tabungan, bukti_bayar_url, bukti_ig_bss_url, bukti_ig_lab_url, tanggal_upload_bukti, metode_bayar_daftar, status_pendaftaran, terakhir_setor_at, saldo_akhir, created_at";
+const COL_SALDO =
+  "nasabah_id, user_id, total_berat_semua_kg, is_aktif_menyetor";
+const COL_SETORAN =
+  "id, no_transaksi, nasabah_id, petugas_id, jenis_sampah_id, penjualan_pengepul_id, berat_kg, jumlah_satuan, estimasi_nilai_total, nilai_realisasi, status_verifikasi, status_penjualan, tanggal_setor";
+const COL_PENARIKAN =
+  "id, no_penarikan, nasabah_id, validator_id, nominal, metode, tujuan_pencairan, catatan, status, tanggal_pengajuan";
+const COL_PENGEPUL =
+  "id, no_penjualan, bendahara_id, nama_pengepul, tanggal_penjualan, total_berat_kg, estimasi_nilai_awal, total_nilai_jual, nominal_uang_diterima, total_disalurkan, selisih_kas_bss, tanggal_uang_diterima, tanggal_disalurkan, status_tahapan";
+const COL_PENYALURAN =
+  "penjualan_pengepul_id, setoran_nasabah_id, nasabah_id, proporsi_persen, nominal_hak_nasabah";
+
+function hydrateDerivedStoreFromSnapshot(
+  store: SupabaseHydratedStore,
+  raw: RawSupabaseSnapshot
+): ReturnType<typeof buildSesi> {
+  const {
+    currentUser,
+    users,
+    nasabahRows,
+    saldoRows,
+    setoranRows,
+    penarikanRows,
+    pengepulRows,
+    penyaluranRows,
+    priceRows,
+  } = raw;
+
+  const userById: Record<string, UserRow> = {};
+  for (const u of users) userById[u.id] = u;
+
+  const nasabahById: Record<string, NasabahRow> = {};
+  const nasabahByUserId: Record<string, NasabahRow> = {};
+  const nasabahByNomor: Record<string, NasabahRow> = {};
+  for (const n of nasabahRows) {
+    nasabahById[n.id] = n;
+    nasabahByUserId[n.user_id] = n;
+    nasabahByNomor[n.no_buku_tabungan] = n;
+  }
+
+  const saldoByNasabahId: Record<string, VSaldoNasabahRow> = {};
+  for (const s of saldoRows) {
+    saldoByNasabahId[s.nasabah_id] = s;
+  }
+
+  const jenisByKode: Record<string, VPricelistAktifRow> = {};
+  const jenisById: Record<string, VPricelistAktifRow> = {};
+  const mappedPricelist = priceRows.map((r) => {
+    jenisByKode[r.kode_sampah] = r;
+    jenisById[r.jenis_sampah_id] = r;
+    return {
+      dbId: r.jenis_sampah_id,
+      pricelistDbId: r.pricelist_id,
+      id: r.kode_sampah,
+      kode: r.kode_sampah,
+      nama: r.nama_sampah,
+      kategori: r.nama_sampah,
+      jenis: r.kategori,
+      hargaPerKg: Number(r.harga_per_satuan),
+      satuan: r.satuan || "kg",
+      deskripsi: r.deskripsi || "",
+      updateTerakhir: formatTanggalIndo(r.berlaku_mulai),
+      berlakuMulaiYmd: toYmdWib(r.berlaku_mulai),
+    };
+  });
+
+  const batchById: Record<string, PenjualanPengepulRow> = {};
+  for (const b of pengepulRows) batchById[b.id] = b;
+
+  const estimasiBelumTerjualByNasabah: Record<string, number> = {};
+  const akumulasiTersalurkanByNasabah: Record<string, number> = {};
+  const setoranById: Record<string, SetoranNasabahRow> = {};
+  const setoranIdsByBatchId: Record<string, string[]> = {};
+
+  for (const s of setoranRows) {
+    setoranById[s.id] = s;
+    if (s.status_penjualan !== "disalurkan") {
+      estimasiBelumTerjualByNasabah[s.nasabah_id] =
+        (estimasiBelumTerjualByNasabah[s.nasabah_id] || 0) +
+        Number(s.estimasi_nilai_total);
+    } else if (s.status_verifikasi === "terverifikasi") {
+      akumulasiTersalurkanByNasabah[s.nasabah_id] =
+        (akumulasiTersalurkanByNasabah[s.nasabah_id] || 0) +
+        Number(s.nilai_realisasi ?? s.estimasi_nilai_total);
+    }
+    if (s.penjualan_pengepul_id) {
+      (setoranIdsByBatchId[s.penjualan_pengepul_id] ||= []).push(s.no_transaksi);
+    }
+  }
+
+  const penyaluranByBatchId: Record<string, PenyaluranNasabahRow[]> = {};
+  for (const pn of penyaluranRows) {
+    (penyaluranByBatchId[pn.penjualan_pengepul_id] ||= []).push(pn);
+  }
+
+  const akunList: (Akun & { dbId?: string; nasabahDbId?: string })[] = users.map(
+    (u) => {
+      const n = nasabahByUserId[u.id];
+      const saldo = n ? saldoByNasabahId[n.id] : undefined;
+      return {
+        dbId: u.id,
+        nasabahDbId: n?.id,
+        email: u.email,
+        sandi: "",
+        role: u.role as Role,
+        nama: u.nama_lengkap,
+        nomor:
+          u.role === "nasabah"
+            ? n?.no_buku_tabungan || u.username.toUpperCase()
+            : u.nomor_induk_staf || u.username.toUpperCase(),
+        jabatan: u.jabatan || undefined,
+        buktiBayar: n?.bukti_bayar_url || undefined,
+        namaFileBukti: n?.bukti_bayar_url ? "bukti-bayar.webp" : undefined,
+        buktiFollowBss: n?.bukti_ig_bss_url || undefined,
+        namaFileBuktiBss: n?.bukti_ig_bss_url
+          ? "bukti-ig-bss.webp"
+          : undefined,
+        buktiFollowLab: n?.bukti_ig_lab_url || undefined,
+        namaFileBuktiLab: n?.bukti_ig_lab_url
+          ? "bukti-ig-lab.webp"
+          : undefined,
+        tanggalUploadBukti: n?.tanggal_upload_bukti
+          ? formatTanggalJamIndo(n.tanggal_upload_bukti)
+          : undefined,
+        metodeBayar: n?.metode_bayar_daftar,
+        statusVerifikasi:
+          u.role === "nasabah"
+            ? n?.status_pendaftaran || "menunggu"
+            : u.is_active
+            ? "aktif"
+            : "ditolak",
+        tanggalDaftar: formatTanggalIndo(u.created_at),
+        terakhirSetor: n?.terakhir_setor_at
+          ? formatTanggalIndo(n.terakhir_setor_at)
+          : u.role === "nasabah"
+          ? "Belum pernah"
+          : undefined,
+        totalSetorKg: saldo ? Number(saldo.total_berat_semua_kg) : 0,
+        estimasiBelumTerjual: n
+          ? estimasiBelumTerjualByNasabah[n.id] || 0
+          : 0,
+        akumulasiTersalurkan: n
+          ? akumulasiTersalurkanByNasabah[n.id] || 0
+          : 0,
+      };
+    }
+  );
+
+  const refNow = Date.now();
+  const nasabahMasterList = nasabahRows.map((n) => {
+    const u = userById[n.user_id];
+    const saldo = saldoByNasabahId[n.id];
+    const tglTerakhir = n.terakhir_setor_at
+      ? parseDateSafe(n.terakhir_setor_at)
+      : null;
+    const selisihHari = tglTerakhir
+      ? Math.max(0, Math.floor((refNow - tglTerakhir.getTime()) / 86400_000))
+      : 45;
+    const aktif = saldo ? Boolean(saldo.is_aktif_menyetor) : selisihHari <= 30;
+    return {
+      nasabahDbId: n.id,
+      userId: n.user_id,
+      nomor: n.no_buku_tabungan,
+      nama: u?.nama_lengkap || "Nasabah BSS",
+      email: u?.email || "",
+      fakultas: "Nasabah Umum",
+      saldoAkhir:
+        n.saldo_akhir != null && n.saldo_akhir !== ""
+          ? Number(n.saldo_akhir)
+          : undefined,
+      totalSetorKg: saldo ? Number(saldo.total_berat_semua_kg) : 0,
+      totalBeratKg: saldo ? Number(saldo.total_berat_semua_kg) : 0,
+      estimasiBelumTerjual: estimasiBelumTerjualByNasabah[n.id] || 0,
+      akumulasiTersalurkan: akumulasiTersalurkanByNasabah[n.id] || 0,
+      terakhir: n.terakhir_setor_at
+        ? formatTanggalIndo(n.terakhir_setor_at)
+        : "Belum pernah",
+      status: aktif ? "Aktif" : "Tidak Aktif",
+      aktif,
+      selisihHari,
+      terdaftar: formatTanggalIndo(n.created_at),
+    };
+  });
+
+  const setoranList: (SetoranNasabah & { dbId?: string })[] = setoranRows
+    .filter((s) => s.status_verifikasi !== "ditolak")
+    .map((s) => {
+      const n = nasabahById[s.nasabah_id];
+      const u = n ? userById[n.user_id] : undefined;
+      const j = jenisById[s.jenis_sampah_id];
+      const petugas = userById[s.petugas_id];
+      const batch = s.penjualan_pengepul_id
+        ? batchById[s.penjualan_pengepul_id]
+        : undefined;
+      return {
+        dbId: s.id,
+        id: s.no_transaksi,
+        nomorNasabah: n?.no_buku_tabungan || "-",
+        namaNasabah: u?.nama_lengkap || "Nasabah BSS",
+        tanggal: formatTanggalIndo(s.tanggal_setor),
+        jenisSampahId: j?.kode_sampah || "A1",
+        jenisSampahNama: j
+          ? `${j.kode_sampah} · ${j.nama_sampah}`
+          : "Sampah Terpilah",
+        beratKg: Number(s.berat_kg),
+        jumlahSatuan:
+          s.jumlah_satuan || `${Number(s.berat_kg)} ${j?.satuan || "kg"}`,
+        estimasiNilai: Number(s.estimasi_nilai_total),
+        nilaiRealisasi:
+          s.nilai_realisasi != null ? Number(s.nilai_realisasi) : undefined,
+        status:
+          s.status_penjualan === "disalurkan"
+            ? "disalurkan"
+            : "belum_terjual",
+        statusVerifikasi:
+          s.status_verifikasi === "menunggu_verifikasi"
+            ? "menunggu_verifikasi"
+            : "terverifikasi",
+        batchPengepulId: batch?.no_penjualan,
+        dicatatOleh: petugas?.nama_lengkap || "Petugas Piket BSS",
+      };
+    });
+
+  const penarikanList: (PenarikanUang & { dbId?: string })[] = penarikanRows
+    .filter((p) => p.status !== "ditolak")
+    .map((p) => {
+      const n = nasabahById[p.nasabah_id];
+      const u = n ? userById[n.user_id] : undefined;
+      const valUser = p.validator_id ? userById[p.validator_id] : undefined;
+      return {
+        dbId: p.id,
+        id: p.no_penarikan,
+        nomorNasabah: n?.no_buku_tabungan || "-",
+        namaNasabah: u?.nama_lengkap || "Nasabah BSS",
+        tanggal: formatTanggalIndo(p.tanggal_pengajuan),
+        nominal: Number(p.nominal),
+        metode: p.metode as MetodePenarikan,
+        tujuan: p.tujuan_pencairan,
+        catatan: p.catatan || undefined,
+        status: p.status === "selesai" ? "selesai" : "menunggu",
+        petugas:
+          valUser?.nama_lengkap ||
+          (p.status === "selesai"
+            ? "Bendahara BSS"
+            : "Menunggu Validasi Kasir BSS"),
+      };
+    });
+
+  const batchList: (BatchPenjualanPengepul & { dbId?: string })[] =
+    pengepulRows.map((b) => {
+      const bendahara = userById[b.bendahara_id];
+      const setoranTerkaitIds = setoranIdsByBatchId[b.id] || [];
+      const penyaluranBatch = penyaluranByBatchId[b.id] || [];
+      const groupedByNasabah = new Map<string, PenyaluranPerNasabah>();
+      for (const pn of penyaluranBatch) {
+        const n = nasabahById[pn.nasabah_id];
+        const u = n ? userById[n.user_id] : undefined;
+        const sRow = setoranById[pn.setoran_nasabah_id];
+        const nomorN = n?.no_buku_tabungan || pn.nasabah_id;
+        const cur = groupedByNasabah.get(nomorN) || {
+          nomorNasabah: nomorN,
+          namaNasabah: u?.nama_lengkap || nomorN,
+          beratKg: 0,
+          proporsiPersen: 0,
+          hakUang: 0,
+        };
+        cur.beratKg += sRow ? Number(sRow.berat_kg) : 0;
+        cur.proporsiPersen = Number(
+          (cur.proporsiPersen + Number(pn.proporsi_persen)).toFixed(2)
+        );
+        cur.hakUang += Number(pn.nominal_hak_nasabah);
+        groupedByNasabah.set(nomorN, cur);
+      }
+      return {
+        dbId: b.id,
+        id: b.no_penjualan,
+        nomorBatch: b.no_penjualan,
+        namaPengepul: b.nama_pengepul,
+        tahap: b.status_tahapan as TahapAlur,
+        totalBeratKg: Number(b.total_berat_kg),
+        estimasiAwal: Number(b.estimasi_nilai_awal),
+        nilaiJualPengepul: Number(b.total_nilai_jual),
+        uangDiterima: Number(b.nominal_uang_diterima),
+        totalDisalurkan: Number(b.total_disalurkan),
+        selisihKasBss: Number(b.selisih_kas_bss),
+        tanggalTerkumpul: formatTanggalIndo(b.tanggal_penjualan),
+        tanggalJual: formatTanggalIndo(b.tanggal_penjualan),
+        tanggalUangDiterima: b.tanggal_uang_diterima
+          ? formatTanggalIndo(b.tanggal_uang_diterima)
+          : undefined,
+        tanggalDisalurkan: b.tanggal_disalurkan
+          ? formatTanggalIndo(b.tanggal_disalurkan)
+          : undefined,
+        dicatatOleh: bendahara?.nama_lengkap
+          ? `${bendahara.nama_lengkap} (Bendahara)`
+          : "Bendahara BSS",
+        daftarSetoranId: setoranTerkaitIds,
+        penyaluran: Array.from(groupedByNasabah.values()),
+      };
+    });
+
+  const myNasabah = nasabahByUserId[currentUser.id] || null;
+  const sesi = buildSesi(currentUser, myNasabah);
+
+  store._raw = raw;
+  store.sesi = sesi;
+  store.akunList = akunList;
+  store.pricelist = mappedPricelist;
+  store.pricelistReady = true;
+  store.setoranList = setoranList;
+  store.penarikanList = penarikanList;
+  store.batchList = batchList;
+  store.nasabahMasterList = nasabahMasterList;
+  store.userById = userById;
+  store.nasabahById = nasabahById;
+  store.nasabahByNomor = nasabahByNomor;
+  store.saldoByNasabahId = saldoByNasabahId;
+  store.jenisByKode = jenisByKode;
+  store.jenisById = jenisById;
+  store.ready = true;
+  store.lastSyncAt = Date.now();
+  return sesi;
+}
+
+export async function refreshSyncScopes(
+  scopes: SyncScope[]
+): Promise<Sesi | null> {
+  if (!hasSupabaseEnv()) return null;
+  const store = getSupabaseStore();
+  if (!store.ready || !store._raw) {
+    return sinkronkanDataSupabase(true);
+  }
+
+  const scopeSet = new Set(scopes);
+  const raw = store._raw;
+  const { currentUser } = raw;
+  const isStaff = ["admin", "petugas", "bendahara"].includes(currentUser.role);
+  const supabase = createSupabaseBrowserClient();
+
+  const tasks: Promise<void>[] = [];
+
+  if (scopeSet.has("pricelist")) {
+    tasks.push(
+      Promise.resolve(
+        supabase
+          .from("v_pricelist_aktif")
+          .select(COL_PRICELIST)
+          .order("kode_sampah", { ascending: true })
+      ).then(({ data }) => {
+        if (data) raw.priceRows = data as unknown as VPricelistAktifRow[];
+      })
+    );
+  }
+
+  if (scopeSet.has("users") && isStaff) {
+    tasks.push(
+      Promise.resolve(
+        supabase
+          .from("users")
+          .select(COL_USER)
+          .order("created_at", { ascending: false })
+      ).then(({ data }) => {
+        if (data) raw.users = (data as unknown as UserRow[]).filter(Boolean);
+      })
+    );
+  }
+
+  if (scopeSet.has("nasabah")) {
+    const qNasabah = isStaff
+      ? supabase
+          .from("nasabah")
+          .select(COL_NASABAH)
+          .order("created_at", { ascending: false })
+      : supabase
+          .from("nasabah")
+          .select(COL_NASABAH)
+          .eq("user_id", currentUser.id);
+    const qSaldo = isStaff
+      ? supabase.from("v_saldo_dan_keaktifan_nasabah").select(COL_SALDO)
+      : supabase
+          .from("v_saldo_dan_keaktifan_nasabah")
+          .select(COL_SALDO)
+          .eq("user_id", currentUser.id);
+
+    tasks.push(
+      Promise.resolve(qNasabah).then(({ data }) => {
+        if (data) raw.nasabahRows = data as unknown as NasabahRow[];
+      }),
+      Promise.resolve(qSaldo).then(({ data }) => {
+        if (data) raw.saldoRows = data as unknown as VSaldoNasabahRow[];
+      })
+    );
+  }
+
+  if (scopeSet.has("setoran")) {
+    tasks.push(
+      Promise.resolve(
+        supabase
+          .from("setoran_nasabah")
+          .select(COL_SETORAN)
+          .order("tanggal_setor", { ascending: false })
+          .limit(1000)
+      ).then(({ data }) => {
+        if (data) raw.setoranRows = data as unknown as SetoranNasabahRow[];
+      })
+    );
+  }
+
+  if (scopeSet.has("penarikan")) {
+    tasks.push(
+      Promise.resolve(
+        supabase
+          .from("penarikan_saldo")
+          .select(COL_PENARIKAN)
+          .order("tanggal_pengajuan", { ascending: false })
+          .limit(1000)
+      ).then(({ data }) => {
+        if (data) raw.penarikanRows = data as unknown as PenarikanSaldoRow[];
+      })
+    );
+  }
+
+  if (scopeSet.has("pengepul")) {
+    tasks.push(
+      Promise.resolve(
+        supabase
+          .from("penjualan_pengepul")
+          .select(COL_PENGEPUL)
+          .order("tanggal_penjualan", { ascending: false })
+          .limit(200)
+      ).then(({ data }) => {
+        if (data) raw.pengepulRows = data as unknown as PenjualanPengepulRow[];
+      }),
+      Promise.resolve(
+        supabase
+          .from("penyaluran_nasabah")
+          .select(COL_PENYALURAN)
+          .limit(1000)
+      ).then(({ data }) => {
+        if (data) raw.penyaluranRows = data as unknown as PenyaluranNasabahRow[];
+      })
+    );
+  }
+
+  await Promise.all(tasks);
+  const sesi = hydrateDerivedStoreFromSnapshot(store, raw);
+  notifyBssDataUpdated();
+  return sesi;
+}
+
 export async function sinkronkanDataSupabase(
   force = false
 ): Promise<Sesi | null> {
@@ -327,347 +792,25 @@ export async function sinkronkanDataSupabase(
           .limit(1000),
       ]);
 
-      // Bangun indeks dan agregasi sekali jalan (O(N + M))
-      const users = (
-        (usersRes.data as unknown as UserRow[]) || [currentUser]
-      ).filter(Boolean);
-      const nasabahRows =
-        (nasabahRes.data as unknown as NasabahRow[]) || [];
-      const saldoRows =
-        (saldoRes.data as unknown as VSaldoNasabahRow[]) || [];
-      const setoranRows =
-        (setoranRes.data as unknown as SetoranNasabahRow[]) || [];
-      const penarikanRows =
-        (penarikanRes.data as unknown as PenarikanSaldoRow[]) || [];
-      const pengepulRows =
-        (pengepulRes.data as unknown as PenjualanPengepulRow[]) || [];
-      const penyaluranRows =
-        (penyaluranRes.data as unknown as PenyaluranNasabahRow[]) || [];
-      const priceRows =
-        (pricelistRes.data as unknown as VPricelistAktifRow[]) || [];
+      const rawSnapshot: RawSupabaseSnapshot = {
+        currentUser,
+        users: (
+          (usersRes.data as unknown as UserRow[]) || [currentUser]
+        ).filter(Boolean),
+        nasabahRows: (nasabahRes.data as unknown as NasabahRow[]) || [],
+        saldoRows: (saldoRes.data as unknown as VSaldoNasabahRow[]) || [],
+        setoranRows: (setoranRes.data as unknown as SetoranNasabahRow[]) || [],
+        penarikanRows:
+          (penarikanRes.data as unknown as PenarikanSaldoRow[]) || [],
+        pengepulRows:
+          (pengepulRes.data as unknown as PenjualanPengepulRow[]) || [],
+        penyaluranRows:
+          (penyaluranRes.data as unknown as PenyaluranNasabahRow[]) || [],
+        priceRows:
+          (pricelistRes.data as unknown as VPricelistAktifRow[]) || [],
+      };
 
-      const userById: Record<string, UserRow> = {};
-      for (const u of users) userById[u.id] = u;
-
-      const nasabahById: Record<string, NasabahRow> = {};
-      const nasabahByUserId: Record<string, NasabahRow> = {};
-      const nasabahByNomor: Record<string, NasabahRow> = {};
-      for (const n of nasabahRows) {
-        nasabahById[n.id] = n;
-        nasabahByUserId[n.user_id] = n;
-        nasabahByNomor[n.no_buku_tabungan] = n;
-      }
-
-      const saldoByNasabahId: Record<string, VSaldoNasabahRow> = {};
-      for (const s of saldoRows) {
-        saldoByNasabahId[s.nasabah_id] = s;
-      }
-
-      const jenisByKode: Record<string, VPricelistAktifRow> = {};
-      const jenisById: Record<string, VPricelistAktifRow> = {};
-      const mappedPricelist = priceRows.map((r) => {
-        jenisByKode[r.kode_sampah] = r;
-        jenisById[r.jenis_sampah_id] = r;
-        return {
-          dbId: r.jenis_sampah_id,
-          pricelistDbId: r.pricelist_id,
-          id: r.kode_sampah,
-          kode: r.kode_sampah,
-          nama: r.nama_sampah,
-          kategori: r.nama_sampah,
-          jenis: r.kategori,
-          hargaPerKg: Number(r.harga_per_satuan),
-          satuan: r.satuan || "kg",
-          deskripsi: r.deskripsi || "",
-          updateTerakhir: formatTanggalIndo(r.berlaku_mulai),
-          berlakuMulaiYmd: toYmdWib(r.berlaku_mulai),
-        };
-      });
-
-      const batchById: Record<string, PenjualanPengepulRow> = {};
-      for (const b of pengepulRows) batchById[b.id] = b;
-
-      const estimasiBelumTerjualByNasabah: Record<string, number> = {};
-      const akumulasiTersalurkanByNasabah: Record<string, number> = {};
-      const setoranById: Record<string, SetoranNasabahRow> = {};
-      const setoranIdsByBatchId: Record<string, string[]> = {};
-
-      for (const s of setoranRows) {
-        setoranById[s.id] = s;
-        if (s.status_penjualan !== "disalurkan") {
-          estimasiBelumTerjualByNasabah[s.nasabah_id] =
-            (estimasiBelumTerjualByNasabah[s.nasabah_id] || 0) +
-            Number(s.estimasi_nilai_total);
-        } else if (s.status_verifikasi === "terverifikasi") {
-          akumulasiTersalurkanByNasabah[s.nasabah_id] =
-            (akumulasiTersalurkanByNasabah[s.nasabah_id] || 0) +
-            Number(s.nilai_realisasi ?? s.estimasi_nilai_total);
-        }
-        if (s.penjualan_pengepul_id) {
-          (setoranIdsByBatchId[s.penjualan_pengepul_id] ||= []).push(
-            s.no_transaksi
-          );
-        }
-      }
-
-      const penyaluranByBatchId: Record<string, PenyaluranNasabahRow[]> = {};
-      for (const pn of penyaluranRows) {
-        (penyaluranByBatchId[pn.penjualan_pengepul_id] ||= []).push(pn);
-      }
-
-      // Map daftar akun pengguna
-      const akunList: (Akun & { dbId?: string; nasabahDbId?: string })[] =
-        users.map((u) => {
-          const n = nasabahByUserId[u.id];
-          const saldo = n ? saldoByNasabahId[n.id] : undefined;
-          const estimasiBelumTerjual = n
-            ? estimasiBelumTerjualByNasabah[n.id] || 0
-            : 0;
-          const akumulasiTersalurkan = n
-            ? akumulasiTersalurkanByNasabah[n.id] || 0
-            : 0;
-
-          return {
-            dbId: u.id,
-            nasabahDbId: n?.id,
-            email: u.email,
-            sandi: "",
-            role: u.role as Role,
-            nama: u.nama_lengkap,
-            nomor:
-              u.role === "nasabah"
-                ? n?.no_buku_tabungan || u.username.toUpperCase()
-                : u.nomor_induk_staf || u.username.toUpperCase(),
-            jabatan: u.jabatan || undefined,
-            buktiBayar: n?.bukti_bayar_url || undefined,
-            namaFileBukti: n?.bukti_bayar_url ? "bukti-bayar.webp" : undefined,
-            buktiFollowBss: n?.bukti_ig_bss_url || undefined,
-            namaFileBuktiBss: n?.bukti_ig_bss_url
-              ? "bukti-ig-bss.webp"
-              : undefined,
-            buktiFollowLab: n?.bukti_ig_lab_url || undefined,
-            namaFileBuktiLab: n?.bukti_ig_lab_url
-              ? "bukti-ig-lab.webp"
-              : undefined,
-            tanggalUploadBukti: n?.tanggal_upload_bukti
-              ? formatTanggalJamIndo(n.tanggal_upload_bukti)
-              : undefined,
-            metodeBayar: n?.metode_bayar_daftar,
-            statusVerifikasi:
-              u.role === "nasabah"
-                ? n?.status_pendaftaran || "menunggu"
-                : u.is_active
-                ? "aktif"
-                : "ditolak",
-            tanggalDaftar: formatTanggalIndo(u.created_at),
-            terakhirSetor: n?.terakhir_setor_at
-              ? formatTanggalIndo(n.terakhir_setor_at)
-              : u.role === "nasabah"
-              ? "Belum pernah"
-              : undefined,
-            totalSetorKg: saldo
-              ? Number(saldo.total_berat_semua_kg)
-              : 0,
-            estimasiBelumTerjual,
-            akumulasiTersalurkan,
-          };
-        });
-
-      // Map ringkasan nasabah
-      const refNow = Date.now();
-      const nasabahMasterList = nasabahRows.map((n) => {
-        const u = userById[n.user_id];
-        const saldo = saldoByNasabahId[n.id];
-        const tglTerakhir = n.terakhir_setor_at
-          ? parseDateSafe(n.terakhir_setor_at)
-          : null;
-        const selisihHari = tglTerakhir
-          ? Math.max(
-              0,
-              Math.floor((refNow - tglTerakhir.getTime()) / 86400_000)
-            )
-          : 45;
-        const aktif = saldo ? Boolean(saldo.is_aktif_menyetor) : selisihHari <= 30;
-        const fakLabel = "Nasabah Umum";
-        const estimasiBelumTerjual = estimasiBelumTerjualByNasabah[n.id] || 0;
-        const akumulasiTersalurkan = akumulasiTersalurkanByNasabah[n.id] || 0;
-
-        return {
-          nasabahDbId: n.id,
-          userId: n.user_id,
-          nomor: n.no_buku_tabungan,
-          nama: u?.nama_lengkap || "Nasabah BSS",
-          email: u?.email || "",
-          fakultas: fakLabel,
-          saldoAkhir:
-            n.saldo_akhir != null && n.saldo_akhir !== ""
-              ? Number(n.saldo_akhir)
-              : undefined,
-          totalSetorKg: saldo ? Number(saldo.total_berat_semua_kg) : 0,
-          totalBeratKg: saldo ? Number(saldo.total_berat_semua_kg) : 0,
-          estimasiBelumTerjual,
-          akumulasiTersalurkan,
-          terakhir: n.terakhir_setor_at
-            ? formatTanggalIndo(n.terakhir_setor_at)
-            : "Belum pernah",
-          status: aktif ? "Aktif" : "Tidak Aktif",
-          aktif,
-          selisihHari,
-          terdaftar: formatTanggalIndo(n.created_at),
-        };
-      });
-
-      // Map Setoran Nasabah
-      const setoranList: (SetoranNasabah & { dbId?: string })[] =
-        setoranRows
-          .filter((s) => s.status_verifikasi !== "ditolak")
-          .map((s) => {
-            const n = nasabahById[s.nasabah_id];
-            const u = n ? userById[n.user_id] : undefined;
-            const j = jenisById[s.jenis_sampah_id];
-            const petugas = userById[s.petugas_id];
-            const batch = s.penjualan_pengepul_id
-              ? batchById[s.penjualan_pengepul_id]
-              : undefined;
-
-            return {
-              dbId: s.id,
-              id: s.no_transaksi,
-              nomorNasabah: n?.no_buku_tabungan || "-",
-              namaNasabah: u?.nama_lengkap || "Nasabah BSS",
-              tanggal: formatTanggalIndo(s.tanggal_setor),
-              jenisSampahId: j?.kode_sampah || "A1",
-              jenisSampahNama: j
-                ? `${j.kode_sampah} · ${j.nama_sampah}`
-                : "Sampah Terpilah",
-              beratKg: Number(s.berat_kg),
-              jumlahSatuan:
-                s.jumlah_satuan ||
-                `${Number(s.berat_kg)} ${j?.satuan || "kg"}`,
-              estimasiNilai: Number(s.estimasi_nilai_total),
-              nilaiRealisasi:
-                s.nilai_realisasi != null
-                  ? Number(s.nilai_realisasi)
-                  : undefined,
-              status:
-                s.status_penjualan === "disalurkan"
-                  ? "disalurkan"
-                  : "belum_terjual",
-              statusVerifikasi:
-                s.status_verifikasi === "menunggu_verifikasi"
-                  ? "menunggu_verifikasi"
-                  : "terverifikasi",
-              batchPengepulId: batch?.no_penjualan,
-              dicatatOleh: petugas?.nama_lengkap || "Petugas Piket BSS",
-            };
-          });
-
-      // Map Penarikan Saldo
-      const penarikanList: (PenarikanUang & { dbId?: string })[] =
-        penarikanRows
-          .filter((p) => p.status !== "ditolak")
-          .map((p) => {
-            const n = nasabahById[p.nasabah_id];
-            const u = n ? userById[n.user_id] : undefined;
-            const valUser = p.validator_id
-              ? userById[p.validator_id]
-              : undefined;
-            return {
-              dbId: p.id,
-              id: p.no_penarikan,
-              nomorNasabah: n?.no_buku_tabungan || "-",
-              namaNasabah: u?.nama_lengkap || "Nasabah BSS",
-              tanggal: formatTanggalIndo(p.tanggal_pengajuan),
-              nominal: Number(p.nominal),
-              metode: p.metode as MetodePenarikan,
-              tujuan: p.tujuan_pencairan,
-              catatan: p.catatan || undefined,
-              status: p.status === "selesai" ? "selesai" : "menunggu",
-              petugas:
-                valUser?.nama_lengkap ||
-                (p.status === "selesai"
-                  ? "Bendahara BSS"
-                  : "Menunggu Validasi Kasir BSS"),
-            };
-          });
-
-      // Map Batch Penjualan Pengepul
-      const batchList: (BatchPenjualanPengepul & { dbId?: string })[] =
-        pengepulRows.map((b) => {
-          const bendahara = userById[b.bendahara_id];
-          const setoranTerkaitIds = setoranIdsByBatchId[b.id] || [];
-          const penyaluranBatch = penyaluranByBatchId[b.id] || [];
-
-          // Group proporsi per nasabah untuk ringkasan tabel
-          const groupedByNasabah = new Map<string, PenyaluranPerNasabah>();
-          for (const pn of penyaluranBatch) {
-            const n = nasabahById[pn.nasabah_id];
-            const u = n ? userById[n.user_id] : undefined;
-            const sRow = setoranById[pn.setoran_nasabah_id];
-            const nomorN = n?.no_buku_tabungan || pn.nasabah_id;
-            const cur = groupedByNasabah.get(nomorN) || {
-              nomorNasabah: nomorN,
-              namaNasabah: u?.nama_lengkap || nomorN,
-              beratKg: 0,
-              proporsiPersen: 0,
-              hakUang: 0,
-            };
-            cur.beratKg += sRow ? Number(sRow.berat_kg) : 0;
-            cur.proporsiPersen = Number(
-              (cur.proporsiPersen + Number(pn.proporsi_persen)).toFixed(2)
-            );
-            cur.hakUang += Number(pn.nominal_hak_nasabah);
-            groupedByNasabah.set(nomorN, cur);
-          }
-
-          return {
-            dbId: b.id,
-            id: b.no_penjualan,
-            nomorBatch: b.no_penjualan,
-            namaPengepul: b.nama_pengepul,
-            tahap: b.status_tahapan as TahapAlur,
-            totalBeratKg: Number(b.total_berat_kg),
-            estimasiAwal: Number(b.estimasi_nilai_awal),
-            nilaiJualPengepul: Number(b.total_nilai_jual),
-            uangDiterima: Number(b.nominal_uang_diterima),
-            totalDisalurkan: Number(b.total_disalurkan),
-            selisihKasBss: Number(b.selisih_kas_bss),
-            tanggalTerkumpul: formatTanggalIndo(b.tanggal_penjualan),
-            tanggalJual: formatTanggalIndo(b.tanggal_penjualan),
-            tanggalUangDiterima: b.tanggal_uang_diterima
-              ? formatTanggalIndo(b.tanggal_uang_diterima)
-              : undefined,
-            tanggalDisalurkan: b.tanggal_disalurkan
-              ? formatTanggalIndo(b.tanggal_disalurkan)
-              : undefined,
-            dicatatOleh: bendahara?.nama_lengkap
-              ? `${bendahara.nama_lengkap} (Bendahara)`
-              : "Bendahara BSS",
-            daftarSetoranId: setoranTerkaitIds,
-            penyaluran: Array.from(groupedByNasabah.values()),
-          };
-        });
-
-      const myNasabah = nasabahByUserId[currentUser.id] || null;
-      const sesi = buildSesi(currentUser, myNasabah);
-
-      store.sesi = sesi;
-      store.akunList = akunList;
-      store.pricelist = mappedPricelist;
-      store.pricelistReady = true;
-      store.setoranList = setoranList;
-      store.penarikanList = penarikanList;
-      store.batchList = batchList;
-      store.nasabahMasterList = nasabahMasterList;
-      store.userById = userById;
-      store.nasabahById = nasabahById;
-      store.nasabahByNomor = nasabahByNomor;
-      store.saldoByNasabahId = saldoByNasabahId;
-      store.jenisByKode = jenisByKode;
-      store.jenisById = jenisById;
-      store.ready = true;
-      store.lastSyncAt = Date.now();
-
+      const sesi = hydrateDerivedStoreFromSnapshot(store, rawSnapshot);
       notifyBssDataUpdated();
       return sesi;
     } finally {
@@ -838,7 +981,7 @@ export async function tambahAkunSupabase(input: {
     if (!res.ok || !json.ok) {
       return { ok: false, pesan: json.pesan || "Gagal menambah akun." };
     }
-    await sinkronkanDataSupabase(true);
+    await refreshSyncScopes(["users", "nasabah"]);
     return { ok: true, akun: json.akun };
   } catch (err) {
     return {
@@ -869,7 +1012,7 @@ export async function updateAkunSupabase(
     if (!res.ok || !json.ok) {
       return { ok: false, pesan: json.pesan || "Gagal memperbarui akun." };
     }
-    await sinkronkanDataSupabase(true);
+    await refreshSyncScopes(["users", "nasabah"]);
     return { ok: true, akun: json.akun };
   } catch (err) {
     return {
@@ -893,7 +1036,7 @@ export async function hapusAkunSupabase(target: {
     if (!res.ok || !json.ok) {
       return { ok: false, pesan: json.pesan || "Gagal menghapus akun." };
     }
-    await sinkronkanDataSupabase(true);
+    await refreshSyncScopes(["users", "nasabah"]);
     return { ok: true, pesan: json.pesan };
   } catch (err) {
     return {
@@ -945,7 +1088,7 @@ export async function verifikasiNasabahSupabase(
     .eq("id", target.nasabahDbId);
 
   if (error) return false;
-  await sinkronkanDataSupabase(true);
+  await refreshSyncScopes(["nasabah"]);
   return true;
 }
 
@@ -1001,7 +1144,7 @@ export async function tambahBanyakSetoranSupabase(
     return { ok: false, pesan: error.message };
   }
 
-  await sinkronkanDataSupabase(true);
+  await refreshSyncScopes(["setoran", "nasabah"]);
   return { ok: true, count: insertedRows?.length ?? rows.length };
 }
 
@@ -1027,7 +1170,7 @@ export async function verifikasiSetoranSupabase(
     .eq("id", target.dbId);
 
   if (error) return { ok: false, pesan: error.message };
-  await sinkronkanDataSupabase(true);
+  await refreshSyncScopes(["setoran", "nasabah"]);
   return { ok: true };
 }
 
@@ -1070,7 +1213,7 @@ export async function tambahPenarikanSupabase(input: {
   if (error || !insertedPenarikan) {
     return { ok: false, pesan: error?.message || "Gagal mencatat penarikan." };
   }
-  await sinkronkanDataSupabase(true);
+  await refreshSyncScopes(["penarikan", "nasabah"]);
   return { ok: true, id: insertedPenarikan.no_penarikan };
 }
 
@@ -1096,7 +1239,7 @@ export async function validasiPenarikanSupabase(
     .eq("id", target.dbId);
 
   if (error) return { ok: false, pesan: error.message };
-  await sinkronkanDataSupabase(true);
+  await refreshSyncScopes(["penarikan", "nasabah"]);
   return { ok: true };
 }
 
@@ -1129,7 +1272,7 @@ export async function updateHargaPricelistSupabase(
   });
 
   if (insErr) return { ok: false, pesan: insErr.message };
-  await sinkronkanDataSupabase(true);
+  await refreshSyncScopes(["pricelist"]);
   return { ok: true };
 }
 
@@ -1174,7 +1317,7 @@ export async function tambahJenisSampahSupabase(input: {
   });
 
   if (pErr) return { ok: false, pesan: pErr.message };
-  await sinkronkanDataSupabase(true);
+  await refreshSyncScopes(["pricelist"]);
   return { ok: true };
 }
 
@@ -1232,6 +1375,6 @@ export async function updateTahapPengepulSupabase(
     catatan: `Status batch ${batch.nomorBatch} diperbarui menjadi ${tahapBaru}.`,
   });
 
-  await sinkronkanDataSupabase(true);
+  await refreshSyncScopes(["pengepul", "setoran", "nasabah"]);
   return { ok: true };
 }

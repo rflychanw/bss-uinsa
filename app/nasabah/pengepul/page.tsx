@@ -40,17 +40,29 @@ export default function PengepulNasabah() {
             <span className="dsh__stepbadge">1</span>
             <strong>Sampah Terkumpul</strong>
           </div>
-          <div className="dsh__pipelinearrow">→</div>
+          <span className="dsh__pipelinearrow" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M6 3l5 5-5 5" />
+            </svg>
+          </span>
           <div className="dsh__pipelinestep">
             <span className="dsh__stepbadge">2</span>
             <strong>Dijual ke Pengepul</strong>
           </div>
-          <div className="dsh__pipelinearrow">→</div>
+          <span className="dsh__pipelinearrow" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M6 3l5 5-5 5" />
+            </svg>
+          </span>
           <div className="dsh__pipelinestep">
             <span className="dsh__stepbadge">3</span>
             <strong>Uang Diterima</strong>
           </div>
-          <div className="dsh__pipelinearrow">→</div>
+          <span className="dsh__pipelinearrow" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M6 3l5 5-5 5" />
+            </svg>
+          </span>
           <div className="dsh__pipelinestep dsh__pipelinestep--active">
             <span className="dsh__stepbadge">4</span>
             <strong>Disalurkan ke Nasabah</strong>

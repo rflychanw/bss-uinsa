@@ -5,7 +5,6 @@ import KalkulatorPintar from "../../../components/app/KalkulatorPintar";
 import {
   getKategoriSampah,
   getPricelist,
-  PRICELIST_AWAL,
   rp,
   type JenisSampah,
 } from "../../../lib/bss";
@@ -54,7 +53,7 @@ export default function KalkulatorNasabahPage() {
   return (
     <div className="dsh__page">
       <header className="dsh__head">
-        <h1 className="dsh__h1">Kalkulator Pintar</h1>
+        <h1 className="dsh__h1">Kalkulator Nilai Sampah</h1>
         <p className="dsh__sub">
           Simulasi nilai setoran sampah timbangan.
         </p>
@@ -134,8 +133,8 @@ export default function KalkulatorNasabahPage() {
               onClick={() => setTampilSemua((prev) => !prev)}
             >
               {tampilSemua
-                ? "Ringkas Daftar Harga ↑"
-                : `Lihat Lengkap (${daftarTerfilter.length - 4} Barang Lainnya) ↓`}
+                ? "Ringkas Daftar Harga"
+                : `Lihat Lengkap (${daftarTerfilter.length - 4} Barang Lainnya)`}
             </button>
           )}
         </section>

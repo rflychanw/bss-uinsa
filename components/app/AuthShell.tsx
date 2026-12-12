@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
 
 /** Kerangka dua kolom untuk halaman /masuk dan /daftar. */
@@ -33,7 +34,7 @@ export default function AuthShell({
         <div className="auth__card">
           <aside className="auth__aside">
             <a className="auth__brand" href="/">
-              <img src="/logo-96.png" alt="" width={40} height={40} />
+              <Image src="/logo-96.png" alt="" width={40} height={40} />
               <span>
                 Bank Sampah Syariah <em>UINSA</em>
               </span>

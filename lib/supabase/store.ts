@@ -8,10 +8,26 @@ import type {
 } from "../bss";
 import type {
   NasabahRow,
+  PenarikanSaldoRow,
+  PenjualanPengepulRow,
+  PenyaluranNasabahRow,
+  SetoranNasabahRow,
   UserRow,
   VPricelistAktifRow,
   VSaldoNasabahRow,
 } from "./types";
+
+export type RawSupabaseSnapshot = {
+  currentUser: UserRow;
+  users: UserRow[];
+  nasabahRows: NasabahRow[];
+  saldoRows: VSaldoNasabahRow[];
+  setoranRows: SetoranNasabahRow[];
+  penarikanRows: PenarikanSaldoRow[];
+  pengepulRows: PenjualanPengepulRow[];
+  penyaluranRows: PenyaluranNasabahRow[];
+  priceRows: VPricelistAktifRow[];
+};
 
 export const BSS_DATA_EVENT = "bss:data-updated";
 
@@ -39,6 +55,7 @@ export type SupabaseHydratedStore = {
   saldoByNasabahId: Record<string, VSaldoNasabahRow>;
   jenisByKode: Record<string, VPricelistAktifRow>;
   jenisById: Record<string, VPricelistAktifRow>;
+  _raw?: RawSupabaseSnapshot;
 };
 
 const initialStore = (): SupabaseHydratedStore => ({

@@ -240,31 +240,34 @@ export async function PATCH(request: Request) {
     );
   }
 
+  const userSelectColumns =
+    "id, email, username, nama_lengkap, nomor_induk_staf, jabatan, role, is_active, created_at";
+
   const { admin } = gate;
   let target: UserRow | null = null;
   if (body.userId) {
     const { data } = await admin
       .from("users")
-      .select("*")
+      .select(userSelectColumns)
       .eq("id", body.userId)
       .maybeSingle();
-    target = data;
+    target = data as UserRow | null;
   } else if (body.identitasLama) {
     const idClean = body.identitasLama.trim();
     const { data: byNomor } = await admin
       .from("users")
-      .select("*")
+      .select(userSelectColumns)
       .ilike("nomor_induk_staf", idClean)
       .maybeSingle();
     if (byNomor) {
-      target = byNomor;
+      target = byNomor as UserRow | null;
     } else {
       const { data: byEmail } = await admin
         .from("users")
-        .select("*")
+        .select(userSelectColumns)
         .ilike("email", idClean)
         .maybeSingle();
-      target = byEmail;
+      target = byEmail as UserRow | null;
     }
   } else {
     return NextResponse.json(

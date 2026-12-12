@@ -15,7 +15,6 @@ import {
   MINIMAL_PENARIKAN_NONTUNAI_RP,
   MINIMAL_PENARIKAN_RP,
   minimalPenarikanUntukMetode,
-  RIWAYAT_SETORAN_AWAL,
   rp,
   tambahPenarikan,
   type BatchPenjualanPengepul,
@@ -34,14 +33,11 @@ export default function DashboardNasabah() {
   const [sesi, setSesi] = useState<Sesi | null>(null);
   const [mounted, setMounted] = useState(false);
   const [sembunyiSaldo, setSembunyiSaldo] = useState(false);
-  const [, setSetoranList] = useState<SetoranNasabah[]>(() =>
-    getDaftarSetoran()
-  );
-  const [penarikanList, setPenarikanList] = useState<PenarikanUang[]>(() =>
-    getDaftarPenarikan()
-  );
-  const [batches, setBatches] = useState<BatchPenjualanPengepul[]>(() =>
-    getBatchesPengepul()
+  const [, setSetoranList] = useState<SetoranNasabah[]>([]);
+  const [penarikanList, setPenarikanList] = useState<PenarikanUang[]>([]);
+  const [batches, setBatches] = useState<BatchPenjualanPengepul[]>([]);
+  const [nasabahList, setNasabahList] = useState(() =>
+    [] as ReturnType<typeof getDaftarNasabahMaster>
   );
 
   // Modal Tarik Saldo
@@ -64,6 +60,7 @@ export default function DashboardNasabah() {
     setSetoranList(getDaftarSetoran());
     setPenarikanList(getDaftarPenarikan());
     setBatches(getBatchesPengepul());
+    setNasabahList(getDaftarNasabahMaster());
   };
 
   useEffect(() => {
@@ -72,27 +69,26 @@ export default function DashboardNasabah() {
     return subscribeBssDataUpdated(muatUlangData);
   }, []);
 
-  const nasabahList = getDaftarNasabahMaster();
   const nasabahData =
     nasabahList.find((n) => n.nomor === sesi?.nomor) || nasabahList[0];
 
   const namaLengkap = sesi?.nama || nasabahData?.nama || "Nasabah BSS";
   const namaDepan = namaLengkap.split(" ")[0];
-  const nomorNasabah = sesi?.nomor || nasabahData?.nomor || "BSS-0142";
+  const nomorNasabah = sesi?.nomor || nasabahData?.nomor || "";
 
-  const ringkasan = mounted
+  const ringkasan = mounted && nomorNasabah
     ? hitungRingkasanSaldoNasabah(nomorNasabah)
     : {
-        semuaSetoran: RIWAYAT_SETORAN_AWAL.filter((s) => s.nomorNasabah === nomorNasabah),
+        semuaSetoran: [],
         semuaPenarikan: [],
-        totalSaldoTerverifikasi: 203300,
-        totalMenungguVerifikasiRp: 18000,
-        totalMenungguVerifikasiKg: 3.0,
-        totalBeratTerverifikasiKg: 48.9,
-        totalBeratSemuaKg: 51.9,
-        totalDitarikSelesai: 125000,
+        totalSaldoTerverifikasi: 0,
+        totalMenungguVerifikasiRp: 0,
+        totalMenungguVerifikasiKg: 0,
+        totalBeratTerverifikasiKg: 0,
+        totalBeratSemuaKg: 0,
+        totalDitarikSelesai: 0,
         totalDitarikMenunggu: 0,
-        saldoTersedia: 78300,
+        saldoTersedia: 0,
       };
 
   const bukaQuickAction = (metode: MetodePenarikan) => {
@@ -266,6 +262,10 @@ export default function DashboardNasabah() {
   ];
 
   const aktivitasRingkas = semuaAktivitas.slice(0, 3);
+
+  if (!mounted) {
+    return <div className="dsh__page" aria-busy="true" />;
+  }
 
   return (
     <div className="dsh__page">
@@ -883,8 +883,8 @@ export default function DashboardNasabah() {
             </div>
           </section>
 
-          {/* Panel Kanan: Kalkulator Pintar Ringkas */}
-          <section className="dsh__card" aria-label="Kalkulator Pintar">
+          {/* Panel Kanan: Kalkulator Nilai Sampah */}
+          <section className="dsh__card" aria-label="Kalkulator Nilai Sampah">
             <div className="dsh__cardhead">
               <div>
                 <h2 className="dsh__h2">Kalkulator Setoran</h2>
@@ -925,23 +925,35 @@ export default function DashboardNasabah() {
               <strong>Sampah Terkumpul</strong>
               <p>Sampah nasabah ditimbang dan disimpan di gudang BSS.</p>
             </div>
-            <div className="dsh__pipelinearrow">→</div>
+            <span className="dsh__pipelinearrow" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M6 3l5 5-5 5" />
+              </svg>
+            </span>
             <div className="dsh__pipelinestep">
               <span className="dsh__stepbadge">Tahap 2</span>
               <strong>Dijual ke Pengepul</strong>
               <p>Sampah diangkut oleh mitra daur ulang & dicatat nilai jualnya.</p>
             </div>
-            <div className="dsh__pipelinearrow">→</div>
+            <span className="dsh__pipelinearrow" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M6 3l5 5-5 5" />
+              </svg>
+            </span>
             <div className="dsh__pipelinestep">
               <span className="dsh__stepbadge">Tahap 3</span>
               <strong>Uang Diterima</strong>
               <p>Bendahara menerima pembayaran dan sistem membagi proporsi hak nasabah.</p>
             </div>
-            <div className="dsh__pipelinearrow">→</div>
+            <span className="dsh__pipelinearrow" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M6 3l5 5-5 5" />
+              </svg>
+            </span>
             <div className="dsh__pipelinestep dsh__pipelinestep--active">
               <span className="dsh__stepbadge">Tahap 4</span>
               <strong>Disalurkan ke Nasabah</strong>
-              <p>Uang otomatis disalurkan ke saldo nasabah, siap ditarik tunai/transfer.</p>
+              <p>Dana disalurkan ke saldo nasabah, siap ditarik tunai atau transfer.</p>
             </div>
           </div>
 

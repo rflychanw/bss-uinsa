@@ -7,7 +7,7 @@ import {
   admin,
   getBatchesPengepul,
   getDaftarSetoran,
-  hitungRingkasanSaldoNasabah,
+  hitungRingkasanSaldoSemuaNasabah,
   hitungStatistikMonitoring,
   kg,
   rp,
@@ -53,9 +53,10 @@ export default function AdminMonitoringPage() {
     0
   );
 
+  const saldoSemua = hitungRingkasanSaldoSemuaNasabah();
   const kewajibanWadiah = hasSupabaseEnv()
     ? statistik.nasabahList.reduce(
-        (acc, n) => acc + hitungRingkasanSaldoNasabah(n.nomor).saldoTersedia,
+        (acc, n) => acc + (saldoSemua.get(n.nomor)?.saldoTersedia ?? 0),
         0
       )
     : admin.saldoTerutang;

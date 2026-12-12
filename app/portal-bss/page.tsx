@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -133,7 +134,7 @@ export default function PortalBssPage() {
           {/* Panel Kiri: Otoritas & Ruang Lingkup Internal */}
           <aside className="portal__aside">
             <a className="portal__brand" href="/">
-              <img src="/logo-96.png" alt="" width={40} height={40} />
+              <Image src="/logo-96.png" alt="" width={40} height={40} />
               <div className="portal__brandtext">
                 <strong>Bank Sampah Syariah UINSA</strong>
                 <span>Portal Layanan Staf BSS</span>

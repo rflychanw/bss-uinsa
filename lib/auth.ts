@@ -1,11 +1,5 @@
 /**
- * Autentikasi & Manajemen Akun (CRUD) BSS UINSA.
- *
- * Mengakomodasi 4 Peran Pengguna:
- * 1. nasabah   - Mengakses /nasabah (informasi saldo, kalkulator, riwayat transaksi)
- * 2. petugas   - Mengakses /admin (pencatatan setoran & kalkulator pintar) -> email: usernamegmail@petugas.com
- * 3. bendahara - Mengakses /admin (rekapitulasi keuangan, alur penjualan pengepul, ekspor) -> email: usernamegmail@bendahara.com
- * 4. admin     - Mengakses /admin (monitoring sistem, manajemen akun CRUD, master pricelist)
+ * Autentikasi & pengelolaan akun BSS UINSA (Nasabah, Petugas Jaga, Bendahara, Admin).
  */
 
 import { hasSupabaseEnv } from "./supabase/client";

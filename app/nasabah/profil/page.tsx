@@ -12,14 +12,16 @@ import {
   NASABAH_DEMO,
   rp,
 } from "../../../lib/bss";
+import { hasSupabaseEnv } from "../../../lib/supabase/client";
 import LembarBukuTabungan from "../../../components/app/LembarBukuTabungan";
 import { subscribeBssDataUpdated } from "../../../lib/supabase/store";
 
 export default function ProfilNasabah() {
-  const [nama, setNama] = useState(NASABAH_DEMO.nama);
-  const [nomor, setNomor] = useState(NASABAH_DEMO.nomor);
-  const [email, setEmail] = useState(NASABAH_DEMO.email);
-  const [prodiFakultas, setProdiFakultas] = useState(NASABAH_DEMO.prodiFakultas);
+  const [nama, setNama] = useState("");
+  const [nomor, setNomor] = useState("");
+  const [email, setEmail] = useState("");
+  const [prodiFakultas, setProdiFakultas] = useState("Nasabah Umum");
+  const [tanggalDaftar, setTanggalDaftar] = useState("");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -29,6 +31,7 @@ export default function ProfilNasabah() {
         setNama(sesi.nama);
         setNomor(sesi.nomor);
         setEmail(sesi.email);
+        setTanggalDaftar(sesi.tanggalDaftar || "");
         if (sesi.fakultas) {
           setProdiFakultas(
             sesi.kategori === "umum"
@@ -36,10 +39,16 @@ export default function ProfilNasabah() {
               : `${sesi.fakultas}${sesi.prodi ? ` (${sesi.prodi})` : ""}`
           );
         }
+      } else if (!hasSupabaseEnv()) {
+        setNama(NASABAH_DEMO.nama);
+        setNomor(NASABAH_DEMO.nomor);
+        setEmail(NASABAH_DEMO.email);
+        setProdiFakultas(NASABAH_DEMO.prodiFakultas);
+        setTanggalDaftar(NASABAH_DEMO.terdaftarSejak);
       }
       const list = getDaftarNasabahMaster();
-      const master =
-        list.find((n) => n.nomor === (sesi?.nomor || nomor)) || list[0];
+      const targetNomor = sesi?.nomor || (!hasSupabaseEnv() ? NASABAH_DEMO.nomor : "");
+      const master = list.find((n) => n.nomor === targetNomor) || list[0];
       if (master && (!sesi || !sesi.fakultas)) {
         setProdiFakultas(master.fakultas);
       }
@@ -47,18 +56,13 @@ export default function ProfilNasabah() {
     };
     segarkan();
     return subscribeBssDataUpdated(segarkan);
-  }, [nomor]);
+  }, []);
 
-  const ringkasan = mounted
-    ? hitungRingkasanSaldoNasabah(nomor)
-    : {
-      totalBeratTerverifikasiKg: 48.9,
-      totalSaldoTerverifikasi: 203300,
-      totalMenungguVerifikasiRp: 18000,
-      totalMenungguVerifikasiKg: 3.0,
-      totalDitarikSelesai: 125000,
-      saldoTersedia: 78300,
-    };
+  if (!mounted || !nomor) {
+    return <div className="dsh__page" aria-busy="true" />;
+  }
+
+  const ringkasan = hitungRingkasanSaldoNasabah(nomor);
 
   return (
     <div className="dsh__page">
@@ -167,7 +171,7 @@ export default function ProfilNasabah() {
             </p>
           </div>
           <span className="dsh__meta">
-            Terdaftar Sejak {sesiSekarang()?.tanggalDaftar || NASABAH_DEMO.terdaftarSejak}
+            Terdaftar Sejak {tanggalDaftar || "-"}
           </span>
         </div>
 

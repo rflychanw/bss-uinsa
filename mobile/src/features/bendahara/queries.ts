@@ -581,10 +581,16 @@ export function useRekapPeriode(periode: "bulan" | "3bulan" | "semua") {
 
       let qSetoran = supabase
         .from("setoran_nasabah")
-        .select("berat_kg, estimasi_nilai_total, nilai_realisasi, status_verifikasi");
+        .select(
+          "berat_kg, estimasi_nilai_total, nilai_realisasi, status_verifikasi"
+        )
+        .order("tanggal_setor", { ascending: false })
+        .limit(5000);
       let qPenarikan = supabase
         .from("penarikan_saldo")
-        .select("nominal, metode, status");
+        .select("nominal, metode, status")
+        .order("tanggal_pengajuan", { ascending: false })
+        .limit(5000);
 
       if (startIso) {
         qSetoran = qSetoran.gte("tanggal_setor", startIso);

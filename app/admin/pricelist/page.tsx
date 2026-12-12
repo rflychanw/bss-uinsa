@@ -363,7 +363,7 @@ export default function PricelistAdmin() {
         <section className="dsh__card" aria-label="Tabel Pricelist Terdaftar">
           <div className="dsh__cardhead">
             <div>
-              <h2 className="dsh__h2">Master Harga Acuan</h2>
+              <h2 className="dsh__h2">Daftar Harga Acuan</h2>
               <p className="dsh__carddesc" style={{ marginBottom: 0, marginTop: "2px" }}>
                 Memuat kolom Jenis, Kategori, Kode, dan Harga per Satuan dari dokumen resmi.
               </p>
@@ -428,7 +428,7 @@ export default function PricelistAdmin() {
               <tbody>
                 {daftarTampil.length === 0 ? (
                   <tr>
-                    <td colSpan={5} style={{ textAlign: "center", padding: "32px", color: "#888" }}>
+                    <td colSpan={5} style={{ textAlign: "center", padding: "32px", color: "var(--ink-muted)" }}>
                       Tidak ditemukan data barang yang sesuai dengan filter.
                     </td>
                   </tr>
@@ -444,7 +444,7 @@ export default function PricelistAdmin() {
                       >
                         {/* Jenis */}
                         <td>
-                          <span style={{ fontWeight: 600, color: "#2f5c35", fontSize: "12px" }}>
+                          <span style={{ fontWeight: 600, color: "var(--green)", fontSize: "12px" }}>
                             {p.jenis || `[${p.kode.charAt(0)}] ${p.kategori}`}
                           </span>
                         </td>
@@ -464,7 +464,7 @@ export default function PricelistAdmin() {
                           <strong className="dsh__green">
                             {p.hargaPerKg.toLocaleString("id-ID")}/{p.satuan || "kg"}
                           </strong>
-                          <div style={{ fontSize: "11px", color: "#64748b", marginTop: "2px" }}>
+                          <div style={{ fontSize: "11px", color: "var(--ink-muted)", marginTop: "2px" }}>
                             Berlaku {p.updateTerakhir || "-"}
                           </div>
                         </td>
@@ -499,8 +499,8 @@ export default function PricelistAdmin() {
               onClick={() => setTampilSemua((prev) => !prev)}
             >
               {tampilSemua
-                ? "Ringkas Daftar Harga ↑"
-                : `Lihat Lengkap (${listTerfilter.length} Barang) ↓`}
+                ? "Ringkas Daftar Harga"
+                : `Lihat Lengkap (${listTerfilter.length} Barang)`}
             </button>
           )}
         </section>

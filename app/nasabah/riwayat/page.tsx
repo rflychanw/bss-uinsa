@@ -9,8 +9,6 @@ import {
   hitungRingkasanSaldoNasabah,
   kg,
   minimalPenarikanUntukMetode,
-  NASABAH_DEMO,
-  RIWAYAT_SETORAN_AWAL,
   rp,
   tambahPenarikan,
   type MetodePenarikan,
@@ -24,13 +22,13 @@ import { subscribeBssDataUpdated } from "../../../lib/supabase/store";
 import { tambahPenarikanSupabase } from "../../../lib/supabase/sync";
 
 export default function RiwayatNasabah() {
+  const [mounted, setMounted] = useState(false);
   const [sesi, setSesi] = useState<Sesi | null>(null);
   const [tabUtama, setTabUtama] = useState<"setoran" | "penarikan" | "buku">("setoran");
   const [filterSetoran, setFilterSetoran] = useState<
     "semua" | "terverifikasi" | "menunggu_verifikasi"
   >("semua");
-  const [semuaSetoranState, setSemuaSetoranState] =
-    useState<SetoranNasabah[]>(RIWAYAT_SETORAN_AWAL);
+  const [semuaSetoranState, setSemuaSetoranState] = useState<SetoranNasabah[]>([]);
   const [daftarPenarikan, setDaftarPenarikan] = useState<PenarikanUang[]>([]);
   const [tampilSemuaSetoran, setTampilSemuaSetoran] = useState(false);
   const [tampilSemuaPenarikan, setTampilSemuaPenarikan] = useState(false);
@@ -52,6 +50,7 @@ export default function RiwayatNasabah() {
       setSesi(sesiSekarang());
       setSemuaSetoranState(getDaftarSetoran());
       setDaftarPenarikan(getDaftarPenarikan());
+      setMounted(true);
     };
     segarkan();
     if (typeof window !== "undefined") {
@@ -65,12 +64,19 @@ export default function RiwayatNasabah() {
     return subscribeBssDataUpdated(segarkan);
   }, []);
 
-  const noNasabah = sesi?.nomor || "BSS-0142";
-  const namaNasabah = sesi?.nama || NASABAH_DEMO.nama;
+  const noNasabah = sesi?.nomor || (!hasSupabaseEnv() ? "BSS-0142" : "");
+  const namaNasabah = sesi?.nama || "Nasabah BSS";
 
   const ringkasanSaldo = useMemo(() => {
-    return hitungRingkasanSaldoNasabah(noNasabah);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return noNasabah
+      ? hitungRingkasanSaldoNasabah(noNasabah)
+      : {
+          saldoTersedia: 0,
+          totalSaldoTerverifikasi: 0,
+          totalDitarikSelesai: 0,
+          totalMenungguVerifikasiRp: 0,
+          totalBeratSemuaKg: 0,
+        };
   }, [noNasabah, semuaSetoranState, daftarPenarikan]);
 
   const setoranMilikNasabah = useMemo(() => {
@@ -223,6 +229,10 @@ export default function RiwayatNasabah() {
       `Pengajuan penarikan ${trxId} (${rp(nominalTarik)}) berhasil dikirim dengan status Menunggu Validasi Petugas.`
     );
   };
+
+  if (!mounted) {
+    return <div className="dsh__page" aria-busy="true" />;
+  }
 
   return (
     <div className="dsh__page">
@@ -602,8 +612,8 @@ export default function RiwayatNasabah() {
                   onClick={() => setTampilSemuaPenarikan((prev) => !prev)}
                 >
                   {tampilSemuaPenarikan
-                    ? "Ringkas Riwayat Penarikan ↑"
-                    : `Lihat Lengkap (${penarikanNasabah.length} Penarikan) ↓`}
+                    ? "Ringkas Riwayat Penarikan"
+                    : `Lihat Lengkap (${penarikanNasabah.length} Penarikan)`}
                 </button>
               )}
             </section>

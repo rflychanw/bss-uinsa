@@ -36,6 +36,13 @@ import {
   warna,
 } from "../../ui";
 
+function labelMetodeBayar(m?: string): string {
+  if (m === "va") return "VA BSI";
+  if (m === "qris") return "QRIS";
+  if (m === "tunai") return "Tunai";
+  return m || "QRIS";
+}
+
 export default function PetugasAktivasiScreen() {
   const { profil } = useSesi();
   const { tampilkanToast } = useToast();
@@ -153,7 +160,7 @@ export default function PetugasAktivasiScreen() {
                   {item.no_buku_tabungan} · {item.users?.email || "-"}
                 </Text>
                 <Text style={styles.meta}>
-                  Metode: {item.metode_bayar_daftar.toUpperCase()} ·{" "}
+                  Metode: {labelMetodeBayar(item.metode_bayar_daftar)} ·{" "}
                   {formatTanggalJamIndo(item.created_at)}
                 </Text>
                 <Lencana teksLabel="Menunggu Verifikasi" varian="kuning" />
@@ -197,7 +204,7 @@ export default function PetugasAktivasiScreen() {
                   No. HP: {terpilih.no_hp || "-"}
                 </Text>
                 <Text style={styles.meta}>
-                  Metode Bayar: {terpilih.metode_bayar_daftar.toUpperCase()}
+                  Metode Bayar: {labelMetodeBayar(terpilih.metode_bayar_daftar)}
                 </Text>
               </Kartu>
 

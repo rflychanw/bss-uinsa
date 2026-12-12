@@ -379,7 +379,7 @@ export default function Home() {
         <div className="wrap">
           <div className="ftr__grid">
             <div className="ftr__brand">
-              <img src="/logo-96.png" alt="" width={44} height={44} />
+              <Image src="/logo-96.png" alt="" width={44} height={44} />
               <p>
                 <strong>Bank Sampah Syariah UINSA</strong>
                 Laboratorium FEBI, UIN Sunan Ampel Surabaya.

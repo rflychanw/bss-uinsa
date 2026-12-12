@@ -7,6 +7,7 @@ import {
   getDaftarNasabahMaster,
   getDaftarPenarikan,
   hitungRingkasanSaldoNasabah,
+  hitungRingkasanSaldoSemuaNasabah,
   MINIMAL_PENARIKAN_NONTUNAI_RP,
   MINIMAL_PENARIKAN_RP,
   minimalPenarikanUntukMetode,
@@ -31,21 +32,18 @@ export default function TarikTunaiAdminPage() {
   const [sesi, setSesi] = useState<Sesi | null>(null);
   const [siap, setSiap] = useState<boolean>(false);
   const [daftar, setDaftar] = useState<PenarikanUang[]>([]);
-  const [daftarNasabah, setDaftarNasabah] = useState(() =>
-    getDaftarNasabahMaster()
-  );
+  const [daftarNasabah, setDaftarNasabah] = useState<
+    ReturnType<typeof getDaftarNasabahMaster>
+  >([]);
   const [cari, setCari] = useState<string>("");
-  const [nasabahNomor, setNasabahNomor] = useState<string>(
-    () => getDaftarNasabahMaster()[0]?.nomor || ""
-  );
+  const [nasabahNomor, setNasabahNomor] = useState<string>("");
   const [nominal, setNominal] = useState<number>(10000);
   const [metode, setMetode] = useState<MetodePenarikan>("tunai");
   const [tujuan, setTujuan] = useState<string>("Tunai di Loket Bendahara");
   const [catatan, setCatatan] = useState<string>(
     "Pencairan saldo tabungan di loket petugas"
   );
-  const [notif, setNotif] = useState<string>("");
-  const { notif: errorNotif, tampilkanNotif, tutupNotif } = useNotifikasi();
+  const { notif, tampilkanNotif, tutupNotif } = useNotifikasi(6000);
   const [tampilSemua, setTampilSemua] = useState<boolean>(false);
   const [filterStatus, setFilterStatus] = useState<"semua" | "menunggu" | "selesai">("semua");
 
@@ -96,12 +94,16 @@ export default function TarikTunaiAdminPage() {
   const nasabahTerpilih =
     daftarNasabah.find((n) => n.nomor === nasabahNomor) || daftarNasabah[0];
 
+  const saldoMap = useMemo(
+    () => hitungRingkasanSaldoSemuaNasabah(),
+    // daftar & daftarNasabah berubah tiap sync/mutasi
+    [daftar, daftarNasabah]
+  );
+
   const ringkasanNasabahTerpilih = useMemo(() => {
-    return nasabahNomor
-      ? hitungRingkasanSaldoNasabah(nasabahNomor)
-      : { saldoTersedia: 0 };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nasabahNomor, daftar, daftarNasabah]);
+    if (!nasabahNomor) return { saldoTersedia: 0 };
+    return saldoMap.get(nasabahNomor) ?? hitungRingkasanSaldoNasabah(nasabahNomor);
+  }, [nasabahNomor, saldoMap]);
 
   const totalDitarikSelesai = useMemo(() => {
     return daftar
@@ -161,10 +163,10 @@ export default function TarikTunaiAdminPage() {
       const updated = validasiPenarikanTunai(item.id, namaBendahara);
       setDaftar(updated);
     }
-    setNotif(
-      `Penarikan ${item.id} sebesar ${rp(item.nominal)} (${formatMetodePenarikan(item.metode)}) untuk ${item.namaNasabah} (${item.nomorNasabah}) berhasil divalidasi oleh Bendahara.`
+    tampilkanNotif(
+      `Penarikan ${item.id} sebesar ${rp(item.nominal)} (${formatMetodePenarikan(item.metode)}) untuk ${item.namaNasabah} (${item.nomorNasabah}) berhasil divalidasi oleh Bendahara.`,
+      "sukses"
     );
-    setTimeout(() => setNotif(""), 6000);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -237,12 +239,12 @@ export default function TarikTunaiAdminPage() {
 
       setDaftar(getDaftarPenarikan());
     }
-    setNotif(
+    tampilkanNotif(
       `Penarikan ${rp(nominal)} (${formatMetodePenarikan(metode)}) atas nama ${
         nasabahTerpilih.nama
-      } (${nasabahTerpilih.nomor}) berhasil divalidasi dan dicatat.`
+      } (${nasabahTerpilih.nomor}) berhasil divalidasi dan dicatat.`,
+      "sukses"
     );
-    setTimeout(() => setNotif(""), 6000);
   };
 
   if (!siap) {
@@ -266,12 +268,7 @@ export default function TarikTunaiAdminPage() {
         </p>
       </header>
 
-      <ScreenAlert notif={errorNotif} onClose={tutupNotif} />
-      {notif && (
-        <div className="dsh__alert dsh__alert--success" role="alert" style={{ marginBottom: "20px" }}>
-          <strong>Berhasil:</strong> {notif}
-        </div>
-      )}
+      <ScreenAlert notif={notif} onClose={tutupNotif} />
 
       {/* Ringkasan Metrik Kas Keluar */}
       <div className="dsh__statsgrid">
@@ -369,7 +366,7 @@ export default function TarikTunaiAdminPage() {
               <tbody>
                 {filtered.length === 0 ? (
                   <tr>
-                    <td colSpan={6} style={{ textAlign: "center", padding: "32px", color: "#888" }}>
+                    <td colSpan={6} style={{ textAlign: "center", padding: "32px", color: "var(--ink-muted)" }}>
                       Tidak ditemukan riwayat penarikan sesuai pencarian.
                     </td>
                   </tr>
@@ -408,7 +405,7 @@ export default function TarikTunaiAdminPage() {
                           )}
                         </td>
                         <td>
-                          <span className="dsh__subtext" style={{ color: "#333" }}>
+                          <span className="dsh__subtext" style={{ color: "var(--ink-soft)" }}>
                             {item.petugas}
                           </span>
                         </td>
@@ -455,8 +452,8 @@ export default function TarikTunaiAdminPage() {
               onClick={() => setTampilSemua((prev) => !prev)}
             >
               {tampilSemua
-                ? "Ringkas Riwayat Penarikan ↑"
-                : `Lihat Lengkap (${filtered.length} Transaksi) ↓`}
+                ? "Ringkas Riwayat Penarikan"
+                : `Lihat Lengkap (${filtered.length} Transaksi)`}
             </button>
           )}
         </section>
@@ -489,7 +486,7 @@ export default function TarikTunaiAdminPage() {
                 onChange={(e) => setNasabahNomor(e.target.value)}
               >
                 {daftarNasabah.map((n) => {
-                  const sld = hitungRingkasanSaldoNasabah(n.nomor).saldoTersedia;
+                  const sld = saldoMap.get(n.nomor)?.saldoTersedia ?? 0;
                   return (
                     <option key={n.nomor} value={n.nomor}>
                       {n.nomor} · {n.nama} (Saldo Aktif: {rp(sld)})

@@ -7,14 +7,13 @@ import {
   getDaftarSetoran,
   hitungStatistikMonitoring,
   kg,
-  RIWAYAT_SETORAN_AWAL,
   rp,
   verifikasiSetoran,
   type SetoranNasabah,
 } from "../../lib/bss";
 import { hasSupabaseEnv } from "../../lib/supabase/client";
 import { subscribeBssDataUpdated } from "../../lib/supabase/store";
-import { verifikasiSetoranSupabase } from "../../lib/supabase/sync";
+import { formatTanggalIndo, verifikasiSetoranSupabase } from "../../lib/supabase/sync";
 import { ScreenAlert, useNotifikasi } from "../../components/app/UiFeedback";
 
 export default function PetugasDashboardPage() {
@@ -78,6 +77,7 @@ export default function PetugasDashboardPage() {
     "12": ["Des", "Desember", "-12-"],
   };
 
+  const hariIniIndo = formatTanggalIndo(new Date().toISOString());
   const listHariUnik = Array.from(new Set(riwayat.map((r) => r.tanggal)));
 
   const filteredRiwayatPetugas = riwayat.filter((item) => {
@@ -103,7 +103,7 @@ export default function PetugasDashboardPage() {
     }
     if (filterHari !== "semua") {
       if (filterHari === "hari-ini") {
-        if (!item.tanggal.includes("09 Nov") && !item.tanggal.includes("9 Nov")) {
+        if (!item.tanggal.includes(hariIniIndo)) {
           return false;
         }
       } else if (!item.tanggal.includes(filterHari)) {
@@ -292,7 +292,7 @@ export default function PetugasDashboardPage() {
               onChange={(e) => setFilterHari(e.target.value)}
             >
               <option value="semua">Semua Hari / Tanggal</option>
-              <option value="hari-ini">Hari Ini (09 Nov 2026)</option>
+              <option value="hari-ini">Hari Ini ({hariIniIndo})</option>
               {listHariUnik.map((tgl) => (
                 <option key={tgl} value={tgl}>
                   {tgl}
@@ -353,29 +353,29 @@ export default function PetugasDashboardPage() {
             filterBulan !== "semua" ||
             filterTahun !== "semua" ||
             cari.trim() !== "") && (
-            <button
-              type="button"
-              onClick={() => {
-                setCari("");
-                setFilterHari("semua");
-                setFilterBulan("semua");
-                setFilterTahun("semua");
-              }}
-              style={{
-                padding: "7px 12px",
-                fontSize: "12px",
-                borderRadius: "6px",
-                border: "1px solid #dcd7cc",
-                background: "#fff",
-                cursor: "pointer",
-                color: "#a33",
-                fontWeight: 600,
-                height: "36px",
-              }}
-            >
-              Reset Filter ✕
-            </button>
-          )}
+              <button
+                type="button"
+                onClick={() => {
+                  setCari("");
+                  setFilterHari("semua");
+                  setFilterBulan("semua");
+                  setFilterTahun("semua");
+                }}
+                style={{
+                  padding: "7px 12px",
+                  fontSize: "12px",
+                  borderRadius: "6px",
+                  border: "1px solid #dcd7cc",
+                  background: "#fff",
+                  cursor: "pointer",
+                  color: "#a33",
+                  fontWeight: 600,
+                  height: "36px",
+                }}
+              >
+                Reset Filter
+              </button>
+            )}
         </div>
 
         {/* Tabel Riwayat */}
@@ -488,8 +488,8 @@ export default function PetugasDashboardPage() {
             onClick={() => setTampilSemuaPetugas((prev) => !prev)}
           >
             {tampilSemuaPetugas
-              ? "Ringkas Riwayat Pencatatan ↑"
-              : `Lihat Lengkap (${filteredRiwayatPetugas.length} Setoran) ↓`}
+              ? "Ringkas Riwayat Pencatatan"
+              : `Lihat Lengkap (${filteredRiwayatPetugas.length} Setoran)`}
           </button>
         )}
       </section>
