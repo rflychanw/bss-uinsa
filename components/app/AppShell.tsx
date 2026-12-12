@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { keluar, sesiSekarang } from "../../lib/auth";
+import { akunLokal, keluar, sesiSekarang } from "../../lib/auth";
+import { getDaftarPenarikan, getDaftarSetoran } from "../../lib/bss";
 import { hasSupabaseEnv } from "../../lib/supabase/client";
 import { useBssRevision } from "../../lib/supabase/store";
 import { keluarSupabase } from "../../lib/supabase/sync";
@@ -125,6 +126,29 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M5.5 7.5h.01M14.5 12.5h.01" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   ),
+  book: (
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path
+        d="M3.5 4.5a2 2 0 0 1 2-2H10v14.5H5.5a2 2 0 0 0-2 2v-14.5Zm13 0a2 2 0 0 0-2-2H10v14.5h4.5a2 2 0 0 1 2 2v-14.5Z"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+    </svg>
+  ),
+  checkCircle: (
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <circle cx="10" cy="10" r="7.5" stroke="currentColor" strokeWidth="1.4" />
+      <path d="m7 10.2 2.1 2.1L13.5 8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  more: (
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <circle cx="5" cy="10" r="1.4" fill="currentColor" />
+      <circle cx="10" cy="10" r="1.4" fill="currentColor" />
+      <circle cx="15" cy="10" r="1.4" fill="currentColor" />
+    </svg>
+  ),
 };
 
 const LOGOUT_ICON = (
@@ -146,30 +170,44 @@ const LOGOUT_ICON = (
   </svg>
 );
 
-const NAV_NASABAH = [
-  { href: "/nasabah", label: "Ringkasan", mobileLabel: "Ringkasan", icon: "home" },
+type NavItem = {
+  href: string;
+  label: string;
+  mobileLabel: string;
+  icon: string;
+  desktopOnly?: boolean;
+  mobileOnly?: boolean;
+  badgeKey?: "penarikan" | "setoran" | "aktivasi";
+};
+
+const NAV_NASABAH: NavItem[] = [
+  { href: "/nasabah", label: "Beranda", mobileLabel: "Beranda", icon: "home" },
   { href: "/nasabah/riwayat", label: "Riwayat Transaksi", mobileLabel: "Riwayat", icon: "list" },
-  { href: "/nasabah/pengepul", label: "Alur Penjualan", mobileLabel: "Pengepul", icon: "flow" },
-  { href: "/nasabah/kalkulator", label: "Kalkulator", mobileLabel: "Kalkulator", icon: "calc" },
-  { href: "/nasabah/profil", label: "Buku Tabungan", mobileLabel: "Tabungan", icon: "user" },
+  { href: "/nasabah/pengepul", label: "Alur Penjualan", mobileLabel: "Pengepul", icon: "flow", desktopOnly: true },
+  { href: "/nasabah/kalkulator", label: "Kalkulator & Harga", mobileLabel: "Harga", icon: "calc" },
+  { href: "/nasabah/profil", label: "Buku Tabungan", mobileLabel: "Tabungan", icon: "book" },
+  { href: "/nasabah/akun", label: "Akun & Profil", mobileLabel: "Akun", icon: "user" },
 ];
 
-const NAV_PETUGAS = [
+const NAV_PETUGAS: NavItem[] = [
   { href: "/petugas", label: "Riwayat Pencatatan", mobileLabel: "Riwayat", icon: "list" },
-  { href: "/petugas/setoran", label: "Tambah Pencatatan", mobileLabel: "Tambah", icon: "scale" },
-  { href: "/petugas/aktivasi", label: "Aktivasi Akun", mobileLabel: "Aktivasi", icon: "verify" },
+  { href: "/petugas/setoran", label: "Catat Setoran", mobileLabel: "Setoran", icon: "scale" },
+  { href: "/petugas/aktivasi", label: "Aktivasi Akun", mobileLabel: "Aktivasi", icon: "verify", badgeKey: "aktivasi" },
+  { href: "/petugas/akun", label: "Akun Petugas", mobileLabel: "Akun", icon: "user" },
 ];
 
-const NAV_BENDAHARA = [
+const NAV_BENDAHARA: NavItem[] = [
   { href: "/bendahara", label: "Ringkasan Keuangan", mobileLabel: "Ringkasan", icon: "home" },
-  { href: "/bendahara/pengepul", label: "Alur Pengepul", mobileLabel: "Pengepul", icon: "flow" },
-  { href: "/bendahara/rekap", label: "Rekap & Ekspor", mobileLabel: "Rekap", icon: "report" },
-  { href: "/bendahara/tarik", label: "Riwayat Tarik Tunai", mobileLabel: "Tarik Tunai", icon: "cash" },
+  { href: "/bendahara/tarik", label: "Validasi Penarikan", mobileLabel: "Penarikan", icon: "cash", badgeKey: "penarikan" },
+  { href: "/bendahara/setoran", label: "Verifikasi Setoran", mobileLabel: "Setoran", icon: "checkCircle", badgeKey: "setoran" },
   { href: "/bendahara/nasabah", label: "Tabungan Nasabah", mobileLabel: "Nasabah", icon: "user" },
-  { href: "/bendahara/pricelist", label: "Daftar Harga Sampah", mobileLabel: "Harga", icon: "price" },
+  { href: "/bendahara/pengepul", label: "Alur Pengepul", mobileLabel: "Pengepul", icon: "flow", desktopOnly: true },
+  { href: "/bendahara/pricelist", label: "Daftar Harga Sampah", mobileLabel: "Harga", icon: "price", desktopOnly: true },
+  { href: "/bendahara/rekap", label: "Rekap & Ekspor", mobileLabel: "Rekap", icon: "report", desktopOnly: true },
+  { href: "/bendahara/lainnya", label: "Lainnya & Akun", mobileLabel: "Lainnya", icon: "more" },
 ];
 
-const NAV_ADMIN = [
+const NAV_ADMIN: NavItem[] = [
   { href: "/admin", label: "Ringkasan Sistem", mobileLabel: "Ringkasan", icon: "home" },
   { href: "/admin/nasabah", label: "Data & Akun Pengguna", mobileLabel: "Data Akun", icon: "user" },
   { href: "/admin/pricelist", label: "Daftar Harga Sampah", mobileLabel: "Harga", icon: "price" },
@@ -271,7 +309,28 @@ export default function AppShell({
     router.replace(tujuanKeluar);
   };
 
-  const isActive = (href: string) => {
+  const badgeCounts = useMemo(() => {
+    if (rev === 0) return { penarikan: 0, setoran: 0, aktivasi: 0 };
+    return {
+      penarikan: getDaftarPenarikan().filter((p) => p.status === "menunggu").length,
+      setoran: getDaftarSetoran().filter((s) => s.statusVerifikasi === "menunggu_verifikasi").length,
+      aktivasi: akunLokal().filter((a) => a.statusVerifikasi === "menunggu").length,
+    };
+  }, [rev]);
+
+  const desktopItems = items.filter((it) => !it.mobileOnly);
+  const mobileItems = items.filter((it) => !it.desktopOnly);
+
+  const akunRoute =
+    roleAktif === "nasabah"
+      ? "/nasabah/akun"
+      : roleAktif === "petugas"
+      ? "/petugas/akun"
+      : roleAktif === "bendahara"
+      ? "/bendahara/lainnya"
+      : "/admin/nasabah";
+
+  const isActive = (href: string, forMobile = false) => {
     if (
       href === "/admin" ||
       href === "/nasabah" ||
@@ -279,6 +338,18 @@ export default function AppShell({
       href === "/bendahara"
     ) {
       return pathname === href;
+    }
+    if (href === "/nasabah/akun" && pathname.startsWith("/nasabah/hapus-akun")) {
+      return true;
+    }
+    if (
+      forMobile &&
+      href === "/bendahara/lainnya" &&
+      (pathname.startsWith("/bendahara/pengepul") ||
+        pathname.startsWith("/bendahara/pricelist") ||
+        pathname.startsWith("/bendahara/rekap"))
+    ) {
+      return true;
     }
     return pathname.startsWith(href);
   };
@@ -350,6 +421,15 @@ export default function AppShell({
 
               <p className="dsh__profilrole">{roleLabel}</p>
 
+              <Link
+                href={akunRoute}
+                role="menuitem"
+                onClick={() => setMenuOpenPath(null)}
+                className="dsh__profillink"
+              >
+                {roleAktif === "admin" ? "Kelola Akun Pengguna" : "Akun & Pengaturan"}
+              </Link>
+
               <button
                 type="button"
                 role="menuitem"
@@ -377,18 +457,22 @@ export default function AppShell({
         <p className="dsh__role">{roleLabel}</p>
 
         <nav className="dsh__nav" aria-label="Menu utama">
-          {items.map((it) => (
-            <Link
-              key={it.href}
-              href={it.href}
-              className="dsh__navlink"
-              data-active={isActive(it.href)}
-              aria-current={isActive(it.href) ? "page" : undefined}
-            >
-              <span className="dsh__ico">{ICONS[it.icon]}</span>
-              {it.label}
-            </Link>
-          ))}
+          {desktopItems.map((it) => {
+            const badge = it.badgeKey ? badgeCounts[it.badgeKey] : 0;
+            return (
+              <Link
+                key={it.href}
+                href={it.href}
+                className="dsh__navlink"
+                data-active={isActive(it.href)}
+                aria-current={isActive(it.href) ? "page" : undefined}
+              >
+                <span className="dsh__ico">{ICONS[it.icon]}</span>
+                <span>{it.label}</span>
+                {badge > 0 ? <span className="dsh__navbadge">{badge}</span> : null}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="dsh__me">
@@ -417,18 +501,29 @@ export default function AppShell({
 
       {/* Navigasi bawah ponsel (Bottom Navigation Bar < 940px) */}
       <nav className="dsh__bottom" aria-label="Menu navigasi bawah ponsel">
-        {items.map((it) => (
-          <Link
-            key={it.href}
-            href={it.href}
-            className="dsh__bottomlink"
-            data-active={isActive(it.href)}
-            aria-current={isActive(it.href) ? "page" : undefined}
-          >
-            <span className="dsh__ico">{ICONS[it.icon]}</span>
-            <span className="dsh__bottomlabel">{it.mobileLabel || it.label}</span>
-          </Link>
-        ))}
+        {mobileItems.map((it) => {
+          const active = isActive(it.href, true);
+          const badge = it.badgeKey ? badgeCounts[it.badgeKey] : 0;
+          return (
+            <Link
+              key={it.href}
+              href={it.href}
+              className="dsh__bottomlink"
+              data-active={active}
+              aria-current={active ? "page" : undefined}
+            >
+              <span className="dsh__ico">
+                {ICONS[it.icon]}
+                {badge > 0 ? (
+                  <span className="dsh__bottombadge" aria-label={`${badge} menunggu`}>
+                    {badge > 99 ? "99+" : badge}
+                  </span>
+                ) : null}
+              </span>
+              <span className="dsh__bottomlabel">{it.mobileLabel || it.label}</span>
+            </Link>
+          );
+        })}
       </nav>
     </div>
   );

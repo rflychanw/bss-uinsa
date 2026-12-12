@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import AuthShell from "../../components/app/AuthShell";
@@ -281,7 +282,11 @@ export default function MasukPage() {
       ) : null}
 
       <p className="auth__alt">
-        Belum punya akun? <a href="/daftar">Daftar jadi nasabah baru</a>
+        Belum punya akun? <Link href="/daftar">Daftar jadi nasabah baru</Link>
+      </p>
+      <p className="auth__alt">
+        Pengelola internal (Petugas, Bendahara, Admin)?{" "}
+        <Link href="/portal-bss">Masuk Portal Staf</Link>
       </p>
     </AuthShell>
   );

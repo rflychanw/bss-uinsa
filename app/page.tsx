@@ -88,22 +88,28 @@ export default function Home() {
           <div className="wrap">
             <p className="program__stmt" data-reveal>
               Menabung sampah kantin{" "}
-              <Image
-                src="/img/plastik-thumb.webp"
-                alt="Bal botol PET di gudang daur ulang"
-                width={48}
-                height={48}
-                sizes="56px"
-              />
-              , menyedekahkan hasilnya{" "}
-              <Image
-                src="/img/kaleng-thumb.webp"
-                alt="Kaleng aluminium yang digepengkan"
-                width={48}
-                height={48}
-                sizes="56px"
-              />
-              , lalu mengolah plastik bersih jadi kerajinan.
+              <span style={{ whiteSpace: "nowrap" }}>
+                <Image
+                  src="/img/plastik-thumb.webp"
+                  alt="Bal botol PET di gudang daur ulang"
+                  width={48}
+                  height={48}
+                  sizes="56px"
+                />
+                ,
+              </span>{" "}
+              menyedekahkan hasilnya{" "}
+              <span style={{ whiteSpace: "nowrap" }}>
+                <Image
+                  src="/img/kaleng-thumb.webp"
+                  alt="Kaleng aluminium yang digepengkan"
+                  width={48}
+                  height={48}
+                  sizes="56px"
+                />
+                ,
+              </span>{" "}
+              lalu mengolah plastik bersih jadi kerajinan.
             </p>
 
             <div className="program__tail">

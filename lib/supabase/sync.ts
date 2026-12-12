@@ -128,6 +128,8 @@ function buildSesi(user: UserRow, nasabah?: NasabahRow | null): Sesi & {
     nomor,
     role,
     jabatan: user.jabatan || undefined,
+    noHp: nasabah?.no_hp || undefined,
+    rekeningPencairan: nasabah?.rekening_pencairan || undefined,
     buktiBayar: nasabah?.bukti_bayar_url || undefined,
     namaFileBukti: nasabah?.bukti_bayar_url ? "bukti-bayar.webp" : undefined,
     buktiFollowBss: nasabah?.bukti_ig_bss_url || undefined,
@@ -221,7 +223,7 @@ const COL_PRICELIST =
 const COL_USER =
   "id, email, username, nama_lengkap, nomor_induk_staf, jabatan, role, is_active, created_at";
 const COL_NASABAH =
-  "id, user_id, no_buku_tabungan, bukti_bayar_url, bukti_ig_bss_url, bukti_ig_lab_url, tanggal_upload_bukti, metode_bayar_daftar, status_pendaftaran, terakhir_setor_at, saldo_akhir, created_at";
+  "id, user_id, no_buku_tabungan, no_hp, rekening_pencairan, bukti_bayar_url, bukti_ig_bss_url, bukti_ig_lab_url, tanggal_upload_bukti, metode_bayar_daftar, status_pendaftaran, terakhir_setor_at, saldo_akhir, created_at";
 const COL_SALDO =
   "nasabah_id, user_id, total_berat_semua_kg, is_aktif_menyetor";
 const COL_SETORAN =
@@ -332,6 +334,8 @@ function hydrateDerivedStoreFromSnapshot(
             ? n?.no_buku_tabungan || u.username.toUpperCase()
             : u.nomor_induk_staf || u.username.toUpperCase(),
         jabatan: u.jabatan || undefined,
+        noHp: n?.no_hp || undefined,
+        rekeningPencairan: n?.rekening_pencairan || undefined,
         buktiBayar: n?.bukti_bayar_url || undefined,
         namaFileBukti: n?.bukti_bayar_url ? "bukti-bayar.webp" : undefined,
         buktiFollowBss: n?.bukti_ig_bss_url || undefined,
@@ -744,15 +748,11 @@ export async function sinkronkanDataSupabase(
         isStaff
           ? supabase
               .from("nasabah")
-              .select(
-                "id, user_id, no_buku_tabungan, bukti_bayar_url, bukti_ig_bss_url, bukti_ig_lab_url, tanggal_upload_bukti, metode_bayar_daftar, status_pendaftaran, terakhir_setor_at, saldo_akhir, created_at"
-              )
+              .select(COL_NASABAH)
               .order("created_at", { ascending: false })
           : supabase
               .from("nasabah")
-              .select(
-                "id, user_id, no_buku_tabungan, bukti_bayar_url, bukti_ig_bss_url, bukti_ig_lab_url, tanggal_upload_bukti, metode_bayar_daftar, status_pendaftaran, terakhir_setor_at, saldo_akhir, created_at"
-              )
+              .select(COL_NASABAH)
               .eq("user_id", currentUser.id),
         isStaff
           ? supabase
@@ -1148,7 +1148,8 @@ export async function tambahBanyakSetoranSupabase(
 }
 
 export async function verifikasiSetoranSupabase(
-  idSetoran: string
+  idSetoran: string,
+  statusBaru: "terverifikasi" | "ditolak" = "terverifikasi"
 ): Promise<{ ok: true } | { ok: false; pesan: string }> {
   const store = getSupabaseStore();
   const target = store.setoranList.find(
@@ -1162,7 +1163,7 @@ export async function verifikasiSetoranSupabase(
   const { error } = await supabase
     .from("setoran_nasabah")
     .update({
-      status_verifikasi: "terverifikasi",
+      status_verifikasi: statusBaru,
       verified_by: store.sesi.dbId,
       verified_at: new Date().toISOString(),
     })
@@ -1375,5 +1376,58 @@ export async function updateTahapPengepulSupabase(
   });
 
   await refreshSyncScopes(["pengepul", "setoran", "nasabah"]);
+  return { ok: true };
+}
+
+export async function updateProfilNasabahSupabase(input: {
+  namaLengkap: string;
+  noHp: string;
+  rekeningPencairan: string;
+}): Promise<{ ok: true } | { ok: false; pesan: string }> {
+  const store = getSupabaseStore();
+  const userId = store.sesi?.dbId;
+  const nasabahId = store.sesi?.nasabahDbId;
+  if (!userId || !nasabahId) {
+    return { ok: false, pesan: "Sesi nasabah belum siap." };
+  }
+  const nama = input.namaLengkap.trim();
+  if (nama.length < 2) {
+    return { ok: false, pesan: "Nama lengkap minimal 2 karakter." };
+  }
+
+  const supabase = createSupabaseBrowserClient();
+  const [uRes, nRes] = await Promise.all([
+    supabase.from("users").update({ nama_lengkap: nama }).eq("id", userId),
+    supabase
+      .from("nasabah")
+      .update({
+        no_hp: input.noHp.trim() || null,
+        rekening_pencairan: input.rekeningPencairan.trim() || null,
+      })
+      .eq("id", nasabahId),
+  ]);
+
+  if (uRes.error) return { ok: false, pesan: uRes.error.message };
+  if (nRes.error) return { ok: false, pesan: nRes.error.message };
+
+  if (store._raw?.currentUser) {
+    store._raw.currentUser = {
+      ...store._raw.currentUser,
+      nama_lengkap: nama,
+    };
+  }
+  await refreshSyncScopes(["users", "nasabah"]);
+  return { ok: true };
+}
+
+export async function ubahSandiSupabase(
+  sandiBaru: string
+): Promise<{ ok: true } | { ok: false; pesan: string }> {
+  if (sandiBaru.length < 8) {
+    return { ok: false, pesan: "Kata sandi baru minimal 8 karakter." };
+  }
+  const supabase = createSupabaseBrowserClient();
+  const { error } = await supabase.auth.updateUser({ password: sandiBaru });
+  if (error) return { ok: false, pesan: error.message };
   return { ok: true };
 }

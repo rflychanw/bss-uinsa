@@ -330,6 +330,7 @@ section[id] {
 .hdr__cta {
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
   gap: 0.45em;
   min-height: 42px;
   padding: 0 1.1rem;
@@ -348,6 +349,7 @@ section[id] {
 .hdr__cta svg {
   width: 13px;
   height: 13px;
+  flex-shrink: 0;
   transition: translate 0.2s var(--ease);
 }
 
@@ -386,6 +388,7 @@ section[id] {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   gap: 5px;
   width: 44px;
   height: 44px;
@@ -1780,12 +1783,40 @@ section[id] {
 }
 
 @media (max-width: 560px) {
+  .hdr__in {
+    gap: 8px;
+  }
+
+  .brand {
+    flex: 0 1 auto;
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .brand img {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+  }
+
+  .brand__name {
+    font-size: clamp(0.84rem, 3.8vw, 0.96rem);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .hdr__cta {
-    display: none;
+    min-height: 44px;
+    padding: 0 13px;
+    font-size: 0.875rem;
+    margin-left: auto;
+    flex-shrink: 0;
   }
 
   .hdr__burger {
-    margin-left: auto;
+    margin-left: 0;
+    flex-shrink: 0;
   }
 
   .brand em {

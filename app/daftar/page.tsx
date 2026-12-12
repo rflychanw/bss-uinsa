@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import AuthShell from "../../components/app/AuthShell";
@@ -242,9 +243,9 @@ export default function DaftarPage() {
             </div>
           </dl>
 
-          <a className="auth__btn" href="/masuk">
+          <Link className="auth__btn" href="/masuk">
             Ke Halaman Masuk Akun
-          </a>
+          </Link>
         </div>
       </AuthShell>
     );
@@ -357,7 +358,7 @@ export default function DaftarPage() {
             <div
               style={{
                 display: "grid",
-                gridTemplateColumns: "1fr 1fr",
+                gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))",
                 gap: "10px",
               }}
             >
@@ -607,11 +608,11 @@ export default function DaftarPage() {
         )}
 
         <button className="auth__btn" type="submit">
-          Lanjut ke Pembayaran & Unggah Bukti
+          Lanjut ke Pembayaran
         </button>
 
         <p className="auth__alt">
-          Sudah punya akun? <a href="/masuk">Masuk</a>
+          Sudah punya akun? <Link href="/masuk">Masuk</Link>
         </p>
       </form>
     </AuthShell>

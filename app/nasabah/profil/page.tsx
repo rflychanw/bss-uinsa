@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 import { sesiSekarang } from "../../../lib/auth";
 import {
   getDaftarNasabahMaster,
@@ -14,49 +14,49 @@ import {
 } from "../../../lib/bss";
 import { hasSupabaseEnv } from "../../../lib/supabase/client";
 import LembarBukuTabungan from "../../../components/app/LembarBukuTabungan";
-import { subscribeBssDataUpdated } from "../../../lib/supabase/store";
+import { useBssRevision } from "../../../lib/supabase/store";
 
 export default function ProfilNasabah() {
-  const [nama, setNama] = useState("");
-  const [nomor, setNomor] = useState("");
-  const [email, setEmail] = useState("");
-  const [prodiFakultas, setProdiFakultas] = useState("Nasabah Umum");
-  const [tanggalDaftar, setTanggalDaftar] = useState("");
-  const [mounted, setMounted] = useState(false);
+  const rev = useBssRevision();
+  const mounted = rev > 0;
+  const sesi = useMemo(() => (rev === 0 ? null : sesiSekarang()), [rev]);
+  const nasabahList = useMemo(
+    () => (rev === 0 ? [] : getDaftarNasabahMaster()),
+    [rev]
+  );
 
-  useEffect(() => {
-    const segarkan = () => {
-      const sesi = sesiSekarang();
-      if (sesi && sesi.role === "nasabah") {
-        setNama(sesi.nama);
-        setNomor(sesi.nomor);
-        setEmail(sesi.email);
-        setTanggalDaftar(sesi.tanggalDaftar || "");
-        if (sesi.fakultas) {
-          setProdiFakultas(
-            sesi.kategori === "umum"
-              ? "Masyarakat Umum"
-              : `${sesi.fakultas}${sesi.prodi ? ` (${sesi.prodi})` : ""}`
-          );
-        }
-      } else if (!hasSupabaseEnv()) {
-        setNama(NASABAH_DEMO.nama);
-        setNomor(NASABAH_DEMO.nomor);
-        setEmail(NASABAH_DEMO.email);
-        setProdiFakultas(NASABAH_DEMO.prodiFakultas);
-        setTanggalDaftar(NASABAH_DEMO.terdaftarSejak);
-      }
-      const list = getDaftarNasabahMaster();
-      const targetNomor = sesi?.nomor || (!hasSupabaseEnv() ? NASABAH_DEMO.nomor : "");
-      const master = list.find((n) => n.nomor === targetNomor) || list[0];
-      if (master && (!sesi || !sesi.fakultas)) {
-        setProdiFakultas(master.fakultas);
-      }
-      setMounted(true);
-    };
-    segarkan();
-    return subscribeBssDataUpdated(segarkan);
-  }, []);
+  const nomor = useMemo(() => {
+    if (!mounted) return "";
+    if (sesi && sesi.role === "nasabah") return sesi.nomor;
+    return !hasSupabaseEnv() ? NASABAH_DEMO.nomor : "";
+  }, [mounted, sesi]);
+
+  const master = nasabahList.find((n) => n.nomor === nomor) || nasabahList[0];
+
+  const nama =
+    sesi && sesi.role === "nasabah"
+      ? sesi.nama
+      : !hasSupabaseEnv()
+      ? NASABAH_DEMO.nama
+      : "";
+  const email =
+    sesi && sesi.role === "nasabah"
+      ? sesi.email
+      : !hasSupabaseEnv()
+      ? NASABAH_DEMO.email
+      : "";
+  const tanggalDaftar =
+    sesi && sesi.role === "nasabah"
+      ? sesi.tanggalDaftar || ""
+      : !hasSupabaseEnv()
+      ? NASABAH_DEMO.terdaftarSejak
+      : "";
+  const prodiFakultas =
+    sesi?.fakultas
+      ? sesi.kategori === "umum"
+        ? "Masyarakat Umum"
+        : `${sesi.fakultas}${sesi.prodi ? ` (${sesi.prodi})` : ""}`
+      : master?.fakultas || NASABAH_DEMO.prodiFakultas;
 
   if (!mounted || !nomor) {
     return <div className="dsh__page" aria-busy="true" />;
@@ -75,6 +75,9 @@ export default function ProfilNasabah() {
           </p>
         </div>
         <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+          <Link href="/nasabah/akun" className="dsh__btnoutline">
+            Pengaturan Akun
+          </Link>
           <button
             type="button"
             className="dsh__btnoutline"

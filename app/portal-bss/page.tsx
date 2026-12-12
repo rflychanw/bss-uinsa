@@ -251,7 +251,7 @@ export default function PortalBssPage() {
                   type="email"
                   autoComplete="username"
                   inputMode="email"
-                  placeholder="nama@petugas.com atau @bendahara.com"
+                  placeholder="petugas@bss-uinsa.id"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -333,6 +333,10 @@ export default function PortalBssPage() {
               Akses khusus personel internal. Pembuatan atau perubahan akun
               staf dilakukan melalui panel Administrator, tanpa registrasi
               mandiri.
+            </p>
+            <p className="auth__alt">
+              Masuk sebagai nasabah tabungan sampah?{" "}
+              <Link href="/masuk">Buka halaman masuk nasabah</Link>
             </p>
           </section>
         </div>

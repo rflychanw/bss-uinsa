@@ -179,6 +179,22 @@
   color: #5c5546;
 }
 
+.dsh__profillink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  background: #f7f6f1;
+  border: 1px solid #dcdad3;
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
 .dsh__profillogout {
   display: flex;
   align-items: center;
@@ -217,8 +233,8 @@
   min-width: 0;
   max-width: 100vw;
   box-sizing: border-box;
-  padding: clamp(20px, 4vw, 44px) clamp(14px, 3.5vw, 40px)
-    calc(120px + env(safe-area-inset-bottom));
+  padding: clamp(16px, 3.8vw, 44px) clamp(14px, 3.5vw, 40px)
+    calc(92px + env(safe-area-inset-bottom));
 }
 
 .dsh__page {
@@ -470,28 +486,23 @@
   inset-inline: 0;
   bottom: 0;
   z-index: 70;
-  display: flex;
-  overflow-x: auto;
-  scrollbar-width: none;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   background: var(--card);
   border-top: 1px solid #dedad0;
   padding-bottom: env(safe-area-inset-bottom);
   box-shadow: 0 -4px 16px rgba(23, 20, 15, 0.05);
 }
 
-.dsh__bottom::-webkit-scrollbar {
-  display: none;
-}
-
 .dsh__bottomlink {
-  flex: 1 0 64px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 3px;
-  min-height: 52px;
-  padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+  min-height: 54px;
+  padding: 8px 4px;
   color: #5c5648;
   text-decoration: none;
   transition: color 0.15s ease, background-color 0.15s ease;
@@ -503,11 +514,9 @@
   font-weight: 500;
   line-height: 1.2;
   text-align: center;
-  white-space: normal;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
   max-width: 100%;
 }
 
@@ -526,9 +535,40 @@
 /* ---------- ikon ---------- */
 
 .dsh__ico {
+  position: relative;
   display: block;
   width: 20px;
   height: 20px;
+}
+
+.dsh__bottombadge {
+  position: absolute;
+  top: -5px;
+  right: -9px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #b91c1c;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+
+.dsh__navbadge {
+  margin-left: auto;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #b91c1c;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
 }
 
 .dsh__ico svg {
@@ -751,7 +791,6 @@
       text-decoration-color: currentColor;
     }
   }
-}
 
 /* ---------- dua kolom isi pada layar lebar ---------- */
 
@@ -1787,6 +1826,49 @@
   .dsh__select {
     font-size: 16px;
   }
+
+  .dsh__btn,
+  .dsh__btnoutline,
+  .dsh__filtertab {
+    min-height: 44px;
+  }
+}
+
+.dsh__menulist {
+  display: grid;
+}
+
+.dsh__menurow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 12px 0;
+  border-bottom: 1px solid #f0eee8;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.dsh__menurow:last-child {
+  border-bottom: none;
+  padding-bottom: 2px;
+}
+
+.dsh__menurowmain {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dsh__menurowmain strong {
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.dsh__menurowmain span {
+  font-size: 12.5px;
+  color: var(--ink-muted);
 }
 
 /* Pipeline 4 Tahap Pengepul */
@@ -2091,8 +2173,9 @@
 
 .dsh__walletid {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 6px 12px;
   font-size: 13px;
   color: rgba(248, 248, 246, 0.78);
 }

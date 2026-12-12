@@ -897,7 +897,7 @@ export default function DashboardNasabah() {
                 Transparansi 4 tahapan alur penyaluran dana dan perhitungan proporsional hak nasabah dari mitra pengepul.
               </p>
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
               <span className="dsh__chip dsh__chip--green">Akad Wadiah Syariah</span>
               <Link href="/nasabah/pengepul" className="dsh__more">
                 Buka Halaman Lengkap

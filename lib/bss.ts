@@ -213,10 +213,10 @@ export function validasiPenarikanTunai(id: string, namaPetugas: string): Penarik
   const updated = list.map((p) =>
     p.id === id
       ? {
-          ...p,
-          status: "selesai" as const,
-          petugas: namaPetugas,
-        }
+        ...p,
+        status: "selesai" as const,
+        petugas: namaPetugas,
+      }
       : p
   );
   simpanPenarikan(updated);
@@ -485,12 +485,18 @@ export function verifikasiSetoran(id: string, namaPetugas: string): SetoranNasab
   const updated = current.map((s) =>
     s.id === id
       ? {
-          ...s,
-          statusVerifikasi: "terverifikasi" as const,
-          dicatatOleh: namaPetugas,
-        }
+        ...s,
+        statusVerifikasi: "terverifikasi" as const,
+        dicatatOleh: namaPetugas,
+      }
       : s
   );
+  simpanSetoran(updated);
+  return updated;
+}
+
+export function tolakSetoran(id: string): SetoranNasabah[] {
+  const updated = getDaftarSetoran().filter((s) => s.id !== id);
   simpanSetoran(updated);
   return updated;
 }

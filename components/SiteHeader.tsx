@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 const IG = "https://www.instagram.com/bss_uinsa/";
@@ -59,12 +60,20 @@ export default function SiteHeader() {
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setOpen(false);
         burger.current?.focus();
+        setOpen(false);
       }
     };
     const onResize = () => {
-      if (window.innerWidth > 940) setOpen(false);
+      if (window.innerWidth > 940) {
+        if (
+          document.activeElement instanceof HTMLElement &&
+          panel.current?.contains(document.activeElement)
+        ) {
+          burger.current?.focus();
+        }
+        setOpen(false);
+      }
     };
     window.addEventListener("keydown", onKey);
     window.addEventListener("resize", onResize);
@@ -78,7 +87,15 @@ export default function SiteHeader() {
     };
   }, [open]);
 
-  const close = () => setOpen(false);
+  const close = () => {
+    if (
+      document.activeElement instanceof HTMLElement &&
+      panel.current?.contains(document.activeElement)
+    ) {
+      burger.current?.focus();
+    }
+    setOpen(false);
+  };
 
   return (
     <>
@@ -104,7 +121,7 @@ export default function SiteHeader() {
             ))}
           </nav>
 
-          <a className="hdr__cta" href="/masuk">
+          <Link className="hdr__cta" href="/masuk">
             Masuk
             <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path
@@ -115,7 +132,7 @@ export default function SiteHeader() {
                 strokeLinejoin="round"
               />
             </svg>
-          </a>
+          </Link>
 
           <button
             ref={burger}
@@ -168,12 +185,12 @@ export default function SiteHeader() {
         </nav>
 
         <div className="wrap mnav__foot">
-          <a className="mnav__cta" href="/masuk" onClick={close}>
+          <Link className="mnav__cta" href="/masuk" onClick={close}>
             Masuk ke akun
-          </a>
-          <a className="mnav__reg" href="/daftar" onClick={close}>
+          </Link>
+          <Link className="mnav__reg" href="/daftar" onClick={close}>
             Belum punya akun? Daftar
-          </a>
+          </Link>
           <a className="mnav__ig" href={IG} target="_blank" rel="noreferrer">
             Instagram @bss_uinsa
           </a>

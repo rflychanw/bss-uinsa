@@ -20,6 +20,8 @@ export type Akun = {
   fakultas?: string;
   prodi?: string;
   jabatan?: string;
+  noHp?: string;
+  rekeningPencairan?: string;
   buktiBayar?: string;
   namaFileBukti?: string;
   buktiFollowBss?: string;
@@ -48,6 +50,8 @@ export type Sesi = {
   fakultas?: string;
   prodi?: string;
   jabatan?: string;
+  noHp?: string;
+  rekeningPencairan?: string;
   buktiBayar?: string;
   namaFileBukti?: string;
   buktiFollowBss?: string;
@@ -346,6 +350,8 @@ export function tambahAkunCRUD(input: {
   fakultas?: string;
   prodi?: string;
   jabatan?: string;
+  noHp?: string;
+  rekeningPencairan?: string;
   terakhirSetor?: string;
   buktiBayar?: string;
   namaFileBukti?: string;
@@ -834,6 +840,54 @@ export function keluar() {
   } catch {
     /* abaikan */
   }
+}
+
+export function updateProfilNasabahLokal(input: {
+  namaLengkap: string;
+  noHp: string;
+  rekeningPencairan: string;
+}): { ok: true } | { ok: false; pesan: string } {
+  const sesi = sesiSekarang();
+  if (!sesi) return { ok: false, pesan: "Sesi nasabah tidak ditemukan." };
+  const nama = input.namaLengkap.trim();
+  if (nama.length < 2) {
+    return { ok: false, pesan: "Nama lengkap minimal 2 karakter." };
+  }
+  const updatedAkun = semuaAkun().map((a) =>
+    a.email.toLowerCase() === sesi.email.toLowerCase()
+      ? {
+          ...a,
+          nama,
+          noHp: input.noHp.trim() || undefined,
+          rekeningPencairan: input.rekeningPencairan.trim() || undefined,
+        }
+      : a
+  );
+  tulis(SESI_KEY, {
+    ...sesi,
+    nama,
+    noHp: input.noHp.trim() || undefined,
+    rekeningPencairan: input.rekeningPencairan.trim() || undefined,
+  });
+  simpanSemuaAkun(updatedAkun);
+  return { ok: true };
+}
+
+export function ubahSandiLokal(
+  sandiBaru: string
+): { ok: true } | { ok: false; pesan: string } {
+  if (sandiBaru.length < 8) {
+    return { ok: false, pesan: "Kata sandi baru minimal 8 karakter." };
+  }
+  const sesi = sesiSekarang();
+  if (!sesi) return { ok: false, pesan: "Sesi pengguna tidak ditemukan." };
+  const updatedAkun = semuaAkun().map((a) =>
+    a.email.toLowerCase() === sesi.email.toLowerCase()
+      ? { ...a, sandi: sandiBaru }
+      : a
+  );
+  simpanSemuaAkun(updatedAkun);
+  return { ok: true };
 }
 
 /** Halaman tujuan bawaan untuk sebuah peran. */
