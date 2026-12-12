@@ -1,15 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { sesiSekarang, type Sesi } from "../../lib/auth";
+import { useMemo, useState } from "react";
+import { sesiSekarang } from "../../lib/auth";
 import {
   buatLinkWaPenarikanBendahara,
   getBatchesPengepul,
   getDaftarNasabahMaster,
-  formatMetodePenarikan,
   getDaftarPenarikan,
-  getDaftarSetoran,
   hitungRingkasanSaldoNasabah,
   kg,
   MINIMAL_PENARIKAN_NONTUNAI_RP,
@@ -17,27 +15,32 @@ import {
   minimalPenarikanUntukMetode,
   rp,
   tambahPenarikan,
-  type BatchPenjualanPengepul,
   type MetodePenarikan,
   type PenarikanUang,
-  type SetoranNasabah,
 } from "../../lib/bss";
 import KalkulatorPintar from "../../components/app/KalkulatorPintar";
 import LembarBukuTabungan from "../../components/app/LembarBukuTabungan";
 import { hasSupabaseEnv } from "../../lib/supabase/client";
-import { subscribeBssDataUpdated } from "../../lib/supabase/store";
+import { useBssRevision } from "../../lib/supabase/store";
 import { tambahPenarikanSupabase } from "../../lib/supabase/sync";
 import { useModalA11y } from "../../components/app/UiFeedback";
 
 export default function DashboardNasabah() {
-  const [sesi, setSesi] = useState<Sesi | null>(null);
-  const [mounted, setMounted] = useState(false);
+  const rev = useBssRevision();
+  const mounted = rev > 0;
+  const sesi = useMemo(() => (rev === 0 ? null : sesiSekarang()), [rev]);
   const [sembunyiSaldo, setSembunyiSaldo] = useState(false);
-  const [, setSetoranList] = useState<SetoranNasabah[]>([]);
-  const [penarikanList, setPenarikanList] = useState<PenarikanUang[]>([]);
-  const [batches, setBatches] = useState<BatchPenjualanPengepul[]>([]);
-  const [nasabahList, setNasabahList] = useState(() =>
-    [] as ReturnType<typeof getDaftarNasabahMaster>
+  const penarikanList = useMemo(
+    () => (rev === 0 ? [] : getDaftarPenarikan()),
+    [rev]
+  );
+  const batches = useMemo(
+    () => (rev === 0 ? [] : getBatchesPengepul()),
+    [rev]
+  );
+  const nasabahList = useMemo(
+    () => (rev === 0 ? [] : getDaftarNasabahMaster()),
+    [rev]
   );
 
   // Modal Tarik Saldo
@@ -54,20 +57,6 @@ export default function DashboardNasabah() {
   const modalTarikRef = useModalA11y(bukaModalTarik, () => setBukaModalTarik(false));
 
   const minNominalTarik = minimalPenarikanUntukMetode(metodeTarik);
-
-  const muatUlangData = () => {
-    setSesi(sesiSekarang());
-    setSetoranList(getDaftarSetoran());
-    setPenarikanList(getDaftarPenarikan());
-    setBatches(getBatchesPengepul());
-    setNasabahList(getDaftarNasabahMaster());
-  };
-
-  useEffect(() => {
-    muatUlangData();
-    setMounted(true);
-    return subscribeBssDataUpdated(muatUlangData);
-  }, []);
 
   const nasabahData =
     nasabahList.find((n) => n.nomor === sesi?.nomor) || nasabahList[0];
@@ -176,7 +165,6 @@ export default function DashboardNasabah() {
         waWindow.opener = null;
         waWindow.location.href = waUrl;
       }
-      muatUlangData();
       setStrukBerhasil({
         id: res.id,
         nomorNasabah,
@@ -220,7 +208,6 @@ export default function DashboardNasabah() {
       waWindow.location.href = waUrl;
     }
 
-    muatUlangData();
     setStrukBerhasil(trxBaru);
   };
 

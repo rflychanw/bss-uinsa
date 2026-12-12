@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -11,9 +12,9 @@ import {
   semuaAkun,
   sesiSekarang,
   type Akun,
-  type Sesi,
 } from "../../lib/auth";
 import { hasSupabaseEnv } from "../../lib/supabase/client";
+import { useBssRevision } from "../../lib/supabase/store";
 import {
   keluarSupabase,
   masukSupabase,
@@ -21,42 +22,45 @@ import {
 } from "../../lib/supabase/sync";
 
 const ROLE_LABEL: Record<string, string> = {
-  admin: "ADMIN",
-  bendahara: "BENDAHARA",
-  petugas: "PETUGAS",
+  admin: "Admin",
+  bendahara: "Bendahara",
+  petugas: "Petugas",
 };
 
 export default function PortalBssPage() {
   const router = useRouter();
+  const rev = useBssRevision();
   const [email, setEmail] = useState("");
   const [sandi, setSandi] = useState("");
   const [lihat, setLihat] = useState(false);
   const [pesan, setPesan] = useState("");
   const [kirim, setKirim] = useState(false);
-  const [sesiAktif, setSesiAktif] = useState<Sesi | null>(null);
-  const [akunStafDemo, setAkunStafDemo] = useState<Akun[]>(() =>
-    AKUN_DEMO.filter((a) => a.role !== "nasabah")
-  );
 
   useEffect(() => {
     if (hasSupabaseEnv()) {
-      sinkronkanDataSupabase().then((s) => setSesiAktif(s));
-      setAkunStafDemo(AKUN_DEMO.filter((a) => a.role !== "nasabah"));
-      return;
+      void sinkronkanDataSupabase();
     }
+  }, []);
 
-    setSesiAktif(sesiSekarang());
+  const sesiAktif = useMemo(
+    () => (rev === 0 ? null : sesiSekarang()),
+    [rev]
+  );
 
+  const akunStafDemo = useMemo(() => {
+    if (hasSupabaseEnv() || rev === 0) {
+      return AKUN_DEMO.filter((a) => a.role !== "nasabah");
+    }
     const semua = semuaAkun();
     const pilihan: Akun[] = [];
     for (const r of ["admin", "bendahara", "petugas"] as const) {
       const perRole = semua.filter((a) => a.role === r);
       if (perRole[0]) pilihan.push(perRole[0]);
     }
-    if (pilihan.length > 0) {
-      setAkunStafDemo(pilihan);
-    }
-  }, []);
+    return pilihan.length > 0
+      ? pilihan
+      : AKUN_DEMO.filter((a) => a.role !== "nasabah");
+  }, [rev]);
 
   const peranTerdeteksi = useMemo(() => {
     const clean = email.trim().toLowerCase();
@@ -115,7 +119,7 @@ export default function PortalBssPage() {
     <main className="portal">
       <div className="portal__wrap">
         <div className="portal__topbar">
-          <a className="auth__back" href="/">
+          <Link className="auth__back" href="/">
             <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path
                 d="M13 8H4M7.5 4.5 4 8l3.5 3.5"
@@ -126,20 +130,20 @@ export default function PortalBssPage() {
               />
             </svg>
             Kembali ke beranda
-          </a>
+          </Link>
           <span className="portal__env">Akses Terbatas · Pengelola BSS UINSA</span>
         </div>
 
         <div className="portal__card">
           {/* Panel Kiri: Otoritas & Ruang Lingkup Internal */}
           <aside className="portal__aside">
-            <a className="portal__brand" href="/">
+            <Link className="portal__brand" href="/">
               <Image src="/logo-96.png" alt="" width={40} height={40} />
               <div className="portal__brandtext">
                 <strong>Bank Sampah Syariah UINSA</strong>
                 <span>Portal Layanan Staf BSS</span>
               </div>
-            </a>
+            </Link>
 
             <div className="portal__intro">
               <h2>Portal Kerja Pengelola &amp; Pengawasan Kas</h2>
@@ -199,7 +203,7 @@ export default function PortalBssPage() {
                   ) : (
                     <>
                       Sesi aktif: <strong>{sesiAktif.nama}</strong> (
-                      {ROLE_LABEL[sesiAktif.role] || sesiAktif.role.toUpperCase()}).
+                      {ROLE_LABEL[sesiAktif.role] || sesiAktif.role}).
                     </>
                   )}
                 </div>
@@ -222,7 +226,6 @@ export default function PortalBssPage() {
                       } else {
                         keluar();
                       }
-                      setSesiAktif(null);
                     }}
                   >
                     Keluar sesi
@@ -303,7 +306,7 @@ export default function PortalBssPage() {
                     <div className="portal__ledgerinfo">
                       <div className="portal__ledgerrole">
                         <span className="portal__tag">
-                          {ROLE_LABEL[akun.role] || akun.role.toUpperCase()}
+                          {ROLE_LABEL[akun.role] || akun.role}
                         </span>
                         <span>{akun.nama}</span>
                       </div>

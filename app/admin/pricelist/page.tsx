@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import {
   getPricelist,
   PRICELIST_AWAL,
@@ -9,7 +9,7 @@ import {
   type JenisSampah,
 } from "../../../lib/bss";
 import { hasSupabaseEnv } from "../../../lib/supabase/client";
-import { subscribeBssDataUpdated } from "../../../lib/supabase/store";
+import { useBssRevision } from "../../../lib/supabase/store";
 import {
   tambahJenisSampahSupabase,
   updateHargaPricelistSupabase,
@@ -64,16 +64,14 @@ function formatYmdIndo(ymd: string): string {
 }
 
 export default function PricelistAdmin() {
-  const [pricelist, setPricelist] = useState<JenisSampah[]>(() => getPricelist());
-  const [selectedId, setSelectedId] = useState<string>(
-    () => getPricelist()[0]?.id || PRICELIST_AWAL[0].id
+  const rev = useBssRevision();
+  const pricelist = useMemo(
+    () => (rev === 0 ? PRICELIST_AWAL : getPricelist()),
+    [rev]
   );
-  const [hargaEdit, setHargaEdit] = useState<number>(
-    () => getPricelist()[0]?.hargaPerKg || PRICELIST_AWAL[0].hargaPerKg
-  );
-  const [satuanEdit, setSatuanEdit] = useState<string>(
-    () => getPricelist()[0]?.satuan || "kg"
-  );
+  const [selectedId, setSelectedId] = useState<string>(PRICELIST_AWAL[0].id);
+  const [hargaEdit, setHargaEdit] = useState<number>(PRICELIST_AWAL[0].hargaPerKg);
+  const [satuanEdit, setSatuanEdit] = useState<string>(PRICELIST_AWAL[0].satuan || "kg");
   const [tanggalBerlakuEdit, setTanggalBerlakuEdit] = useState<string>(() =>
     hariIniYmd()
   );
@@ -81,9 +79,7 @@ export default function PricelistAdmin() {
   // State Tambah Barang Baru
   const [namaBaru, setNamaBaru] = useState<string>("");
   const [jenisBaru, setJenisBaru] = useState<string>("[A] KERTAS");
-  const [kodeBaru, setKodeBaru] = useState<string>(() =>
-    buatKodeSampahOtomatis("[A] KERTAS", getPricelist())
-  );
+  const [kodeBaruInput, setKodeBaruInput] = useState<string>("");
   const [kodeManual, setKodeManual] = useState<boolean>(false);
   const [hargaBaru, setHargaBaru] = useState<number>(1000);
   const [satuanBaru, setSatuanBaru] = useState<string>("kg");
@@ -94,8 +90,7 @@ export default function PricelistAdmin() {
   // State Filter & Tampilan
   const [cari, setCari] = useState<string>("");
   const [filterJenis, setFilterJenis] = useState<string>("semua");
-  const [pesan, setPesan] = useState<string>("");
-  const { notif: errorNotif, tampilkanNotif, tutupNotif } = useNotifikasi();
+  const { notif, tampilkanNotif, tutupNotif } = useNotifikasi(4500);
   const [tampilSemua, setTampilSemua] = useState<boolean>(false);
 
   const idSelectPricelist = useId();
@@ -108,33 +103,11 @@ export default function PricelistAdmin() {
   const idSatuanBaru = useId();
   const idTanggalBerlakuBaru = useId();
 
-  useEffect(() => {
-    const segarkan = () => {
-      const list = getPricelist();
-      setPricelist(list);
-      if (list.length > 0) {
-        setSelectedId((prev) => {
-          const cur = list.find((p) => p.id === prev) || list[0];
-          setHargaEdit(cur.hargaPerKg);
-          setSatuanEdit(cur.satuan || "kg");
-          return cur.id;
-        });
-      }
-    };
-    segarkan();
-    return subscribeBssDataUpdated(segarkan);
-  }, []);
-
   const kodeOtomatisSaatIni = useMemo(
     () => buatKodeSampahOtomatis(jenisBaru, pricelist),
     [jenisBaru, pricelist]
   );
-
-  useEffect(() => {
-    if (!kodeManual) {
-      setKodeBaru(kodeOtomatisSaatIni);
-    }
-  }, [kodeOtomatisSaatIni, kodeManual]);
+  const kodeBaru = kodeManual ? kodeBaruInput : kodeOtomatisSaatIni;
 
   const handlePilihEdit = (id: string) => {
     setSelectedId(id);
@@ -169,7 +142,6 @@ export default function PricelistAdmin() {
         tampilkanNotif(res.pesan, "error");
         return;
       }
-      setPricelist(getPricelist());
     } else {
       const updated = pricelist.map((p) =>
         p.id === selectedId
@@ -181,11 +153,12 @@ export default function PricelistAdmin() {
             }
           : p
       );
-      setPricelist(updated);
       simpanPricelist(updated);
     }
-    setPesan(`Harga acuan "${itemTarget?.kode} · ${itemTarget?.nama}" berhasil diperbarui menjadi ${rp(hargaEdit)}/${satuanEdit} (berlaku mulai ${labelBerlaku}).`);
-    setTimeout(() => setPesan(""), 4000);
+    tampilkanNotif(
+      `Harga acuan "${itemTarget?.kode} · ${itemTarget?.nama}" berhasil diperbarui menjadi ${rp(hargaEdit)}/${satuanEdit} (berlaku mulai ${labelBerlaku}).`,
+      "sukses"
+    );
   };
 
   const handleTambahJenis = async (e: React.FormEvent) => {
@@ -240,17 +213,17 @@ export default function PricelistAdmin() {
         tampilkanNotif(res.pesan, "error");
         return;
       }
-      setPricelist(getPricelist());
     } else {
       const updated = [...pricelist, baru];
-      setPricelist(updated);
       simpanPricelist(updated);
     }
-    setPesan(`Barang baru "${baru.kode} · ${baru.nama}" (${baru.jenis}) berhasil ditambahkan (berlaku mulai ${labelBerlaku}).`);
+    tampilkanNotif(
+      `Barang baru "${baru.kode} · ${baru.nama}" (${baru.jenis}) berhasil ditambahkan (berlaku mulai ${labelBerlaku}).`,
+      "sukses"
+    );
     setNamaBaru("");
     setKodeManual(false);
-    setKodeBaru(buatKodeSampahOtomatis(jenisBaru, getPricelist()));
-    setTimeout(() => setPesan(""), 4000);
+    setKodeBaruInput("");
   };
 
   // Ekspor CSV
@@ -350,12 +323,7 @@ export default function PricelistAdmin() {
         </div>
       </header>
 
-      <ScreenAlert notif={errorNotif} onClose={tutupNotif} />
-      {pesan && (
-        <div className="dsh__alert dsh__alert--success" role="alert" style={{ marginBottom: "20px" }}>
-          {pesan}
-        </div>
-      )}
+      <ScreenAlert notif={notif} onClose={tutupNotif} />
 
       {/* TEMPLATE AWAL SPLIT: KIRI TABEL / DAFTAR BARANG, KANAN FORM KELOLA */}
       <div className="dsh__split">
@@ -635,7 +603,7 @@ export default function PricelistAdmin() {
                     const j = e.target.value;
                     setJenisBaru(j);
                     setKodeManual(false);
-                    setKodeBaru(buatKodeSampahOtomatis(j, pricelist));
+                    setKodeBaruInput("");
                   }}
                 >
                   {daftarKelompokTambah.map((j) => (
@@ -664,7 +632,7 @@ export default function PricelistAdmin() {
                         type="button"
                         onClick={() => {
                           setKodeManual(false);
-                          setKodeBaru(kodeOtomatisSaatIni);
+                          setKodeBaruInput("");
                         }}
                         style={{
                           border: "none",
@@ -689,13 +657,13 @@ export default function PricelistAdmin() {
                     value={kodeBaru}
                     onChange={(e) => {
                       const val = e.target.value.toUpperCase();
-                      setKodeBaru(val);
+                      setKodeBaruInput(val);
                       setKodeManual(true);
                     }}
                     onBlur={() => {
                       if (!kodeBaru.trim()) {
                         setKodeManual(false);
-                        setKodeBaru(kodeOtomatisSaatIni);
+                        setKodeBaruInput("");
                       }
                     }}
                   />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import {
   evaluasiKeaktifanNasabah,
   getDaftarNasabahMaster,
@@ -9,7 +9,7 @@ import {
   rp,
 } from "../../../lib/bss";
 import LembarBukuTabungan from "../../../components/app/LembarBukuTabungan";
-import { subscribeBssDataUpdated } from "../../../lib/supabase/store";
+import { useBssRevision } from "../../../lib/supabase/store";
 import { useModalA11y } from "../../../components/app/UiFeedback";
 
 type NasabahRow = {
@@ -27,7 +27,7 @@ type NasabahRow = {
 };
 
 export default function NasabahBendaharaPage() {
-  const [daftarNasabah, setDaftarNasabah] = useState<NasabahRow[]>([]);
+  const rev = useBssRevision();
   const [cari, setCari] = useState("");
   const [filterKeaktifan, setFilterKeaktifan] = useState<"semua" | "aktif" | "tidak_aktif">("semua");
   const [nasabahTerpilih, setNasabahTerpilih] = useState<NasabahRow | null>(null);
@@ -35,9 +35,10 @@ export default function NasabahBendaharaPage() {
 
   const idCari = useId();
 
-  const muatData = () => {
+  const daftarNasabah = useMemo<NasabahRow[]>(() => {
+    if (rev === 0) return [];
     const master = getDaftarNasabahMaster();
-    const rows: NasabahRow[] = master.map((n) => {
+    return master.map((n) => {
       const ringkasan = hitungRingkasanSaldoNasabah(n.nomor);
       const evalStatus = evaluasiKeaktifanNasabah(n.terakhir);
       return {
@@ -54,13 +55,7 @@ export default function NasabahBendaharaPage() {
         terdaftar: n.terdaftar || "2026",
       };
     });
-    setDaftarNasabah(rows);
-  };
-
-  useEffect(() => {
-    muatData();
-    return subscribeBssDataUpdated(muatData);
-  }, []);
+  }, [rev]);
 
   // Filter Data
   const nasabahTerfilter = useMemo(() => {

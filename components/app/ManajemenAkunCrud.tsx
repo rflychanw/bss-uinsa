@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   formatEmailSesuaiRole,
@@ -19,7 +19,7 @@ import {
   rp,
 } from "../../lib/bss";
 import { hasSupabaseEnv } from "../../lib/supabase/client";
-import { subscribeBssDataUpdated } from "../../lib/supabase/store";
+import { useBssRevision } from "../../lib/supabase/store";
 import {
   hapusAkunSupabase,
   tambahAkunSupabase,
@@ -43,7 +43,17 @@ export default function ManajemenAkunCrud({
   onDataChange?: () => void;
   defaultRoleTab?: "semua" | "nasabah" | "petugas" | "bendahara";
 }) {
-  const [daftarAkun, setDaftarAkun] = useState<Akun[]>([]);
+  const rev = useBssRevision();
+  const mounted = rev > 0;
+  const daftarAkun = useMemo(
+    () =>
+      rev === 0
+        ? []
+        : semuaAkun().filter(
+            (a) => a.role === "petugas" || a.role === "bendahara" || a.role === "nasabah"
+          ),
+    [rev]
+  );
   const [filterRole, setFilterRole] = useState<
     "semua" | "nasabah" | "petugas" | "bendahara"
   >(defaultRoleTab);
@@ -62,7 +72,9 @@ export default function ManajemenAkunCrud({
   const [namaBaru, setNamaBaru] = useState("");
   const [emailInputBaru, setEmailInputBaru] = useState("");
   const [sandiBaru, setSandiBaru] = useState("petugas123");
-  const [nomorBaru, setNomorBaru] = useState("");
+  const [nomorBaruInput, setNomorBaruInput] = useState<string | null>(null);
+  const nomorBaru =
+    nomorBaruInput ?? (rev === 0 ? "" : nomorAkunBaru(roleBaru));
   const [jabatanBaru, setJabatanBaru] = useState("Petugas Jaga Piket BSS");
 
   // State Modal Edit Akun (Hanya untuk Petugas & Bendahara)
@@ -77,34 +89,21 @@ export default function ManajemenAkunCrud({
   // State Alert Modal Konfirmasi Delete
   const [akunAkanDihapus, setAkunAkanDihapus] = useState<Akun | null>(null);
 
-  // Status mounted untuk React Portal agar render langsung ke document.body (layar penuh)
-  const [mounted, setMounted] = useState(false);
-
   const editModalRef = useModalA11y(Boolean(akunDiedit), () => setAkunDiedit(null));
   const hapusModalRef = useModalA11y(Boolean(akunAkanDihapus), () => setAkunAkanDihapus(null));
 
   const idSearch = useId();
-
-  const muatUlang = () => {
-    // Hanya tampilkan akun petugas, bendahara, dan nasabah
-    const data = semuaAkun().filter(
-      (a) => a.role === "petugas" || a.role === "bendahara" || a.role === "nasabah"
-    );
-    setDaftarAkun(data);
-    setNomorBaru(nomorAkunBaru(roleBaru));
-    if (onDataChange) onDataChange();
-  };
+  const notifTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    setMounted(true);
-    muatUlang();
-    return subscribeBssDataUpdated(muatUlang);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => {
+      if (notifTimerRef.current) clearTimeout(notifTimerRef.current);
+    };
   }, []);
 
   const pilihRolePembuatan = (r: RoleStaff) => {
     setRoleBaru(r);
-    setNomorBaru(nomorAkunBaru(r));
+    setNomorBaruInput(null);
     setEmailInputBaru("");
     if (r === "petugas") {
       setSandiBaru("petugas123");
@@ -116,8 +115,12 @@ export default function ManajemenAkunCrud({
   };
 
   const tampilkanNotif = (tipe: "sukses" | "error", pesan: string) => {
+    if (notifTimerRef.current) clearTimeout(notifTimerRef.current);
     setNotif({ tipe, pesan });
-    setTimeout(() => setNotif(null), 6000);
+    notifTimerRef.current = setTimeout(() => {
+      notifTimerRef.current = null;
+      setNotif(null);
+    }, 6000);
   };
 
   // Preview email otomatis untuk Petugas (@petugas.com) dan Bendahara (@bendahara.com)
@@ -159,8 +162,8 @@ export default function ManajemenAkunCrud({
 
     setNamaBaru("");
     setEmailInputBaru("");
-    muatUlang();
-    setNomorBaru(nomorAkunBaru(roleBaru));
+    setNomorBaruInput(null);
+    onDataChange?.();
     tampilkanNotif(
       "sukses",
       `Akun ${ROLE_LABEL[res.akun.role] || res.akun.role} "${res.akun.nama}" (${res.akun.email} • ID: ${res.akun.nomor}) berhasil ditambahkan.`
@@ -206,7 +209,7 @@ export default function ManajemenAkunCrud({
     }
 
     setAkunDiedit(null);
-    muatUlang();
+    onDataChange?.();
     tampilkanNotif(
       "sukses",
       `Data akun ${ROLE_LABEL[res.akun.role] || res.akun.role} "${res.akun.nama}" (${res.akun.email}) berhasil diperbarui.`
@@ -230,7 +233,7 @@ export default function ManajemenAkunCrud({
       return;
     }
 
-    muatUlang();
+    onDataChange?.();
     tampilkanNotif(
       "sukses",
       `Akun ${ROLE_LABEL[target.role] || target.role} "${target.nama}" (${target.email}) telah berhasil dihapus.`
@@ -375,7 +378,7 @@ export default function ManajemenAkunCrud({
               }}
               aria-label="Tutup notifikasi"
             >
-              ✕
+              &times;
             </button>
           </aside>,
           document.body
@@ -507,7 +510,7 @@ export default function ManajemenAkunCrud({
                     className="dsh__input"
                     required
                     value={nomorBaru}
-                    onChange={(e) => setNomorBaru(e.target.value)}
+                    onChange={(e) => setNomorBaruInput(e.target.value)}
                   />
                   <input
                     type="text"
@@ -683,7 +686,7 @@ export default function ManajemenAkunCrud({
                     style={{
                       textAlign: "center",
                       padding: "32px",
-                      color: "#777",
+                      color: "var(--ink-muted)",
                     }}
                   >
                     Tidak ada data akun yang sesuai dengan pencarian.
@@ -939,7 +942,7 @@ export default function ManajemenAkunCrud({
                   }}
                   aria-label="Tutup modal edit"
                 >
-                  ✕
+                  &times;
                 </button>
               </div>
 
@@ -1176,7 +1179,7 @@ export default function ManajemenAkunCrud({
                     alignItems: "center",
                   }}
                 >
-                  <span style={{ color: "#78716c" }}>Nomor ID:</span>
+                  <span style={{ color: "var(--ink-muted)" }}>Nomor ID:</span>
                   <code className="dsh__code">{akunAkanDihapus.nomor}</code>
                 </div>
                 <div
@@ -1187,7 +1190,7 @@ export default function ManajemenAkunCrud({
                     gap: "8px",
                   }}
                 >
-                  <span style={{ color: "#78716c" }}>Email:</span>
+                  <span style={{ color: "var(--ink-muted)" }}>Email:</span>
                   <code
                     style={{
                       fontSize: "12px",

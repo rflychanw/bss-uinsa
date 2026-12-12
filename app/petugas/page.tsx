@@ -1,47 +1,41 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { sesiSekarang, type Sesi } from "../../lib/auth";
+import { useMemo, useState } from "react";
+import { sesiSekarang } from "../../lib/auth";
 import {
   getDaftarSetoran,
   hitungStatistikMonitoring,
+  STATISTIK_MONITORING_KOSONG,
   kg,
   rp,
   verifikasiSetoran,
   type SetoranNasabah,
 } from "../../lib/bss";
 import { hasSupabaseEnv } from "../../lib/supabase/client";
-import { subscribeBssDataUpdated } from "../../lib/supabase/store";
+import { useBssRevision } from "../../lib/supabase/store";
 import { formatTanggalIndo, verifikasiSetoranSupabase } from "../../lib/supabase/sync";
 import { ScreenAlert, useNotifikasi } from "../../components/app/UiFeedback";
 
 export default function PetugasDashboardPage() {
-  const [sesi, setSesi] = useState<Sesi | null>(null);
+  const rev = useBssRevision();
+  const sesi = useMemo(() => (rev === 0 ? null : sesiSekarang()), [rev]);
 
   // State untuk filter & pencatatan petugas
   const [cari, setCari] = useState<string>("");
   const [filterHari, setFilterHari] = useState<string>("semua");
   const [filterBulan, setFilterBulan] = useState<string>("semua");
   const [filterTahun, setFilterTahun] = useState<string>("semua");
-  const [riwayat, setRiwayat] = useState<SetoranNasabah[]>(() =>
-    getDaftarSetoran()
+  const riwayat = useMemo(
+    () => (rev === 0 ? [] : getDaftarSetoran()),
+    [rev]
   );
-  const [suksesMsg, setSuksesMsg] = useState<string | null>(null);
-  const { notif: errorNotif, tampilkanNotif, tutupNotif } = useNotifikasi();
+  const { notif, tampilkanNotif, tutupNotif } = useNotifikasi(6000);
   const [tampilSemuaPetugas, setTampilSemuaPetugas] = useState(false);
-  const [statistik, setStatistik] = useState(() => hitungStatistikMonitoring());
-
-  const muatUlangData = () => {
-    setSesi(sesiSekarang());
-    setRiwayat(getDaftarSetoran());
-    setStatistik(hitungStatistikMonitoring());
-  };
-
-  useEffect(() => {
-    muatUlangData();
-    return subscribeBssDataUpdated(muatUlangData);
-  }, []);
+  const statistik = useMemo(
+    () => (rev === 0 ? STATISTIK_MONITORING_KOSONG : hitungStatistikMonitoring()),
+    [rev]
+  );
 
   const handleVerifikasiItem = async (item: SetoranNasabah) => {
     if (hasSupabaseEnv()) {
@@ -50,16 +44,14 @@ export default function PetugasDashboardPage() {
         tampilkanNotif(res.pesan, "error");
         return;
       }
-      muatUlangData();
     } else {
       const namaPetugas = sesi?.nama || "Petugas Piket BSS";
-      const updated = verifikasiSetoran(item.id, namaPetugas);
-      setRiwayat(updated);
+      verifikasiSetoran(item.id, namaPetugas);
     }
-    setSuksesMsg(
-      `Setoran ${item.id} (${rp(item.estimasiNilai)}) atas nama ${item.namaNasabah} berhasil diverifikasi dan langsung masuk ke saldo nasabah.`
+    tampilkanNotif(
+      `Setoran ${item.id} (${rp(item.estimasiNilai)}) atas nama ${item.namaNasabah} berhasil diverifikasi dan langsung masuk ke saldo nasabah.`,
+      "sukses"
     );
-    setTimeout(() => setSuksesMsg(null), 6000);
   };
 
   const bulanKeywords: Record<string, string[]> = {
@@ -128,7 +120,7 @@ export default function PetugasDashboardPage() {
 
   return (
     <div className="dsh__page">
-      <ScreenAlert notif={errorNotif} onClose={tutupNotif} />
+      <ScreenAlert notif={notif} onClose={tutupNotif} />
       <header
         className="dsh__head"
         style={{
@@ -172,16 +164,6 @@ export default function PetugasDashboardPage() {
           </Link>
         </div>
       </header>
-
-      {suksesMsg && (
-        <div
-          className="dsh__alert dsh__alert--success"
-          role="alert"
-          style={{ marginBottom: "20px" }}
-        >
-          <strong>Berhasil:</strong> {suksesMsg}
-        </div>
-      )}
 
       {/* KARTU RINGKASAN DATA LAPANGAN */}
       <div className="dsh__statsgrid">
@@ -397,7 +379,7 @@ export default function PetugasDashboardPage() {
                 <tr>
                   <td
                     colSpan={7}
-                    style={{ textAlign: "center", padding: "32px", color: "#888" }}
+                    style={{ textAlign: "center", padding: "32px", color: "var(--ink-muted)" }}
                   >
                     Tidak ditemukan riwayat pencatatan untuk filter tanggal yang dipilih.
                   </td>

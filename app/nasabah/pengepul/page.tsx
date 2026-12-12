@@ -1,28 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import {
-  getBatchesPengepul,
-  kg,
-  type BatchPenjualanPengepul,
-} from "../../../lib/bss";
-import { sesiSekarang, type Sesi } from "../../../lib/auth";
-import { subscribeBssDataUpdated } from "../../../lib/supabase/store";
+import { useMemo } from "react";
+import { getBatchesPengepul, kg } from "../../../lib/bss";
+import { useBssRevision } from "../../../lib/supabase/store";
 
 export default function PengepulNasabah() {
-  const [sesi, setSesi] = useState<Sesi | null>(null);
-  const [batches, setBatches] = useState<BatchPenjualanPengepul[]>(() =>
-    getBatchesPengepul()
+  const rev = useBssRevision();
+  const batches = useMemo(
+    () => (rev === 0 ? [] : getBatchesPengepul()),
+    [rev]
   );
-
-  useEffect(() => {
-    const segarkan = () => {
-      setSesi(sesiSekarang());
-      setBatches(getBatchesPengepul());
-    };
-    segarkan();
-    return subscribeBssDataUpdated(segarkan);
-  }, []);
 
   return (
     <div className="dsh__page">

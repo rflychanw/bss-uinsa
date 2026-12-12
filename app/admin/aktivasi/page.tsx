@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   akunLokal,
   tolakAkun,
@@ -8,7 +8,7 @@ import {
   type Akun,
 } from "../../../lib/auth";
 import { hasSupabaseEnv } from "../../../lib/supabase/client";
-import { subscribeBssDataUpdated } from "../../../lib/supabase/store";
+import { useBssRevision } from "../../../lib/supabase/store";
 import {
   ambilSignedUrlBukti,
   verifikasiNasabahSupabase,
@@ -21,7 +21,7 @@ import {
 } from "../../../components/app/UiFeedback";
 
 export default function AktivasiAkunPage() {
-  const [semua, setSemua] = useState<Akun[]>([]);
+  const rev = useBssRevision();
   const [signedUrls, setSignedUrls] = useState<Record<string, string>>({});
   const [modalBukti, setModalBukti] = useState<{
     nama: string;
@@ -36,8 +36,7 @@ export default function AktivasiAkunPage() {
     tanggal?: string;
   } | null>(null);
   const [konfirmTolak, setKonfirmTolak] = useState<Akun | null>(null);
-  const { notif, tampilkanNotif, tutupNotif } = useNotifikasi(5000);
-  const [pesan, setPesan] = useState<{ tipe: "sukses" | "info"; teks: string } | null>(null);
+  const { notif, tampilkanNotif, tutupNotif } = useNotifikasi(6000);
   const [cari, setCari] = useState<string>("");
   const modalBuktiRef = useModalA11y(Boolean(modalBukti), () => setModalBukti(null));
 
@@ -47,28 +46,25 @@ export default function AktivasiAkunPage() {
     return signedUrls[val];
   };
 
-  const muatData = () => {
-    const data = akunLokal();
-    setSemua(data);
-    if (hasSupabaseEnv()) {
-      const paths = data
-        .filter((a) => a.statusVerifikasi === "menunggu")
-        .flatMap((a) => [a.buktiBayar, a.buktiFollowBss, a.buktiFollowLab]);
-      if (paths.some(Boolean)) {
-        ambilSignedUrlBukti(paths).then((urls) => {
-          if (Object.keys(urls).length > 0) {
-            setSignedUrls((prev) => ({ ...prev, ...urls }));
-          }
-        });
-      }
-    }
-  };
+  const semua = useMemo(() => (rev === 0 ? [] : akunLokal()), [rev]);
 
   useEffect(() => {
-    muatData();
-    return subscribeBssDataUpdated(muatData);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (rev === 0 || !hasSupabaseEnv()) return;
+    const paths = semua
+      .filter((a) => a.statusVerifikasi === "menunggu")
+      .flatMap((a) => [a.buktiBayar, a.buktiFollowBss, a.buktiFollowLab]);
+    if (!paths.some(Boolean)) return;
+
+    let dibatalkan = false;
+    ambilSignedUrlBukti(paths).then((urls) => {
+      if (!dibatalkan && Object.keys(urls).length > 0) {
+        setSignedUrls((prev) => ({ ...prev, ...urls }));
+      }
+    });
+    return () => {
+      dibatalkan = true;
+    };
+  }, [rev, semua]);
 
   const antrean = semua.filter((a) => a.statusVerifikasi === "menunggu");
   const aktif = semua.filter((a) => a.statusVerifikasi === "aktif");
@@ -84,13 +80,11 @@ export default function AktivasiAkunPage() {
     } else {
       verifikasiAkun(a.email);
     }
-    muatData();
     if (modalBukti?.nomor === a.nomor) setModalBukti(null);
-    setPesan({
-      tipe: "sukses",
-      teks: `Akun nasabah ${a.nama} (${a.nomor}) berhasil diverifikasi dan diaktifkan. Nasabah kini dapat masuk ke sistem.`,
-    });
-    setTimeout(() => setPesan(null), 6000);
+    tampilkanNotif(
+      `Akun nasabah ${a.nama} (${a.nomor}) berhasil diverifikasi dan diaktifkan. Nasabah kini dapat masuk ke sistem.`,
+      "sukses"
+    );
   };
 
   const handleTolak = (a: Akun) => {
@@ -111,13 +105,11 @@ export default function AktivasiAkunPage() {
     } else {
       tolakAkun(a.email);
     }
-    muatData();
     if (modalBukti?.nomor === a.nomor) setModalBukti(null);
-    setPesan({
-      tipe: "info",
-      teks: `Pendaftaran nasabah ${a.nama} (${a.nomor}) telah ditolak.`,
-    });
-    setTimeout(() => setPesan(null), 6000);
+    tampilkanNotif(
+      `Pendaftaran nasabah ${a.nama} (${a.nomor}) telah ditolak.`,
+      "sukses"
+    );
   };
 
   const antreanTerfilter = antrean.filter(
@@ -141,17 +133,7 @@ export default function AktivasiAkunPage() {
         </p>
       </header>
 
-      {pesan && (
-        <div
-          className={`dsh__alert ${
-            pesan.tipe === "sukses" ? "dsh__alert--success" : "dsh__alert--info"
-          }`}
-          role="alert"
-          style={{ marginBottom: "20px" }}
-        >
-          {pesan.teks}
-        </div>
-      )}
+      <ScreenAlert notif={notif} onClose={tutupNotif} />
 
       {/* Ringkasan Metrik */}
       <div className="dsh__statsgrid" style={{ marginBottom: "24px" }}>
@@ -489,6 +471,7 @@ export default function AktivasiAkunPage() {
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
               <span
+                aria-hidden="true"
                 style={{
                   display: "inline-block",
                   width: "10px",
@@ -830,7 +813,6 @@ export default function AktivasiAkunPage() {
         </section>
       )}
 
-      <ScreenAlert notif={notif} onClose={tutupNotif} />
       <ConfirmDialog
         open={Boolean(konfirmTolak)}
         title="Tolak Pendaftaran Nasabah?"

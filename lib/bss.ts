@@ -13,7 +13,7 @@ import {
   RIWAYAT_SETORAN_AWAL,
 } from "./bss-demo-data";
 import { hasSupabaseEnv } from "./supabase/client";
-import { getSupabaseStore } from "./supabase/store";
+import { getSupabaseStore, notifyBssDataUpdated } from "./supabase/store";
 import {
   buatLinkWaPenarikanBendahara,
   formatMetodePenarikan,
@@ -193,6 +193,7 @@ export function simpanPenarikan(list: PenarikanUang[]) {
   if (!adaJendela()) return;
   try {
     window.localStorage.setItem(PENARIKAN_KEY, JSON.stringify(list));
+    notifyBssDataUpdated();
   } catch {
     /* abaikan */
   }
@@ -248,6 +249,7 @@ export function simpanPricelist(list: JenisSampah[]) {
   if (!adaJendela()) return;
   try {
     window.localStorage.setItem(PRICELIST_KEY, JSON.stringify(list));
+    notifyBssDataUpdated();
   } catch {
     /* abaikan */
   }
@@ -270,6 +272,7 @@ export function simpanSetoran(list: SetoranNasabah[]) {
   if (!adaJendela()) return;
   try {
     window.localStorage.setItem(SETORAN_KEY, JSON.stringify(list));
+    notifyBssDataUpdated();
   } catch {
     /* abaikan */
   }
@@ -457,6 +460,25 @@ export function hitungStatistikMonitoring() {
     nasabahTidakAktifList,
   };
 }
+
+export const STATISTIK_MONITORING_KOSONG: ReturnType<
+  typeof hitungStatistikMonitoring
+> = {
+  jumlahPetugas: 0,
+  jumlahBendahara: 0,
+  jumlahAdmin: 0,
+  jumlahStaff: 0,
+  totalNasabah: 0,
+  nasabahAktif: 0,
+  nasabahTidakAktif: 0,
+  totalSemuaAkun: 0,
+  petugasList: [],
+  bendaharaList: [],
+  adminList: [],
+  nasabahList: [],
+  nasabahAktifList: [],
+  nasabahTidakAktifList: [],
+};
 
 export function verifikasiSetoran(id: string, namaPetugas: string): SetoranNasabah[] {
   const current = getDaftarSetoran();

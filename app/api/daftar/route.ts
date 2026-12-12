@@ -178,7 +178,7 @@ export async function POST(request: Request) {
 
   try {
     // Sinkronkan profil public.users
-    await admin
+    const { error: userUpdErr } = await admin
       .from("users")
       .update({
         nama_lengkap: nama,
@@ -189,6 +189,10 @@ export async function POST(request: Request) {
         is_active: true,
       })
       .eq("id", userId);
+
+    if (userUpdErr) {
+      throw new Error(`Gagal menyinkronkan profil pengguna: ${userUpdErr.message}`);
+    }
 
     const uploadAsset = async (
       parsed: ParsedDataUrl | null,

@@ -2,7 +2,7 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
 import * as Linking from "expo-linking";
 import { router } from "expo-router";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -139,6 +139,13 @@ export default function DaftarScreen() {
     "bayar" | "bss" | "lab" | null
   >(null);
   const [salinVa, setSalinVa] = useState(false);
+  const salinVaTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (salinVaTimerRef.current) clearTimeout(salinVaTimerRef.current);
+    };
+  }, []);
   const [kirim, setKirim] = useState(false);
   const [sukses, setSukses] = useState<SuksesDaftar | null>(null);
 
@@ -203,9 +210,13 @@ export default function DaftarScreen() {
 
   const handleSalinVa = async () => {
     await Clipboard.setStringAsync("992830822144099");
+    if (salinVaTimerRef.current) clearTimeout(salinVaTimerRef.current);
     setSalinVa(true);
     tampilkanToast("Nomor VA BSI disalin.", "sukses");
-    setTimeout(() => setSalinVa(false), 2200);
+    salinVaTimerRef.current = setTimeout(() => {
+      salinVaTimerRef.current = null;
+      setSalinVa(false);
+    }, 2200);
   };
 
   const handleKirimPendaftaran = async () => {

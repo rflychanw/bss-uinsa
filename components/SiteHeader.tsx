@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 const IG = "https://www.instagram.com/bss_uinsa/";
@@ -84,7 +85,7 @@ export default function SiteHeader() {
       <header className={`hdr${stuck ? " is-stuck" : ""}`}>
         <div className="wrap hdr__in">
           <a className="brand" href="#top">
-            <img
+            <Image
               src="/logo-96.png"
               alt="Logo Bank Sampah Syariah UINSA"
               width={36}

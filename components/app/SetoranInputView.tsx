@@ -27,8 +27,7 @@ export default function SetoranInputView({ backHref }: { backHref: string }) {
   const [nasabahTerpilih, setNasabahTerpilih] = useState(
     () => getDaftarNasabahMaster()[0]?.nomor || ""
   );
-  const [suksesMsg, setSuksesMsg] = useState<string>("");
-  const { notif: errorNotif, tampilkanNotif, tutupNotif } = useNotifikasi();
+  const { notif, tampilkanNotif, tutupNotif } = useNotifikasi(6000);
 
   const idSelectNasabah = useId();
 
@@ -130,17 +129,14 @@ export default function SetoranInputView({ backHref }: { backHref: string }) {
     const totalEst = validItems.reduce((acc, c) => acc + c.estimasiRp, 0);
     const totalKgVal = validItems.reduce((acc, c) => acc + c.beratKg, 0);
 
-    setSuksesMsg(
+    tampilkanNotif(
       `${validItems.length} jenis sampah (${kg(totalKgVal)}, ${rp(
         totalEst
       )}) dicatat untuk ${targetNasabah.nama} (${
         targetNasabah.nomor
-      }). Status keaktifan nasabah diperbarui aktif.`
+      }). Status keaktifan nasabah diperbarui aktif.`,
+      "sukses"
     );
-
-    setTimeout(() => {
-      setSuksesMsg("");
-    }, 6000);
   };
 
   return (
@@ -186,18 +182,7 @@ export default function SetoranInputView({ backHref }: { backHref: string }) {
         </div>
       </header>
 
-      <ScreenAlert notif={errorNotif} onClose={tutupNotif} />
-
-      {suksesMsg && (
-        <div
-          className="dsh__alert dsh__alert--success"
-          role="status"
-          aria-live="polite"
-          style={{ marginBottom: "20px" }}
-        >
-          <strong>Berhasil disimpan:</strong> {suksesMsg}
-        </div>
-      )}
+      <ScreenAlert notif={notif} onClose={tutupNotif} />
 
       <section className="dsh__card" aria-label="Formulir Penimbangan Setoran">
         <div className="dsh__cardhead">

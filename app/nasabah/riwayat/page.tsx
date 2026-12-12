@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import {
   buatLinkWaPenarikanBendahara,
   formatMetodePenarikan,
@@ -12,24 +12,29 @@ import {
   rp,
   tambahPenarikan,
   type MetodePenarikan,
-  type PenarikanUang,
-  type SetoranNasabah,
 } from "../../../lib/bss";
-import { sesiSekarang, type Sesi } from "../../../lib/auth";
+import { sesiSekarang } from "../../../lib/auth";
 import LembarBukuTabungan from "../../../components/app/LembarBukuTabungan";
 import { hasSupabaseEnv } from "../../../lib/supabase/client";
-import { subscribeBssDataUpdated } from "../../../lib/supabase/store";
+import { useBssRevision } from "../../../lib/supabase/store";
 import { tambahPenarikanSupabase } from "../../../lib/supabase/sync";
 
 export default function RiwayatNasabah() {
-  const [mounted, setMounted] = useState(false);
-  const [sesi, setSesi] = useState<Sesi | null>(null);
-  const [tabUtama, setTabUtama] = useState<"setoran" | "penarikan" | "buku">("setoran");
+  const rev = useBssRevision();
+  const mounted = rev > 0;
+  const sesi = useMemo(() => (rev === 0 ? null : sesiSekarang()), [rev]);
+  const [tabDipilih, setTabDipilih] = useState<"setoran" | "penarikan" | "buku" | null>(null);
   const [filterSetoran, setFilterSetoran] = useState<
     "semua" | "terverifikasi" | "menunggu_verifikasi"
   >("semua");
-  const [semuaSetoranState, setSemuaSetoranState] = useState<SetoranNasabah[]>([]);
-  const [daftarPenarikan, setDaftarPenarikan] = useState<PenarikanUang[]>([]);
+  const semuaSetoranState = useMemo(
+    () => (rev === 0 ? [] : getDaftarSetoran()),
+    [rev]
+  );
+  const daftarPenarikan = useMemo(
+    () => (rev === 0 ? [] : getDaftarPenarikan()),
+    [rev]
+  );
   const [tampilSemuaSetoran, setTampilSemuaSetoran] = useState(false);
   const [tampilSemuaPenarikan, setTampilSemuaPenarikan] = useState(false);
 
@@ -45,30 +50,20 @@ export default function RiwayatNasabah() {
   const idPenyedia = useId();
   const idNomorTujuan = useId();
 
-  useEffect(() => {
-    const segarkan = () => {
-      setSesi(sesiSekarang());
-      setSemuaSetoranState(getDaftarSetoran());
-      setDaftarPenarikan(getDaftarPenarikan());
-      setMounted(true);
-    };
-    segarkan();
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("tab") === "penarikan") {
-        setTabUtama("penarikan");
-      } else if (params.get("tab") === "buku") {
-        setTabUtama("buku");
-      }
-    }
-    return subscribeBssDataUpdated(segarkan);
-  }, []);
+  const tabDariUrl = useMemo(() => {
+    if (!mounted || typeof window === "undefined") return null;
+    const t = new URLSearchParams(window.location.search).get("tab");
+    return t === "penarikan" || t === "buku" ? t : null;
+  }, [mounted]);
+
+  const tabUtama = tabDipilih ?? tabDariUrl ?? "setoran";
+  const setTabUtama = (tab: "setoran" | "penarikan" | "buku") => setTabDipilih(tab);
 
   const noNasabah = sesi?.nomor || (!hasSupabaseEnv() ? "BSS-0142" : "");
   const namaNasabah = sesi?.nama || "Nasabah BSS";
 
   const ringkasanSaldo = useMemo(() => {
-    return noNasabah
+    return rev > 0 && noNasabah
       ? hitungRingkasanSaldoNasabah(noNasabah)
       : {
           saldoTersedia: 0,
@@ -77,7 +72,7 @@ export default function RiwayatNasabah() {
           totalMenungguVerifikasiRp: 0,
           totalBeratSemuaKg: 0,
         };
-  }, [noNasabah, semuaSetoranState, daftarPenarikan]);
+  }, [rev, noNasabah]);
 
   const setoranMilikNasabah = useMemo(() => {
     return semuaSetoranState.filter((s) => s.nomorNasabah === noNasabah);
@@ -224,7 +219,6 @@ export default function RiwayatNasabah() {
     }
 
     setNotifWaUrl(waUrl);
-    setDaftarPenarikan(getDaftarPenarikan());
     setNotifTarik(
       `Pengajuan penarikan ${trxId} (${rp(nominalTarik)}) berhasil dikirim dengan status Menunggu Validasi Petugas.`
     );

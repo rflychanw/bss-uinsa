@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from "react";
 import type { Akun, Sesi } from "../auth";
 import type {
   BatchPenjualanPengepul,
@@ -104,7 +105,11 @@ export function resetAuthenticatedStore() {
   });
 }
 
+let bssDataVersion = 1;
+const emptySubscribe = () => () => {};
+
 export function notifyBssDataUpdated() {
+  bssDataVersion += 1;
   if (typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent(BSS_DATA_EVENT));
   }
@@ -113,5 +118,27 @@ export function notifyBssDataUpdated() {
 export function subscribeBssDataUpdated(listener: () => void): () => void {
   if (typeof window === "undefined") return () => {};
   window.addEventListener(BSS_DATA_EVENT, listener);
-  return () => window.removeEventListener(BSS_DATA_EVENT, listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    window.removeEventListener(BSS_DATA_EVENT, listener);
+    window.removeEventListener("storage", listener);
+  };
+}
+
+/** Mengembalikan status apakah komponen sudah berada di browser (SSR = false). */
+export function useIsClient(): boolean {
+  return useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+}
+
+/** Counter versi data BSS yang reaktif terhadap pembaruan store maupun localStorage. */
+export function useBssRevision(): number {
+  return useSyncExternalStore(
+    subscribeBssDataUpdated,
+    () => bssDataVersion,
+    () => 0
+  );
 }

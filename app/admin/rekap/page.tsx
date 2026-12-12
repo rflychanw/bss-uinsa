@@ -1,21 +1,15 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import {
   formatMetodePenarikan,
   getBatchesPengepul,
   getDaftarNasabahMaster,
   getDaftarPenarikan,
   getDaftarSetoran,
-  getKategoriSampah,
-  hitungRingkasanSaldoNasabah,
-  kg,
   rp,
-  type BatchPenjualanPengepul,
-  type PenarikanUang,
-  type SetoranNasabah,
 } from "../../../lib/bss";
-import { subscribeBssDataUpdated } from "../../../lib/supabase/store";
+import { useBssRevision } from "../../../lib/supabase/store";
 
 type BarisLaporanPdf = {
   id: string;
@@ -97,29 +91,28 @@ const TRANSAKSI_PDF_RESMI: BarisLaporanPdf[] = [
   { id: "alf-5", no: 3, namaNasabah: "Alfian", isFirstOfNasabah: false, tanggal: "11/3/2025", sandiDanBerat: "Penarikan Tunai Kasir", debet: 18188, kredit: null, saldo: 0 },
 ];
 
+const TAHUN_INI = new Date().getFullYear();
+
 export default function RekapKeuanganAdmin() {
-  const tahunIni = new Date().getFullYear();
+  const rev = useBssRevision();
   const [periode, setPeriode] = useState<"semua" | "tahun_ini" | "arsip_lama">("semua");
   const [pilihanNasabah, setPilihanNasabah] = useState<string>("semua");
   const [cari, setCari] = useState<string>("");
   const [tampilSemua, setTampilSemua] = useState<boolean>(false);
-  const [daftarSetoran, setDaftarSetoran] = useState<SetoranNasabah[]>([]);
-  const [daftarPenarikan, setDaftarPenarikan] = useState<PenarikanUang[]>([]);
-  const [batches, setBatches] = useState<BatchPenjualanPengepul[]>(() =>
-    getBatchesPengepul()
+  const daftarSetoran = useMemo(
+    () => (rev === 0 ? [] : getDaftarSetoran()),
+    [rev]
+  );
+  const daftarPenarikan = useMemo(
+    () => (rev === 0 ? [] : getDaftarPenarikan()),
+    [rev]
+  );
+  const batches = useMemo(
+    () => (rev === 0 ? [] : getBatchesPengepul()),
+    [rev]
   );
 
   const idCari = useId();
-
-  useEffect(() => {
-    const segarkan = () => {
-      setDaftarSetoran(getDaftarSetoran());
-      setDaftarPenarikan(getDaftarPenarikan());
-      setBatches(getBatchesPengepul());
-    };
-    segarkan();
-    return subscribeBssDataUpdated(segarkan);
-  }, []);
 
   // Format Rupiah standar dokumen akuntansi (contoh: "Rp 17.600,00" atau "Rp 2,50")
   const formatRupiahPdf = (val: number | null | undefined): string => {
@@ -198,8 +191,8 @@ export default function RekapKeuanganAdmin() {
       }
       if (
         periode === "tahun_ini" &&
-        !t.tanggal.includes(String(tahunIni)) &&
-        !t.tanggal.includes(String(tahunIni + 1))
+        !t.tanggal.includes(String(TAHUN_INI)) &&
+        !t.tanggal.includes(String(TAHUN_INI + 1))
       ) {
         return false;
       }
@@ -375,7 +368,7 @@ export default function RekapKeuanganAdmin() {
             style={{ cursor: "pointer", fontWeight: periode === "tahun_ini" ? 700 : 500 }}
             onClick={() => setPeriode("tahun_ini")}
           >
-            Tahun {tahunIni} - {tahunIni + 1}
+            Tahun {TAHUN_INI} - {TAHUN_INI + 1}
           </button>
           <button
             type="button"
@@ -459,7 +452,7 @@ export default function RekapKeuanganAdmin() {
             <tbody>
               {transaksiTerfilter.length === 0 ? (
                 <tr>
-                  <td colSpan={7} style={{ textAlign: "center", padding: "32px", color: "#888" }}>
+                  <td colSpan={7} style={{ textAlign: "center", padding: "32px", color: "var(--ink-muted)" }}>
                     Tidak ada transaksi pada filter yang dipilih.
                   </td>
                 </tr>

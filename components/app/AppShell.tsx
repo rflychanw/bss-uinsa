@@ -3,10 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { keluar, sesiSekarang, type Sesi } from "../../lib/auth";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { keluar, sesiSekarang } from "../../lib/auth";
 import { hasSupabaseEnv } from "../../lib/supabase/client";
-import { subscribeBssDataUpdated } from "../../lib/supabase/store";
+import { useBssRevision } from "../../lib/supabase/store";
 import { keluarSupabase } from "../../lib/supabase/sync";
 
 const ICONS: Record<string, ReactNode> = {
@@ -186,21 +186,11 @@ export default function AppShell({
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [sesi, setSesi] = useState<Sesi | null>(null);
-  const [menuProfil, setMenuProfil] = useState(false);
+  const rev = useBssRevision();
+  const sesi = useMemo(() => (rev === 0 ? null : sesiSekarang()), [rev]);
+  const [menuOpenPath, setMenuOpenPath] = useState<string | null>(null);
+  const menuProfil = menuOpenPath === pathname;
   const menuProfilRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    setSesi(sesiSekarang());
-    return subscribeBssDataUpdated(() => {
-      setSesi(sesiSekarang());
-    });
-  }, [pathname]);
-
-  // Tutup menu profil setiap kali berpindah halaman.
-  useEffect(() => {
-    setMenuProfil(false);
-  }, [pathname]);
 
   // Tutup menu profil saat klik di luar atau tekan Escape.
   useEffect(() => {
@@ -209,10 +199,10 @@ export default function AppShell({
     const onPointerDown = (event: MouseEvent | TouchEvent) => {
       const target = event.target as Node | null;
       if (target && menuProfilRef.current?.contains(target)) return;
-      setMenuProfil(false);
+      setMenuOpenPath(null);
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuProfil(false);
+      if (event.key === "Escape") setMenuOpenPath(null);
     };
 
     document.addEventListener("mousedown", onPointerDown);
@@ -271,7 +261,7 @@ export default function AppShell({
       : "Ruang Nasabah";
 
   const onKeluar = async () => {
-    setMenuProfil(false);
+    setMenuOpenPath(null);
     const tujuanKeluar = roleAktif === "nasabah" ? "/masuk" : "/portal-bss";
     if (hasSupabaseEnv()) {
       await keluarSupabase();
@@ -307,7 +297,9 @@ export default function AppShell({
           <button
             type="button"
             className="dsh__topprofil"
-            onClick={() => setMenuProfil((buka) => !buka)}
+            onClick={() =>
+              setMenuOpenPath((aktifPath) => (aktifPath === pathname ? null : pathname))
+            }
             aria-expanded={menuProfil}
             aria-haspopup="menu"
             aria-controls="profil-menu-mobile"

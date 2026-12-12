@@ -5,7 +5,6 @@ import type {
   BatchPenjualanPengepul,
   JenisSampah,
   MetodePenarikan,
-  NasabahMaster,
   PenarikanUang,
   PenyaluranPerNasabah,
   SetoranNasabah,

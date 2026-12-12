@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import { getPricelist, PRICELIST_AWAL, rp, type JenisSampah } from "../../lib/bss";
 import { hasSupabaseEnv } from "../../lib/supabase/client";
-import { subscribeBssDataUpdated } from "../../lib/supabase/store";
+import { useBssRevision } from "../../lib/supabase/store";
 import { muatPricelistPublik } from "../../lib/supabase/sync";
 
 export interface ItemKalkulatorInput {
@@ -37,18 +37,16 @@ export default function KalkulatorPintar({
     estimasiRp: number;
   }) => void;
 }) {
-  const [daftarPricelist, setDaftarPricelist] = useState<JenisSampah[]>(() =>
-    getPricelist()
+  const rev = useBssRevision();
+  const daftarPricelist = useMemo(
+    () => (rev === 0 ? PRICELIST_AWAL : getPricelist()),
+    [rev]
   );
 
   useEffect(() => {
-    setDaftarPricelist(getPricelist());
     if (hasSupabaseEnv()) {
-      muatPricelistPublik().then(() => setDaftarPricelist(getPricelist()));
+      void muatPricelistPublik();
     }
-    return subscribeBssDataUpdated(() => {
-      setDaftarPricelist(getPricelist());
-    });
   }, []);
 
   const [items, setItems] = useState<ItemKalkulatorInput[]>([

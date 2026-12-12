@@ -3,7 +3,7 @@
  */
 
 import { hasSupabaseEnv } from "./supabase/client";
-import { getSupabaseStore } from "./supabase/store";
+import { getSupabaseStore, notifyBssDataUpdated } from "./supabase/store";
 
 export type Role = "nasabah" | "petugas" | "bendahara" | "admin";
 export type KategoriNasabah = "umum" | "internal";
@@ -292,6 +292,7 @@ export function semuaAkun(): Akun[] {
 
 export function simpanSemuaAkun(daftar: Akun[]) {
   tulis(AKUN_MASTER_KEY, daftar);
+  notifyBssDataUpdated();
 }
 
 /** Kompatibilitas fungsi lama */
@@ -750,6 +751,7 @@ export function masuk(
     tanggalDaftar: akun.tanggalDaftar,
   };
   tulis(SESI_KEY, sesi);
+  notifyBssDataUpdated();
   return { ok: true, sesi };
 }
 
@@ -828,6 +830,7 @@ export function keluar() {
   if (!ada()) return;
   try {
     window.localStorage.removeItem(SESI_KEY);
+    notifyBssDataUpdated();
   } catch {
     /* abaikan */
   }

@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { sesiSekarang, type Sesi } from "../../lib/auth";
+import { useMemo } from "react";
 import {
   admin,
   formatMetodePenarikan,
@@ -13,34 +12,28 @@ import {
   hitungStatistikMonitoring,
   kg,
   rp,
-  type BatchPenjualanPengepul,
-  type PenarikanUang,
-  type SetoranNasabah,
 } from "../../lib/bss";
 import { hasSupabaseEnv } from "../../lib/supabase/client";
-import { subscribeBssDataUpdated } from "../../lib/supabase/store";
+import { useBssRevision } from "../../lib/supabase/store";
 
 export default function BendaharaDashboardPage() {
-  const [, setSesi] = useState<Sesi | null>(null);
-  const [riwayat, setRiwayat] = useState<SetoranNasabah[]>([]);
-  const [penarikan, setPenarikan] = useState<PenarikanUang[]>([]);
-  const [batches, setBatches] = useState<BatchPenjualanPengepul[]>([]);
-  const [statistik, setStatistik] = useState<
-    ReturnType<typeof hitungStatistikMonitoring> | null
-  >(null);
-
-  const muatUlang = () => {
-    setSesi(sesiSekarang());
-    setRiwayat(getDaftarSetoran());
-    setPenarikan(getDaftarPenarikan());
-    setBatches(getBatchesPengepul());
-    setStatistik(hitungStatistikMonitoring());
-  };
-
-  useEffect(() => {
-    muatUlang();
-    return subscribeBssDataUpdated(muatUlang);
-  }, []);
+  const rev = useBssRevision();
+  const riwayat = useMemo(
+    () => (rev === 0 ? [] : getDaftarSetoran()),
+    [rev]
+  );
+  const penarikan = useMemo(
+    () => (rev === 0 ? [] : getDaftarPenarikan()),
+    [rev]
+  );
+  const batches = useMemo(
+    () => (rev === 0 ? [] : getBatchesPengepul()),
+    [rev]
+  );
+  const statistik = useMemo(
+    () => (rev === 0 ? null : hitungStatistikMonitoring()),
+    [rev]
+  );
 
   const totalGudang = riwayat
     .filter((s) => s.status === "belum_terjual")

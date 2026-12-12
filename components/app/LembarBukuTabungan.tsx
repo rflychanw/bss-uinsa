@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   DAFTAR_NASABAH_MASTER,
   getDaftarNasabahMaster,
@@ -12,7 +12,7 @@ import {
   type SetoranNasabah,
 } from "../../lib/bss";
 import { sesiSekarang } from "../../lib/auth";
-import { subscribeBssDataUpdated } from "../../lib/supabase/store";
+import { useBssRevision } from "../../lib/supabase/store";
 
 type BarisBukuTabungan = {
   nomorUrut: number;
@@ -79,48 +79,40 @@ function formatAngkaTabel(n: number | null): string {
 export default function LembarBukuTabungan({
   nomorNasabahProp,
   namaNasabahProp,
-  prodiFakultasProp,
   showToolbar = true,
 }: LembarBukuTabunganProps) {
-  const [, setMounted] = useState(false);
-  const [nomorNasabah, setNomorNasabah] = useState(nomorNasabahProp || "BSS-0142");
-  const [namaNasabah, setNamaNasabah] = useState(namaNasabahProp || "Aisyah Rahmawati");
-  const [prodiFakultas, setProdiFakultas] = useState(prodiFakultasProp || "FEBI (Sistem Informasi)");
-  const [semuaSetoran, setSemuaSetoran] = useState<SetoranNasabah[]>([]);
-  const [semuaPenarikan, setSemuaPenarikan] = useState<PenarikanUang[]>([]);
+  const rev = useBssRevision();
 
   // State Search & Filter di Atas Tabel & Tab di Bawah Tabel
   const [kataKunci, setKataKunci] = useState<string>("");
   const [filterTipe, setFilterTipe] = useState<"semua" | "kredit" | "debet">("semua");
 
-  useEffect(() => {
-    const segarkan = () => {
-      const sesi = sesiSekarang();
-      const targetNomor = nomorNasabahProp || sesi?.nomor || "BSS-0142";
-      const listMaster = getDaftarNasabahMaster();
-      const master =
-        listMaster.find((n) => n.nomor === targetNomor) ||
-        DAFTAR_NASABAH_MASTER.find((n) => n.nomor === targetNomor) ||
-        listMaster[0] ||
-        DAFTAR_NASABAH_MASTER[0];
+  const { nomorNasabah, namaNasabah, semuaSetoran, semuaPenarikan } = useMemo(() => {
+    if (rev === 0) {
+      return {
+        nomorNasabah: nomorNasabahProp || "BSS-0142",
+        namaNasabah: namaNasabahProp || "Aisyah Rahmawati",
+        semuaSetoran: [] as SetoranNasabah[],
+        semuaPenarikan: [] as PenarikanUang[],
+      };
+    }
 
-      const sesiFakultas = sesi?.fakultas
-        ? sesi.kategori === "umum"
-          ? "Masyarakat Umum"
-          : `${sesi.fakultas}${sesi.prodi ? ` (${sesi.prodi})` : ""}`
-        : null;
+    const sesi = sesiSekarang();
+    const targetNomor = nomorNasabahProp || sesi?.nomor || "BSS-0142";
+    const listMaster = getDaftarNasabahMaster();
+    const master =
+      listMaster.find((n) => n.nomor === targetNomor) ||
+      DAFTAR_NASABAH_MASTER.find((n) => n.nomor === targetNomor) ||
+      listMaster[0] ||
+      DAFTAR_NASABAH_MASTER[0];
 
-      setNomorNasabah(targetNomor);
-      setNamaNasabah(namaNasabahProp || sesi?.nama || master.nama);
-      setProdiFakultas(prodiFakultasProp || sesiFakultas || master.fakultas);
-
-      setSemuaSetoran(getDaftarSetoran());
-      setSemuaPenarikan(getDaftarPenarikan());
-      setMounted(true);
+    return {
+      nomorNasabah: targetNomor,
+      namaNasabah: namaNasabahProp || sesi?.nama || master.nama,
+      semuaSetoran: getDaftarSetoran(),
+      semuaPenarikan: getDaftarPenarikan(),
     };
-    segarkan();
-    return subscribeBssDataUpdated(segarkan);
-  }, [nomorNasabahProp, namaNasabahProp, prodiFakultasProp]);
+  }, [rev, nomorNasabahProp, namaNasabahProp]);
 
   // Hitung baris transaksi kronologis lengkap
   const { barisTransaksi, runningSaldoAkhir, totalKredit, totalDebet } = useMemo(() => {
@@ -414,7 +406,9 @@ export default function LembarBukuTabungan({
             <select
               className="dsh__select dsh__select--sm"
               value={filterTipe}
-              onChange={(e) => setFilterTipe(e.target.value as any)}
+              onChange={(e) =>
+                setFilterTipe(e.target.value as "semua" | "kredit" | "debet")
+              }
               style={{ minWidth: "160px" }}
             >
               <option value="semua">Semua Mutasi ({barisTransaksi.length})</option>
@@ -453,7 +447,7 @@ export default function LembarBukuTabungan({
           <tbody>
             {barisTampil.length === 0 ? (
               <tr>
-                <td colSpan={7} style={{ textAlign: "center", padding: "32px", color: "#8c8270" }}>
+                <td colSpan={7} style={{ textAlign: "center", padding: "32px", color: "var(--ink-muted)" }}>
                   {kataKunci
                     ? `Tidak ditemukan mutasi yang sesuai dengan "${kataKunci}".`
                     : "Belum ada transaksi tabungan yang tercatat untuk filter ini."}

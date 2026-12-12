@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import AuthShell from "../../components/app/AuthShell";
 import {
-  AKUN_AWAL_MASTER,
   AKUN_DEMO,
   beranda,
   keluar,
@@ -12,9 +11,9 @@ import {
   semuaAkun,
   sesiSekarang,
   type Akun,
-  type Sesi,
 } from "../../lib/auth";
 import { hasSupabaseEnv } from "../../lib/supabase/client";
+import { useBssRevision } from "../../lib/supabase/store";
 import {
   keluarSupabase,
   masukSupabase,
@@ -23,51 +22,55 @@ import {
 
 export default function MasukPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
+  const rev = useBssRevision();
+  const [emailInput, setEmailInput] = useState<string | null>(null);
   const [sandi, setSandi] = useState("");
   const [lihat, setLihat] = useState(false);
   const [pesan, setPesan] = useState("");
   const [kirim, setKirim] = useState(false);
-  const [sesiAktif, setSesiAktif] = useState<Sesi | null>(null);
-  const [daftarAkunDemo, setDaftarAkunDemo] = useState<Akun[]>(() =>
-    AKUN_DEMO.filter((a) => a.role === "nasabah")
-  );
-  const [infoVerifikasi, setInfoVerifikasi] = useState<{
-    nomor?: string;
-    email?: string;
-  } | null>(null);
 
   useEffect(() => {
     if (hasSupabaseEnv()) {
-      sinkronkanDataSupabase().then((s) => setSesiAktif(s));
-      setDaftarAkunDemo(
-        AKUN_AWAL_MASTER.filter((a) => a.role === "nasabah").slice(0, 2)
-      );
-    } else {
-      setSesiAktif(sesiSekarang());
-      const semua = semuaAkun();
-      const nasabahDemo = semua.filter((a) => a.role === "nasabah").slice(0, 2);
-      if (nasabahDemo.length > 0) {
-        setDaftarAkunDemo(nasabahDemo);
-      }
-    }
-
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      if (
-        params.get("verifikasi") === "sukses" ||
-        params.get("status") === "verifikasi"
-      ) {
-        const no = params.get("nomor") || "";
-        const em = params.get("email") || "";
-        setInfoVerifikasi({ nomor: no, email: em });
-        if (em) setEmail(em);
-      }
+      void sinkronkanDataSupabase();
     }
   }, []);
 
+  const sesiAktif = useMemo(
+    () => (rev === 0 ? null : sesiSekarang()),
+    [rev]
+  );
+
+  const daftarAkunDemo = useMemo(() => {
+    if (hasSupabaseEnv() || rev === 0) {
+      return AKUN_DEMO.filter((a) => a.role === "nasabah");
+    }
+    const nasabahDemo = semuaAkun()
+      .filter((a) => a.role === "nasabah")
+      .slice(0, 2);
+    return nasabahDemo.length > 0
+      ? nasabahDemo
+      : AKUN_DEMO.filter((a) => a.role === "nasabah");
+  }, [rev]);
+
+  const infoVerifikasi = useMemo(() => {
+    if (rev === 0 || typeof window === "undefined") return null;
+    const params = new URLSearchParams(window.location.search);
+    if (
+      params.get("verifikasi") === "sukses" ||
+      params.get("status") === "verifikasi"
+    ) {
+      return {
+        nomor: params.get("nomor") || "",
+        email: params.get("email") || "",
+      };
+    }
+    return null;
+  }, [rev]);
+
+  const email = emailInput ?? infoVerifikasi?.email ?? "";
+
   const isiDemo = (akun: Akun) => {
-    setEmail(akun.email);
+    setEmailInput(akun.email);
     setSandi(akun.sandi);
     setPesan("");
   };
@@ -145,7 +148,6 @@ export default function MasukPage() {
                 } else {
                   keluar();
                 }
-                setSesiAktif(null);
               }}
             >
               Keluar sesi
@@ -176,7 +178,7 @@ export default function MasukPage() {
               gap: "6px",
             }}
           >
-            <span>✓</span> Pendaftaran & Bukti Bayar Terkirim!
+            Pendaftaran &amp; Bukti Bayar Terkirim
           </div>
           <div>
             Akun Anda{" "}
@@ -212,7 +214,7 @@ export default function MasukPage() {
             inputMode="email"
             placeholder="nama@email.com"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => setEmailInput(e.target.value)}
             required
           />
         </div>

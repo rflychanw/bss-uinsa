@@ -1,43 +1,34 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { sesiSekarang, type Sesi } from "../../lib/auth";
+import { useMemo } from "react";
 import {
   admin,
   getBatchesPengepul,
   getDaftarSetoran,
   hitungRingkasanSaldoSemuaNasabah,
   hitungStatistikMonitoring,
+  STATISTIK_MONITORING_KOSONG,
   kg,
   rp,
-  type BatchPenjualanPengepul,
-  type SetoranNasabah,
 } from "../../lib/bss";
 import { hasSupabaseEnv } from "../../lib/supabase/client";
-import { subscribeBssDataUpdated } from "../../lib/supabase/store";
+import { useBssRevision } from "../../lib/supabase/store";
 
 export default function AdminMonitoringPage() {
-  const [, setSesi] = useState<Sesi | null>(null);
-  const [riwayat, setRiwayat] = useState<SetoranNasabah[]>(() =>
-    getDaftarSetoran()
+  const rev = useBssRevision();
+  const riwayat = useMemo(
+    () => (rev === 0 ? [] : getDaftarSetoran()),
+    [rev]
   );
-  const [batches, setBatches] = useState<BatchPenjualanPengepul[]>(() =>
-    getBatchesPengepul()
+  const batches = useMemo(
+    () => (rev === 0 ? [] : getBatchesPengepul()),
+    [rev]
   );
-  const [statistik, setStatistik] = useState(() => hitungStatistikMonitoring());
-
-  const muatUlangData = () => {
-    setSesi(sesiSekarang());
-    setRiwayat(getDaftarSetoran());
-    setBatches(getBatchesPengepul());
-    setStatistik(hitungStatistikMonitoring());
-  };
-
-  useEffect(() => {
-    muatUlangData();
-    return subscribeBssDataUpdated(muatUlangData);
-  }, []);
+  const statistik = useMemo(
+    () => (rev === 0 ? STATISTIK_MONITORING_KOSONG : hitungStatistikMonitoring()),
+    [rev]
+  );
 
   // Data perhitungan untuk gudang & kas operasional
   const totalGudang = riwayat

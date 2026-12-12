@@ -30,8 +30,7 @@ export default function PengepulAdmin() {
   const [batchAktif, setBatchAktif] = useState<BatchPenjualanPengepul>(
     () => getBatchesPengepul()[1] || getBatchesPengepul()[0]
   );
-  const [notif, setNotif] = useState<string>("");
-  const { notif: errorNotif, tampilkanNotif, tutupNotif } = useNotifikasi();
+  const { notif, tampilkanNotif, tutupNotif } = useNotifikasi(4500);
 
   useEffect(() => {
     const segarkan = () => {
@@ -93,8 +92,7 @@ export default function PengepulAdmin() {
       if (target) setBatchAktif(target);
     }
 
-    setNotif(`Status Batch ${batchId} berhasil diperbarui.`);
-    setTimeout(() => setNotif(""), 4000);
+    tampilkanNotif(`Status Batch ${batchId} berhasil diperbarui.`, "sukses");
   };
 
   const batchesTampil =
@@ -124,12 +122,7 @@ export default function PengepulAdmin() {
         </p>
       </header>
 
-      {notif && (
-        <div className="dsh__alert dsh__alert--success" role="status" aria-live="polite">
-          {notif}
-        </div>
-      )}
-      <ScreenAlert notif={errorNotif} onClose={tutupNotif} />
+      <ScreenAlert notif={notif} onClose={tutupNotif} />
 
       {/* Empat Tahapan Penyaluran */}
       <section className="dsh__card" aria-label="Visualisasi 4 Tahapan">

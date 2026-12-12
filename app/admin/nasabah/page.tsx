@@ -1,21 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { hitungStatistikMonitoring } from "../../../lib/bss";
+import { useMemo } from "react";
+import {
+  hitungStatistikMonitoring,
+  STATISTIK_MONITORING_KOSONG,
+} from "../../../lib/bss";
 import ManajemenAkunCrud from "../../../components/app/ManajemenAkunCrud";
-import { subscribeBssDataUpdated } from "../../../lib/supabase/store";
+import { useBssRevision } from "../../../lib/supabase/store";
 
 export default function NasabahAdmin() {
-  const [statistik, setStatistik] = useState(() => hitungStatistikMonitoring());
-
-  const muatData = () => {
-    setStatistik(hitungStatistikMonitoring());
-  };
-
-  useEffect(() => {
-    muatData();
-    return subscribeBssDataUpdated(muatData);
-  }, []);
+  const rev = useBssRevision();
+  const statistik = useMemo(
+    () => (rev === 0 ? STATISTIK_MONITORING_KOSONG : hitungStatistikMonitoring()),
+    [rev]
+  );
 
   return (
     <div className="dsh__page">
@@ -78,7 +76,7 @@ export default function NasabahAdmin() {
       </div>
 
       {/* Pendaftaran akun staf & tabel pengguna */}
-      <ManajemenAkunCrud onDataChange={muatData} />
+      <ManajemenAkunCrud />
     </div>
   );
 }

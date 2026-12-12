@@ -5,11 +5,11 @@ import KalkulatorPintar from "../../../components/app/KalkulatorPintar";
 import {
   getKategoriSampah,
   getPricelist,
+  PRICELIST_AWAL,
   rp,
-  type JenisSampah,
 } from "../../../lib/bss";
 import { hasSupabaseEnv } from "../../../lib/supabase/client";
-import { subscribeBssDataUpdated } from "../../../lib/supabase/store";
+import { useBssRevision } from "../../../lib/supabase/store";
 import { muatPricelistPublik } from "../../../lib/supabase/sync";
 
 const KATEGORI_FILTER = [
@@ -21,18 +21,18 @@ const KATEGORI_FILTER = [
 ];
 
 export default function KalkulatorNasabahPage() {
-  const [pricelist, setPricelist] = useState<JenisSampah[]>(() => getPricelist());
+  const rev = useBssRevision();
+  const pricelist = useMemo(
+    () => (rev === 0 ? PRICELIST_AWAL : getPricelist()),
+    [rev]
+  );
   const [kategoriAktif, setKategoriAktif] = useState<string>("Semua");
   const [tampilSemua, setTampilSemua] = useState<boolean>(false);
 
   useEffect(() => {
-    setPricelist(getPricelist());
     if (hasSupabaseEnv()) {
-      muatPricelistPublik().then(() => setPricelist(getPricelist()));
+      void muatPricelistPublik();
     }
-    return subscribeBssDataUpdated(() => {
-      setPricelist(getPricelist());
-    });
   }, []);
 
   const daftarTerfilter = useMemo(() => {

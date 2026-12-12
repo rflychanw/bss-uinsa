@@ -19,7 +19,7 @@ import {
 } from "../../../lib/bss";
 import { beranda, sesiSekarang, type Sesi } from "../../../lib/auth";
 import { hasSupabaseEnv } from "../../../lib/supabase/client";
-import { subscribeBssDataUpdated } from "../../../lib/supabase/store";
+import { subscribeBssDataUpdated, useBssRevision } from "../../../lib/supabase/store";
 import {
   sinkronkanDataSupabase,
   tambahPenarikanSupabase,
@@ -29,6 +29,7 @@ import { ScreenAlert, useNotifikasi } from "../../../components/app/UiFeedback";
 
 export default function TarikTunaiAdminPage() {
   const router = useRouter();
+  const rev = useBssRevision();
   const [sesi, setSesi] = useState<Sesi | null>(null);
   const [siap, setSiap] = useState<boolean>(false);
   const [daftar, setDaftar] = useState<PenarikanUang[]>([]);
@@ -95,9 +96,8 @@ export default function TarikTunaiAdminPage() {
     daftarNasabah.find((n) => n.nomor === nasabahNomor) || daftarNasabah[0];
 
   const saldoMap = useMemo(
-    () => hitungRingkasanSaldoSemuaNasabah(),
-    // daftar & daftarNasabah berubah tiap sync/mutasi
-    [daftar, daftarNasabah]
+    () => (rev === 0 ? new Map() : hitungRingkasanSaldoSemuaNasabah()),
+    [rev]
   );
 
   const ringkasanNasabahTerpilih = useMemo(() => {

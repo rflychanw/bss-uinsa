@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useIsClient } from "../../lib/supabase/store";
 
 export interface UiNotif {
   tipe: "sukses" | "error";
@@ -95,11 +96,7 @@ export function ScreenAlert({
   notif: UiNotif | null;
   onClose: () => void;
 }) {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useIsClient();
 
   if (!mounted || !notif) return null;
 
@@ -156,12 +153,8 @@ export function ConfirmDialog({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useIsClient();
   const cardRef = useModalA11y(open, onCancel);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   if (!mounted || !open) return null;
 

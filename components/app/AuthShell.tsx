@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 /** Kerangka dua kolom untuk halaman /masuk dan /daftar. */
@@ -18,7 +19,7 @@ export default function AuthShell({
   return (
     <main className="auth">
       <div className="auth__wrap">
-        <a className="auth__back" href="/">
+        <Link className="auth__back" href="/">
           <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path
               d="M13 8H4M7.5 4.5 4 8l3.5 3.5"
@@ -29,16 +30,16 @@ export default function AuthShell({
             />
           </svg>
           Kembali ke situs
-        </a>
+        </Link>
 
         <div className="auth__card">
           <aside className="auth__aside">
-            <a className="auth__brand" href="/">
+            <Link className="auth__brand" href="/">
               <Image src="/logo-96.png" alt="" width={40} height={40} />
               <span>
                 Bank Sampah Syariah <em>UINSA</em>
               </span>
-            </a>
+            </Link>
 
             <div className="auth__pitch">
               <h2>Sampah kampus, jadi saldo.</h2>
