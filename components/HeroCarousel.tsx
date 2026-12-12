@@ -1,28 +1,37 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const SLIDES = [
   {
-    src: "/img/plastik.jpg",
+    src: "/img/plastik.webp",
+    w: 960,
+    h: 720,
     alt: "Botol PET bening yang sudah dipadatkan menjadi bal di gudang daur ulang",
     title: "Pilah",
     line: "Botol, gelas, kardus, dan kaleng dipisah per jenis, lalu dipadatkan per jenis, tidak dicampur.",
   },
   {
-    src: "/img/setor.jpg",
+    src: "/img/setor.webp",
+    w: 800,
+    h: 600,
     alt: "Meja layanan bank sampah dengan karung dan timbangan di dalam ruangan",
     title: "Setor",
     line: "Datang ke sekretariat BSS di FEBI, bawa sampah kering yang sudah bersih, tunjukkan nomor nasabahmu.",
   },
   {
-    src: "/img/kardus.jpg",
+    src: "/img/kardus.webp",
+    w: 960,
+    h: 639,
     alt: "Petugas mengangkat bal kardus yang sudah dipadatkan",
     title: "Timbang",
     line: "Petugas menimbang per jenis di depanmu dan mencatat beratnya di buku tabungan.",
   },
   {
-    src: "/img/kaleng.jpg",
+    src: "/img/kaleng.webp",
+    w: 960,
+    h: 720,
     alt: "Kaleng aluminium yang sudah digepengkan dan siap dijual ke pengepul",
     title: "Saldo",
     line: "Berat dikali harga pekan itu, hasilnya masuk saldo. Bisa dicairkan, bisa disedekahkan.",
@@ -117,13 +126,14 @@ export default function HeroCarousel() {
             aria-label={`${s.title}, ${i + 1} dari ${SLIDES.length}`}
             aria-hidden={i !== index}
           >
-            <img
+            <Image
               src={s.src}
               alt={s.alt}
-              width={1400}
-              height={1050}
-              loading={i === 0 ? "eager" : "lazy"}
-              fetchPriority={i === 0 ? "high" : "auto"}
+              width={s.w}
+              height={s.h}
+              sizes="(max-width: 760px) 100vw, 52vw"
+              preload={i === 0}
+              loading={i === 0 ? undefined : "lazy"}
               draggable={false}
             />
           </figure>

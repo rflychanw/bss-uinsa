@@ -123,7 +123,7 @@ export default function ManajemenAkunCrud({
     return formatEmailSesuaiRole(emailInputBaru, roleBaru);
   }, [emailInputBaru, roleBaru]);
 
-  // Tambah Akun Baru (CREATE — khusus Petugas & Bendahara)
+  // Tambah akun petugas atau bendahara baru
   const handleTambahAkun = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -160,7 +160,7 @@ export default function ManajemenAkunCrud({
     );
   };
 
-  // Buka Modal Edit (UPDATE — khusus Petugas & Bendahara)
+  // Buka modal ubah akun petugas atau bendahara
   const bukaModalEdit = (a: Akun) => {
     if (a.role !== "petugas" && a.role !== "bendahara") return;
     setAkunDiedit(a);
@@ -172,7 +172,7 @@ export default function ManajemenAkunCrud({
     setEditJabatan(a.jabatan || "");
   };
 
-  // Simpan Perubahan Edit (UPDATE — khusus Petugas & Bendahara)
+  // Simpan perubahan data akun petugas atau bendahara
   const handleSimpanEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!akunDiedit) return;
@@ -206,7 +206,7 @@ export default function ManajemenAkunCrud({
     );
   };
 
-  // Konfirmasi & Eksekusi Hapus Akun (DELETE — berlaku untuk Petugas, Bendahara, dan Nasabah)
+  // Konfirmasi dan hapus akun pengguna
   const konfirmasiHapusAkun = async () => {
     if (!akunAkanDihapus) return;
     const target = akunAkanDihapus;
@@ -374,7 +374,7 @@ export default function ManajemenAkunCrud({
           document.body
         )}
 
-      {/* Bagian 1: Pembuatan Akun Staff (Khusus Petugas & Bendahara) */}
+      {/* Form pendaftaran akun petugas atau bendahara */}
       <section className="dsh__card" aria-label="Pembuatan Akun Petugas dan Bendahara">
         <div
           className="dsh__cardhead"
@@ -382,14 +382,14 @@ export default function ManajemenAkunCrud({
         >
           <div>
             <span className="dsh__tagbadge" style={{ marginBottom: "6px" }}>
-              Registrasi Staff Pengelola
+              Pendaftaran Staf Pengelola
             </span>
             <h2 className="dsh__h2">Pembuatan Akun Petugas &amp; Bendahara</h2>
             <p
               className="dsh__carddesc"
               style={{ marginBottom: 0, marginTop: "4px" }}
             >
-              Buat akun staff baru dengan format email{" "}
+              Buat akun staf baru dengan format email{" "}
               <code>usernamegmail@petugas.com</code> atau{" "}
               <code>usernamegmail@bendahara.com</code>.
             </p>
@@ -399,14 +399,14 @@ export default function ManajemenAkunCrud({
             className="dsh__btnoutline"
             onClick={() => setBukaFormTambah((v) => !v)}
           >
-            {bukaFormTambah ? "Tutup Form ↑" : "+ Buat Akun Staff ↓"}
+            {bukaFormTambah ? "Tutup Formulir" : "+ Buat Akun Staf"}
           </button>
         </div>
 
         {bukaFormTambah && (
           <form onSubmit={handleTambahAkun} className="dsh__form">
             <div className="dsh__field">
-              <label className="dsh__label">Pilih Peran Staff</label>
+              <label className="dsh__label">Pilih Peran Staf</label>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
                 <button
                   type="button"
@@ -433,7 +433,7 @@ export default function ManajemenAkunCrud({
 
             <div className="dsh__grid2">
               <div className="dsh__field">
-                <label className="dsh__label">Nama Lengkap Staff</label>
+                <label className="dsh__label">Nama Lengkap Staf</label>
                 <input
                   type="text"
                   className="dsh__input"
@@ -531,9 +531,9 @@ export default function ManajemenAkunCrud({
               className="dsh__carddesc"
               style={{ marginBottom: 0, marginTop: "4px" }}
             >
-              CRUD penuh untuk akun <strong>Petugas</strong> ({ringkasan.petugasCount}) &amp;{" "}
-              <strong>Bendahara</strong> ({ringkasan.bendaharaCount}), serta{" "}
-              <em>Read &amp; Delete</em> untuk akun <strong>Nasabah</strong> ({ringkasan.nasabahCount}).
+              Kelola penuh akun <strong>Petugas</strong> ({ringkasan.petugasCount}) dan{" "}
+              <strong>Bendahara</strong> ({ringkasan.bendaharaCount}), serta lihat atau hapus akun{" "}
+              <strong>Nasabah</strong> ({ringkasan.nasabahCount}).
             </p>
           </div>
 
@@ -772,7 +772,7 @@ export default function ManajemenAkunCrud({
                         ) : (
                           <div>
                             <span className="dsh__chip dsh__chip--green">
-                              Staff Aktif
+                              Staf Aktif
                             </span>
                             <span className="dsh__subtext">
                               Terdaftar: {a.tanggalDaftar || "2026"}
@@ -789,7 +789,7 @@ export default function ManajemenAkunCrud({
                             justifyContent: "flex-end",
                           }}
                         >
-                          {/* Tombol Ikon Edit — Hanya untuk Petugas & Bendahara */}
+                          {/* Tombol ubah akun (hanya Petugas & Bendahara) */}
                           {canEdit && (
                             <button
                               type="button"
@@ -807,7 +807,7 @@ export default function ManajemenAkunCrud({
                                 background: "#ffffff",
                                 color: "#3b362c",
                                 cursor: "pointer",
-                                transition: "all 0.15s ease",
+                                transition: "border-color 0.15s ease, background-color 0.15s ease",
                               }}
                             >
                               <svg
@@ -828,7 +828,7 @@ export default function ManajemenAkunCrud({
                             </button>
                           )}
 
-                          {/* Tombol Ikon Delete — Untuk Petugas, Bendahara, dan Nasabah */}
+                          {/* Tombol hapus akun */}
                           <button
                             type="button"
                             onClick={() => setAkunAkanDihapus(a)}
@@ -845,7 +845,7 @@ export default function ManajemenAkunCrud({
                               background: "#fff5f5",
                               color: "#b91c1c",
                               cursor: "pointer",
-                              transition: "all 0.15s ease",
+                              transition: "border-color 0.15s ease, background-color 0.15s ease",
                             }}
                           >
                             <svg
@@ -875,7 +875,7 @@ export default function ManajemenAkunCrud({
         </div>
       </section>
 
-      {/* Modal Edit Akun Staff */}
+      {/* Modal Ubah Akun Staf */}
       {mounted &&
         akunDiedit &&
         createPortal(
@@ -915,7 +915,7 @@ export default function ManajemenAkunCrud({
                 }}
               >
                 <div>
-                  <span className="dsh__tagbadge">Perbarui Akun Staff</span>
+                  <span className="dsh__tagbadge">Perbarui Akun Staf</span>
                   <h3 id="modal-edit-akun-title" style={{ margin: "4px 0 0", fontSize: "18px" }}>
                     {akunDiedit.nama}
                   </h3>
@@ -923,12 +923,12 @@ export default function ManajemenAkunCrud({
                 <button
                   type="button"
                   onClick={() => setAkunDiedit(null)}
+                  className="dsh__mutedtext"
                   style={{
                     background: "none",
                     border: "none",
                     fontSize: "20px",
                     cursor: "pointer",
-                    color: "#666",
                   }}
                   aria-label="Tutup modal edit"
                 >
@@ -939,7 +939,7 @@ export default function ManajemenAkunCrud({
               <form onSubmit={handleSimpanEdit} className="dsh__form">
                 <div className="dsh__grid2">
                   <div className="dsh__field">
-                    <label className="dsh__label">Peran Staff</label>
+                    <label className="dsh__label">Peran Staf</label>
                     <select
                       className="dsh__select"
                       value={editRole}

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Reveal from "@/components/Reveal";
 import SiteHeader from "@/components/SiteHeader";
 import HeroCarousel from "@/components/HeroCarousel";
@@ -87,10 +88,22 @@ export default function Home() {
           <div className="wrap">
             <p className="program__stmt" data-reveal>
               Menabung sampah kantin{" "}
-              <img src="/img/plastik.jpg" alt="Bal botol PET di gudang daur ulang" width={48} height={48} />,
-              menyedekahkan hasilnya{" "}
-              <img src="/img/kaleng.jpg" alt="Kaleng aluminium yang digepengkan" width={48} height={48} />,
-              lalu mengolah plastik bersih jadi kerajinan.
+              <Image
+                src="/img/plastik-thumb.webp"
+                alt="Bal botol PET di gudang daur ulang"
+                width={48}
+                height={48}
+                sizes="56px"
+              />
+              , menyedekahkan hasilnya{" "}
+              <Image
+                src="/img/kaleng-thumb.webp"
+                alt="Kaleng aluminium yang digepengkan"
+                width={48}
+                height={48}
+                sizes="56px"
+              />
+              , lalu mengolah plastik bersih jadi kerajinan.
             </p>
 
             <div className="program__tail">
@@ -143,13 +156,13 @@ export default function Home() {
               </p>
             </div>
 
-            <img
+            <Image
               className="syariah__pic"
-              src="/img/setor.jpg"
+              src="/img/setor.webp"
               alt="Meja layanan bank sampah dengan karung dan timbangan"
               width={300}
               height={300}
-              loading="lazy"
+              sizes="(max-width: 940px) 260px, 280px"
             />
 
             <div className="syariah__act" data-reveal style={{ "--d": "280ms" } as React.CSSProperties}>
@@ -210,12 +223,12 @@ export default function Home() {
             </div>
 
             <figure className="kunjungi__fig" data-reveal style={{ "--d": "70ms" } as React.CSSProperties}>
-              <img
-                src="/img/tempat.jpg"
+              <Image
+                src="/img/tempat.webp"
                 alt="Masjid Ampel di Surabaya, penanda kawasan di sekitar kampus"
-                width={400}
-                height={400}
-                loading="lazy"
+                width={420}
+                height={420}
+                sizes="(max-width: 940px) 320px, 420px"
               />
               <figcaption>
                 Masjid Ampel, penanda kawasan tempat kampus ini berdiri, beberapa

@@ -164,7 +164,7 @@ export default function BendaharaPricelistScreen() {
       </Pressable>
 
       <View style={styles.headRow}>
-        <Text style={styles.judul}>Master Pricelist</Text>
+        <Text style={styles.judul}>Daftar Harga Sampah</Text>
         <Pressable
           onPress={() => setBukaTambah(true)}
           style={styles.btnTambah}

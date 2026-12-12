@@ -320,13 +320,13 @@ export default function PricelistAdmin() {
       <header className="dsh__head dsh__head--split">
         <div>
           <div className="dsh__headrole">
-            <span className="dsh__tagbadge">Master Data &amp; Pricelist</span>
-            <span className="dsh__dot" aria-hidden="true">•</span>
+            <span className="dsh__tagbadge">Daftar Harga &amp; Kategori</span>
+            <span className="dsh__dot" aria-hidden="true">·</span>
             <span className="dsh__meta">Acuan Harga Beli &amp; Jual BSS</span>
           </div>
-          <h1 className="dsh__h1">Daftar Harga Barang (Price List)</h1>
+          <h1 className="dsh__h1">Daftar Harga Sampah</h1>
           <p className="dsh__sub">
-            Standar harga acuan per kg/satuan sesuai dokumen resmi Price List BSIS. Perubahan harga hanya berlaku untuk setoran baru (setoran lama terkunci).
+            Harga acuan per kilogram atau satuan sesuai ketetapan BSS UINSA. Perubahan harga hanya berlaku untuk setoran baru.
           </p>
         </div>
 

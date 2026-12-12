@@ -382,12 +382,7 @@ export default function RekapKeuanganAdmin() {
         </div>
       </div>
 
-      {/* ==============================================================
-          TABEL RINCIAN TRANSAKSI LAPORAN KEUANGAN
-          TETAP MEMAKAI DESAIN TEMPLATE DASHBOARD (dsh__table)
-          DENGAN ISI KOLOM PERSIS SESUAI DOKUMEN PDF:
-          No | Nama Nasabah | Tanggal Transaksi | Sandi dan Berat | Debet | Kredit | Saldo
-         ============================================================== */}
+      {/* Tabel Rincian Transaksi Laporan Keuangan */}
       <section
         className="dsh__card"
         style={{ marginTop: "12px" }}

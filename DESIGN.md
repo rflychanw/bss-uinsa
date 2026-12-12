@@ -32,11 +32,12 @@ Setiap warna teks di atas permukaan kerjanya wajib memenuhi rasio minimal `4.5:1
 | `blueSoft` | `#eaf5fa` | Latar badge tahap proses |
 | `red` | `#991b1b` / `#b91c1c` | Aksi destruktif & peringatan offline/kesalahan |
 
-## Tipografi
+## Tipografi & Media
 
-- **Web:** `Roundo` (400, 500, 600, 700) dengan fallback sistem yang bersih; gunakan `sentence case` alami pada label, tombol, dan penanda status (hindari kapital ber-tracking lebar dan monospace dekoratif).
+- **Web:** `Roundo` (400, 500, 600, 700) disajikan lokal melalui `next/font/local` ([app/fonts/](file:///c:/Users/LENOVO/banksampahsyariah/app/fonts/)) tanpa ketergantungan CDN eksternal (`fontshare.com`), dengan fallback sistem yang bersih; gunakan `sentence case` alami pada label, tombol, dan penanda status (hindari kapital ber-tracking lebar, kode internal SRS/BR, dan monospace dekoratif).
 - **Mobile:** Sans-serif sistem bawaan Android/iOS dengan bobot 500 sampai 700, tanpa miring dekoratif.
 - **Angka:** Semua nominal Rupiah, berat (kg), dan kolom tabel wajib memakai `tabular-nums`.
+- **Media:** Foto halaman utama web dikompresi ke WebP dan dimuat lewat `next/image` ([public/img/](file:///c:/Users/LENOVO/banksampahsyariah/public/img/)); aset ikon Android hanya menyimpan berkas aktif yang dirujuk `app.json`.
 - **Tanda Baca:** Tidak memakai em dash di copy UI; gunakan elipsis tipografis (`…`) untuk status memuat dan placeholder pencarian.
 
 ## Hierarki Radius, Spasi & Gerak

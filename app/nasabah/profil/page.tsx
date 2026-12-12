@@ -147,9 +147,7 @@ export default function ProfilNasabah() {
         </div>
       </section>
 
-      {/* ==============================================================
-          LEMBAR TABUNGAN NASABAH
-         ============================================================== */}
+      {/* Lembar Tabungan Nasabah */}
       <section aria-label="Lembar Tabungan Nasabah">
         <LembarBukuTabungan
           nomorNasabahProp={nomor}

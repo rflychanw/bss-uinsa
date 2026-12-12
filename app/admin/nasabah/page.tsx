@@ -21,24 +21,23 @@ export default function NasabahAdmin() {
     <div className="dsh__page">
       <header className="dsh__head">
         <div className="dsh__headrole">
-          <span className="dsh__tagbadge">Master Data &amp; Manajemen Akun</span>
+          <span className="dsh__tagbadge">Pengelola Akun</span>
           <span className="dsh__dot" aria-hidden="true">
-            •
+            ·
           </span>
           <span className="dsh__meta">Bank Sampah Syariah UINSA</span>
         </div>
-        <h1 className="dsh__h1">Master Data &amp; Kelola Akun</h1>
+        <h1 className="dsh__h1">Data &amp; Kelola Akun Pengguna</h1>
         <p className="dsh__sub">
-          Kelola pembuatan akun serta CRUD untuk akun Petugas (<code>usernamegmail@petugas.com</code>) &amp; Bendahara (<code>usernamegmail@bendahara.com</code>), serta daftar akun Nasabah.
+          Kelola pembuatan dan pembaruan akun Petugas (<code>nama@petugas.com</code>), Bendahara (<code>nama@bendahara.com</code>), serta daftar rekening Nasabah.
         </p>
       </header>
 
-      {/* Ringkasan Statistik Staff & Keaktifan Nasabah */}
+      {/* Ringkasan Statistik Staf & Keaktifan Nasabah */}
       <div className="dsh__statsgrid">
         <div className="dsh__statcard dsh__statcard--primary">
-          <span className="dsh__statbadge">Staff Operasional</span>
-          <p className="dsh__statlabel">Jumlah Staff (Petugas &amp; Bendahara)</p>
-          <p className="dsh__big dsh__big--green">{statistik.jumlahStaff} Staff</p>
+          <p className="dsh__statlabel">Jumlah Staf (Petugas &amp; Bendahara)</p>
+          <p className="dsh__big dsh__big--green">{statistik.jumlahStaff} Staf</p>
           <p className="dsh__statsmall">
             <strong>{statistik.jumlahPetugas} Petugas</strong> &amp;{" "}
             <strong>{statistik.jumlahBendahara} Bendahara</strong>
@@ -46,10 +45,7 @@ export default function NasabahAdmin() {
         </div>
 
         <div className="dsh__statcard dsh__statcard--primary">
-          <span
-            className="dsh__statbadge"
-            style={{ background: "#eaf5eb", color: "#276b30", borderColor: "#c8e6c9" }}
-          >
+          <span className="dsh__statbadge dsh__statbadge--ok">
             Setor ≤ 1 Bulan
           </span>
           <p className="dsh__statlabel">Nasabah Aktif</p>
@@ -60,13 +56,13 @@ export default function NasabahAdmin() {
         </div>
 
         <div className="dsh__statcard dsh__statcard--accent">
-          <span className="dsh__statbadge">Tidak Setor &gt; 1 Bulan</span>
+          <span className="dsh__statbadge">Pasif &gt; 1 Bulan</span>
           <p className="dsh__statlabel">Nasabah Tidak Aktif</p>
           <p className="dsh__big dsh__big--amber">
             {statistik.nasabahTidakAktif} Nasabah
           </p>
           <p className="dsh__statsmall">
-            Tidak menyetor &gt; 1 bulan • Aktif kembali jika menyetor sampah
+            Aktif kembali jika menyetor sampah
           </p>
         </div>
 
@@ -76,12 +72,12 @@ export default function NasabahAdmin() {
             {statistik.totalNasabah + statistik.jumlahStaff} Akun
           </p>
           <p className="dsh__statsmall">
-            {statistik.totalNasabah} Nasabah • {statistik.jumlahStaff} Staff
+            {statistik.totalNasabah} Nasabah · {statistik.jumlahStaff} Staf
           </p>
         </div>
       </div>
 
-      {/* Komponen Utama Pembuatan Akun Staff & Tabel Akun */}
+      {/* Pendaftaran akun staf & tabel pengguna */}
       <ManajemenAkunCrud onDataChange={muatData} />
     </div>
   );

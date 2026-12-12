@@ -346,8 +346,8 @@ export default function RiwayatNasabah() {
               onClick={() => setTampilSemuaSetoran((prev) => !prev)}
             >
               {tampilSemuaSetoran
-                ? "Ringkas Daftar Setoran ↑"
-                : `Lihat Lengkap (${daftarSetoran.length} Setoran) ↓`}
+                ? "Ringkas Daftar Setoran"
+                : `Lihat Lengkap (${daftarSetoran.length} Setoran)`}
             </button>
           )}
         </section>

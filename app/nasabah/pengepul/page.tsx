@@ -29,7 +29,7 @@ export default function PengepulNasabah() {
       <header className="dsh__head">
         <h1 className="dsh__h1">Alur Penjualan Pengepul</h1>
         <p className="dsh__sub">
-          Transparansi alur penjualan sampah ke mitra pengepul sebagai bagian dari ekosistem Bank Sampah Syariah.
+          Pantau empat tahap penjualan sampah ke mitra pengepul sampai hasilnya disalurkan ke tabunganmu.
         </p>
       </header>
 

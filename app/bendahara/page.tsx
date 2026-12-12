@@ -81,51 +81,49 @@ export default function BendaharaDashboardPage() {
         </div>
         <h1 className="dsh__h1">Ringkasan Keuangan Bendahara</h1>
         <p className="dsh__sub">
-          Monitor saldo wadiah nasabah, stok gudang belum terjual, bagi hasil penjualan pengepul, dan rekapitulasi kas operasional syariah.
+          Pantau saldo tabungan nasabah, stok gudang belum terjual, penjualan ke pengepul, dan kas operasional syariah.
         </p>
       </header>
 
-      {/* METRIK KEUANGAN & GUDANG */}
+      {/* Ringkasan Keuangan & Gudang */}
       <div className="dsh__statsgrid">
         <div className="dsh__statcard dsh__statcard--primary">
-          <span className="dsh__statbadge">Akad Wadiah</span>
           <p className="dsh__statlabel">Kewajiban Tabungan Nasabah</p>
           <p className="dsh__big dsh__big--green">{rp(kewajibanWadiah)}</p>
           <p className="dsh__statsmall">
-            Akumulasi saldo tabungan seluruh nasabah terdaftar ({statistik.totalNasabah} akun)
+            Saldo akad wadiah milik {statistik.totalNasabah} nasabah terdaftar
           </p>
         </div>
 
         <div className="dsh__statcard">
-          <p className="dsh__statlabel">Stok Gudang (Belum Terjual)</p>
+          <p className="dsh__statlabel">Stok Gudang Belum Terjual</p>
           <p className="dsh__big">{kg(totalGudang)}</p>
           <p className="dsh__statsmall">
-            Estimasi nilai acuan: {rp(estimasiGudangRp)}
+            Nilai acuan {rp(estimasiGudangRp)}
           </p>
         </div>
 
         <div className="dsh__statcard dsh__statcard--accent">
-          <span className="dsh__statbadge">Kas Operasional</span>
-          <p className="dsh__statlabel">Kas BSS Terkumpul</p>
+          <p className="dsh__statlabel">Kas Operasional BSS</p>
           <p className="dsh__big dsh__big--amber">{rp(kasOperasionalBss)}</p>
-          <p className="dsh__statsmall">Hasil selisih penjualan pengepul</p>
+          <p className="dsh__statsmall">Selisih penjualan pengepul</p>
         </div>
 
         <div className="dsh__statcard">
-          <p className="dsh__statlabel">Total Berat Terkelola</p>
+          <p className="dsh__statlabel">Total Sampah Terkelola</p>
           <p className="dsh__big">{kg(totalBeratTerkelola)}</p>
-          <p className="dsh__statsmall">Sejak program BSS FEBI diluncurkan</p>
+          <p className="dsh__statsmall">Terhimpun di BSS FEBI</p>
         </div>
       </div>
 
-      {/* Grid Menu Cepat & Alur Pengepul */}
+      {/* Penjualan Pengepul & Pintasan */}
       <div className="dsh__grid2">
         <section className="dsh__card" aria-label="Alur Pengepul Terakhir">
           <div className="dsh__cardhead">
             <div>
-              <h2 className="dsh__h2">Alur Penjualan Pengepul Terakhir</h2>
+              <h2 className="dsh__h2">Penjualan ke Pengepul Terakhir</h2>
               <p className="dsh__carddesc">
-                Realisasi bagi hasil wadiah dan kas operasional BSS.
+                Bagi hasil wadiah dan kas operasional BSS per batch.
               </p>
             </div>
             <Link className="dsh__link" href="/bendahara/pengepul">
@@ -138,7 +136,7 @@ export default function BendaharaDashboardPage() {
                 <div>
                   <strong>{b.id}</strong> · {b.tanggalJual}
                   <span className="dsh__subtext">
-                    {b.namaPengepul} • {kg(b.totalBeratKg)} • Diterima{" "}
+                    {b.namaPengepul} · {kg(b.totalBeratKg)} · Diterima{" "}
                     {rp(b.uangDiterima ?? 0)}
                   </span>
                 </div>
@@ -158,41 +156,41 @@ export default function BendaharaDashboardPage() {
         <section className="dsh__card" aria-label="Menu Pintas Bendahara">
           <div className="dsh__cardhead">
             <div>
-              <h2 className="dsh__h2">Akses Cepat Pengelolaan</h2>
+              <h2 className="dsh__h2">Pintasan Layanan Kas</h2>
               <p className="dsh__carddesc">
-                Navigasi langsung ke modul keuangan, alur pengepul, rekap laporan, dan tarik tunai.
+                Akses halaman penjualan pengepul, rekap, tarik tunai, dan daftar harga.
               </p>
             </div>
           </div>
           <div className="dsh__quicklinks">
             <Link className="dsh__quickcard" href="/bendahara/pengepul">
-              <strong>Alur Penjualan Pengepul</strong>
+              <strong>Penjualan ke Pengepul</strong>
               <span>
-                Catat penerimaan uang pengepul &amp; salurkan bagi hasil wadiah nasabah.
+                Catat penerimaan dana pengepul dan salurkan hak nasabah.
               </span>
             </Link>
             <Link className="dsh__quickcard" href="/bendahara/rekap">
               <strong>Rekap &amp; Ekspor Laporan</strong>
               <span>
-                Unduh rekapitulasi bulanan, triwulan, dan laporan akuntansi keuangan syariah.
+                Unduh rekapitulasi bulanan, triwulan, dan buku kas syariah.
               </span>
             </Link>
             <Link className="dsh__quickcard" href="/bendahara/tarik">
               <strong>Riwayat Tarik Tunai</strong>
               <span>
-                Pencairan saldo tabungan nasabah di loket kasir / bendahara.
+                Pencairan saldo tabungan nasabah di meja layanan bendahara.
               </span>
             </Link>
             <Link className="dsh__quickcard" href="/bendahara/nasabah">
               <strong>Tabungan &amp; Saldo Nasabah</strong>
               <span>
-                Lihat daftar buku tabungan dan saldo aktif seluruh civitas kampus.
+                Lihat daftar buku tabungan dan saldo aktif warga kampus.
               </span>
             </Link>
             <Link className="dsh__quickcard" href="/bendahara/pricelist">
-              <strong>Master Pricelist</strong>
+              <strong>Daftar Harga Sampah</strong>
               <span>
-                Pantau acuan harga beli/jual sampah terpilah (Kertas, Plastik, Logam).
+                Atur acuan harga beli dan jual sampah terpilah.
               </span>
             </Link>
           </div>

@@ -45,7 +45,12 @@ export default function BendaharaRingkasanScreen() {
         </Kartu>
       ) : d ? (
         <>
-          <Pressable onPress={() => router.push("/(bendahara)/(tabs)/nasabah")}>
+          <Pressable
+            onPress={() => router.push("/(bendahara)/(tabs)/nasabah")}
+            style={({ pressed }) =>
+              pressed ? { opacity: 0.9, transform: [{ scale: 0.985 }] } : undefined
+            }
+          >
             <Kartu varian="hijau">
               <Lencana teksLabel="Akad Wadiah" varian="hijau" />
               <Text style={styles.label}>Kewajiban Tabungan Nasabah</Text>
@@ -62,7 +67,10 @@ export default function BendaharaRingkasanScreen() {
           <View style={styles.grid2}>
             <Pressable
               onPress={() => router.push("/(bendahara)/(tabs)/penarikan")}
-              style={styles.gridItem}
+              style={({ pressed }) => [
+                styles.gridItem,
+                pressed && { opacity: 0.9, transform: [{ scale: 0.98 }] },
+              ]}
             >
               <Kartu
                 varian={d.penarikan_menunggu_jumlah > 0 ? "kuning" : "normal"}
@@ -79,7 +87,10 @@ export default function BendaharaRingkasanScreen() {
 
             <Pressable
               onPress={() => router.push("/(bendahara)/(tabs)/setoran")}
-              style={styles.gridItem}
+              style={({ pressed }) => [
+                styles.gridItem,
+                pressed && { opacity: 0.9, transform: [{ scale: 0.98 }] },
+              ]}
             >
               <Kartu
                 varian={d.setoran_menunggu_jumlah > 0 ? "kuning" : "normal"}
@@ -98,7 +109,10 @@ export default function BendaharaRingkasanScreen() {
           <View style={styles.grid2}>
             <Pressable
               onPress={() => router.push("/(bendahara)/pengepul")}
-              style={styles.gridItem}
+              style={({ pressed }) => [
+                styles.gridItem,
+                pressed && { opacity: 0.9, transform: [{ scale: 0.98 }] },
+              ]}
             >
               <Kartu>
                 <Text style={styles.label}>Kas Operasional BSS</Text>
@@ -158,16 +172,19 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: "700",
     color: warna.greenDeep,
+    fontVariant: ["tabular-nums"],
   },
   bigAmber: {
     fontSize: 20,
     fontWeight: "700",
     color: warna.amberDeep,
+    fontVariant: ["tabular-nums"],
   },
   big: {
     fontSize: 20,
     fontWeight: "700",
     color: warna.ink,
+    fontVariant: ["tabular-nums"],
   },
   meta: {
     fontSize: teks.micro,

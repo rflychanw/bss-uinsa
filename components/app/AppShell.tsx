@@ -165,13 +165,13 @@ const NAV_BENDAHARA = [
   { href: "/bendahara/rekap", label: "Rekap & Ekspor", mobileLabel: "Rekap", icon: "report" },
   { href: "/bendahara/tarik", label: "Riwayat Tarik Tunai", mobileLabel: "Tarik Tunai", icon: "cash" },
   { href: "/bendahara/nasabah", label: "Tabungan Nasabah", mobileLabel: "Nasabah", icon: "user" },
-  { href: "/bendahara/pricelist", label: "Master Pricelist", mobileLabel: "Pricelist", icon: "price" },
+  { href: "/bendahara/pricelist", label: "Daftar Harga Sampah", mobileLabel: "Harga", icon: "price" },
 ];
 
 const NAV_ADMIN = [
-  { href: "/admin", label: "Monitoring Sistem", mobileLabel: "Monitor", icon: "home" },
-  { href: "/admin/nasabah", label: "Master Data & CRUD Akun", mobileLabel: "Data Akun", icon: "user" },
-  { href: "/admin/pricelist", label: "Master Pricelist", mobileLabel: "Pricelist", icon: "price" },
+  { href: "/admin", label: "Ringkasan Sistem", mobileLabel: "Ringkasan", icon: "home" },
+  { href: "/admin/nasabah", label: "Data & Akun Pengguna", mobileLabel: "Data Akun", icon: "user" },
+  { href: "/admin/pricelist", label: "Daftar Harga Sampah", mobileLabel: "Harga", icon: "price" },
   { href: "/admin/pengepul", label: "Alur Penjualan Pengepul", mobileLabel: "Pengepul", icon: "flow" },
   { href: "/admin/rekap", label: "Laporan Keuangan", mobileLabel: "Laporan", icon: "report" },
 ];
@@ -240,12 +240,12 @@ export default function AppShell({
   const namaUser =
     sesi?.nama ||
     (roleAktif === "nasabah"
-      ? "Aisyah Rahmawati"
+      ? "Nasabah BSS"
       : roleAktif === "petugas"
-      ? "Ahmad Fauzi"
+      ? "Petugas Piket BSS"
       : roleAktif === "admin"
-      ? "Petugas Sekretariat"
-      : "Siti Nurhaliza");
+      ? "Sekretariat BSS"
+      : "Bendahara BSS");
 
   const subUser =
     roleAktif === "nasabah"

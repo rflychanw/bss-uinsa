@@ -138,7 +138,7 @@ export default function NasabahBendaharaPage() {
           </div>
           <h1 className="dsh__h1">Tabungan &amp; Keaktifan Nasabah</h1>
           <p className="dsh__sub">
-            Monitoring saldo tabungan wadiah dan status keaktifan nasabah (Aktif menyetor ≤ 1 bulan, Tidak Aktif &gt; 1 bulan).
+            Pantau saldo tabungan wadiah dan keaktifan penyetor (aktif bila menyetor ≤ 1 bulan terakhir).
           </p>
         </div>
 
@@ -173,25 +173,21 @@ export default function NasabahBendaharaPage() {
       {/* 4 STATS CARDS RINGKASAN SALDO & KEAKTIFAN */}
       <div className="dsh__statsgrid" style={{ marginBottom: "20px" }}>
         <div className="dsh__statcard dsh__statcard--primary">
-          <span className="dsh__statbadge">Kewajiban Tabungan</span>
           <p className="dsh__statlabel">Total Saldo Tabungan Wadiah</p>
           <p className="dsh__big dsh__big--green">{rp(totalSaldoSemua)}</p>
           <p className="dsh__statsmall">
-            Total saldo aktif yang wajib dicadangkan untuk nasabah
+            Total saldo aktif yang dicadangkan untuk nasabah
           </p>
         </div>
 
         <div className="dsh__statcard">
           <p className="dsh__statlabel">Total Nasabah Terdaftar</p>
           <p className="dsh__big">{totalNasabah} Nasabah</p>
-          <p className="dsh__statsmall">Masyarakat umum terdaftar pada sistem BSS</p>
+          <p className="dsh__statsmall">Warga kampus dan masyarakat terdaftar</p>
         </div>
 
         <div className="dsh__statcard">
-          <span
-            className="dsh__statbadge"
-            style={{ background: "#eaf5eb", color: "#276b30", borderColor: "#c8e6c9" }}
-          >
+          <span className="dsh__statbadge dsh__statbadge--ok">
             Setor ≤ 1 Bulan
           </span>
           <p className="dsh__statlabel">Nasabah Aktif</p>
@@ -209,7 +205,7 @@ export default function NasabahBendaharaPage() {
         </div>
       </div>
 
-      {/* TABEL DATA TABUNGAN NASABAH (READ-ONLY) */}
+      {/* Daftar Tabungan Nasabah */}
       <section className="dsh__card" aria-label="Tabel Tabungan Nasabah">
         <div
           className="dsh__cardhead"
@@ -308,7 +304,7 @@ export default function NasabahBendaharaPage() {
             <tbody>
               {nasabahTerfilter.length === 0 ? (
                 <tr>
-                  <td colSpan={9} style={{ textAlign: "center", padding: "32px", color: "#888" }}>
+                  <td colSpan={9} style={{ textAlign: "center", padding: "32px", color: "var(--ink-muted)" }}>
                     Tidak ditemukan data nasabah yang sesuai kriteria pencarian.
                   </td>
                 </tr>
@@ -316,7 +312,7 @@ export default function NasabahBendaharaPage() {
                 nasabahTerfilter.map((n, idx) => (
                   <tr key={n.nomor}>
                     {/* No */}
-                    <td style={{ textAlign: "center", fontWeight: 700, color: "#666" }}>
+                    <td style={{ textAlign: "center", fontWeight: 700, color: "var(--ink-muted)" }}>
                       {idx + 1}
                     </td>
 
@@ -328,7 +324,7 @@ export default function NasabahBendaharaPage() {
                     {/* Nama Nasabah */}
                     <td>
                       <strong style={{ color: "#1f1b13", fontSize: "13.5px" }}>{n.nama}</strong>
-                      <span className="dsh__subtext" style={{ fontSize: "11.5px", color: "#777" }}>
+                      <span className="dsh__subtext" style={{ fontSize: "11.5px", color: "var(--ink-muted)" }}>
                         {n.email}
                       </span>
                     </td>
@@ -365,7 +361,7 @@ export default function NasabahBendaharaPage() {
                     </td>
 
                     {/* Terakhir Setor */}
-                    <td style={{ textAlign: "center", fontSize: "12.5px", color: "#555" }}>
+                    <td style={{ textAlign: "center", fontSize: "12.5px", color: "var(--ink-muted)" }}>
                       {n.terakhir}
                     </td>
 
@@ -402,7 +398,7 @@ export default function NasabahBendaharaPage() {
         </div>
       </section>
 
-      {/* MODAL LIHAT BUKU TABUNGAN NASABAH (READ-ONLY) */}
+      {/* Modal Rincian Buku Tabungan Nasabah */}
       {nasabahTerpilih && (
         <div
           className="dsh__screenmodal"
@@ -439,10 +435,10 @@ export default function NasabahBendaharaPage() {
             >
               <div>
                 <h3 id="modal-tabungan-title" style={{ margin: 0, fontSize: "16px", fontWeight: 800 }}>
-                  Inspeksi Buku Tabungan: {nasabahTerpilih.nama} ({nasabahTerpilih.nomor})
+                  Buku Tabungan: {nasabahTerpilih.nama} ({nasabahTerpilih.nomor})
                 </h3>
-                <p style={{ margin: "2px 0 0", fontSize: "12.5px", color: "#666" }}>
-                  Mode Pengawasan Bendahara Keuangan (Hanya Lihat / Read-Only).
+                <p className="dsh__mutedtext" style={{ margin: "2px 0 0", fontSize: "12.5px" }}>
+                  Hanya Lihat (Tidak Dapat Diubah).
                 </p>
               </div>
               <button

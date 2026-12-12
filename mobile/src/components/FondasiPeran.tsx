@@ -43,10 +43,10 @@ export function FondasiPeran({
       </Kartu>
 
       <Kartu>
-        <Text style={styles.subjudul}>Status Implementasi</Text>
+        <Text style={styles.subjudul}>Data Tersinkron</Text>
         <Text style={styles.ket}>{keterangan}</Text>
         <Text style={styles.meta}>
-          Pricelist aktif tersinkron:{" "}
+          Daftar harga tersinkron:{" "}
           {isLoading ? "Memuat…" : `${pricelist?.length ?? 0} jenis sampah`}
           {pricelist?.[0]
             ? ` (berlaku ${formatTanggalIndo(pricelist[0].berlaku_mulai)})`

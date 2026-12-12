@@ -1,5 +1,17 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
+
+const roundo = localFont({
+  src: [
+    { path: "./fonts/roundo-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/roundo-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/roundo-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/roundo-700.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-roundo",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Bank Sampah Syariah UINSA",
@@ -18,15 +30,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="id">
-      <head>
-        <link rel="preconnect" href="https://api.fontshare.com" />
-        <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="" />
-        <link
-          rel="stylesheet"
-          href="https://api.fontshare.com/v2/css?f[]=roundo@400,500,600,700&display=swap"
-        />
-      </head>
+    <html lang="id" className={roundo.variable}>
       <body>{children}</body>
     </html>
   );

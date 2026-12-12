@@ -20,8 +20,8 @@ export default function AdminInfoScreen() {
         <Text style={styles.judul}>Gunakan Dashboard Web</Text>
         <Text style={styles.pesan}>
           Halo {profil?.nama_lengkap || "Admin"}. Peran admin dikelola melalui
-          dashboard web agar pengelolaan akun, monitoring sistem, dan laporan
-          keuangan penuh lebih aman dan nyaman.
+          dashboard web agar pengelolaan akun, ringkasan operasional, dan
+          laporan keuangan penuh lebih aman dan nyaman.
         </Text>
 
         <View style={styles.aksi}>

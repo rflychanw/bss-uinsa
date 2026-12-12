@@ -157,12 +157,12 @@ export default function TarikTunaiAdminPage() {
       }
       setDaftar(getDaftarPenarikan());
     } else {
-      const namaBendahara = sesi?.nama || "Siti Nurhaliza (Bendahara)";
+      const namaBendahara = sesi?.nama || "Bendahara BSS";
       const updated = validasiPenarikanTunai(item.id, namaBendahara);
       setDaftar(updated);
     }
     setNotif(
-      `Penarikan ${item.id} sebesar ${rp(item.nominal)} (${formatMetodePenarikan(item.metode)}) untuk ${item.namaNasabah} (${item.nomorNasabah}) berhasil DIVALIDASI oleh Bendahara.`
+      `Penarikan ${item.id} sebesar ${rp(item.nominal)} (${formatMetodePenarikan(item.metode)}) untuk ${item.namaNasabah} (${item.nomorNasabah}) berhasil divalidasi oleh Bendahara.`
     );
     setTimeout(() => setNotif(""), 6000);
   };
@@ -221,7 +221,7 @@ export default function TarikTunaiAdminPage() {
         year: "numeric",
       }).format(new Date());
 
-      const namaBendahara = sesi?.nama || "Siti Nurhaliza (Bendahara)";
+      const namaBendahara = sesi?.nama || "Bendahara BSS";
 
       tambahPenarikan({
         nomorNasabah: nasabahTerpilih.nomor,

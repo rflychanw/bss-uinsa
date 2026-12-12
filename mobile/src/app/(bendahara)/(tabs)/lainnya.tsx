@@ -61,7 +61,7 @@ export default function BendaharaLainnyaScreen() {
         >
           <Ionicons name="pricetag-outline" size={22} color={warna.greenDeep} />
           <View style={{ flex: 1 }}>
-            <Text style={styles.menuJudul}>Master Pricelist</Text>
+            <Text style={styles.menuJudul}>Daftar Harga Sampah</Text>
             <Text style={styles.meta}>
               Ubah harga berlaku atau tambah jenis sampah baru
             </Text>

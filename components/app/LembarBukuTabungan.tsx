@@ -288,12 +288,7 @@ export default function LembarBukuTabungan({
 
   return (
     <section className="dsh__card" aria-label="Lembar Tabungan Nasabah" style={{ padding: "20px" }}>
-      {/* ==============================================================
-          1. HEADER KOP BUKU TABUNGAN:
-             - POJOK KIRI ATAS: LOGO UINSA (ASLI SESUAI GAMBAR BUKU)
-             - TENGAH: JUDUL "LEMBAR TABUNGAN NASABAH" + NO. REKENING, NASABAH, UNIT
-             - POJOK KANAN ATAS: LOGO BSS UINSA
-         ============================================================== */}
+      {/* Header Buku Tabungan */}
       <div
         className="dsh__tabunganhead"
         style={{
@@ -376,9 +371,7 @@ export default function LembarBukuTabungan({
         </div>
       </div>
 
-      {/* ==============================================================
-          2. DI ATAS TABEL: SEARCH DAN FILTER
-         ============================================================== */}
+      {/* Pencarian & Filter */}
       <div
         className="no-print"
         style={{
@@ -392,27 +385,27 @@ export default function LembarBukuTabungan({
           borderBottom: "1px dashed #e8e5dc",
         }}
       >
-        {/* SEARCH INPUT */}
-        <div style={{ display: "flex", gap: "8px", alignItems: "center", flex: "1 1 280px", maxWidth: "420px" }}>
-          <input
-            type="text"
-            className="dsh__input dsh__input--sm"
-            placeholder="Cari transaksi, sandi sampah, tanggal…"
-            value={kataKunci}
-            onChange={(e) => setKataKunci(e.target.value)}
-            style={{ width: "100%", background: "#ffffff" }}
-          />
-          {kataKunci && (
-            <button
-              type="button"
-              className="dsh__btnoutline"
-              style={{ padding: "4px 8px", fontSize: "12px", whiteSpace: "nowrap" }}
-              onClick={() => setKataKunci("")}
-            >
-              Reset
-            </button>
-          )}
-        </div>
+          {/* Pencarian */}
+          <div style={{ display: "flex", gap: "8px", alignItems: "center", flex: "1 1 280px", maxWidth: "420px" }}>
+            <input
+              type="text"
+              className="dsh__input dsh__input--sm"
+              placeholder="Cari transaksi, sandi sampah, tanggal…"
+              value={kataKunci}
+              onChange={(e) => setKataKunci(e.target.value)}
+              style={{ width: "100%", background: "#ffffff" }}
+            />
+            {kataKunci && (
+              <button
+                type="button"
+                className="dsh__btnoutline"
+                style={{ padding: "4px 8px", fontSize: "12px", whiteSpace: "nowrap" }}
+                onClick={() => setKataKunci("")}
+              >
+                Reset
+              </button>
+            )}
+          </div>
 
         {/* FILTER DROPDOWN & CETAK */}
         <div style={{ display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" }}>
@@ -443,9 +436,7 @@ export default function LembarBukuTabungan({
         </div>
       </div>
 
-      {/* ==============================================================
-          3. TABEL MUTASI BUKU TABUNGAN (7 KOLOM STANDAR DASHBOARD)
-         ============================================================== */}
+      {/* Tabel Mutasi Buku Tabungan */}
       <div className="dsh__tablewrap">
         <table className="dsh__table">
           <thead>
@@ -530,9 +521,7 @@ export default function LembarBukuTabungan({
         </table>
       </div>
 
-      {/* ==============================================================
-          4. TAB PADA BAWAH TABEL (TAB MUTASI & INFORMASI LEMBAR)
-         ============================================================== */}
+      {/* Tab Bawah Tabel */}
       <div
         className="no-print"
         style={{

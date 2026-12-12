@@ -14,6 +14,13 @@ import { subscribeBssDataUpdated } from "../../../lib/supabase/store";
 import { updateTahapPengepulSupabase } from "../../../lib/supabase/sync";
 import { ScreenAlert, useNotifikasi } from "../../../components/app/UiFeedback";
 
+const LABEL_TAHAP: Record<TahapAlur, string> = {
+  terkumpul: "Terkumpul",
+  dijual_ke_pengepul: "Dijual ke Pengepul",
+  uang_diterima: "Uang Diterima",
+  disalurkan_ke_nasabah: "Disalurkan ke Nasabah",
+};
+
 export default function PengepulAdmin() {
   const [sesi, setSesi] = useState<Sesi | null>(null);
   const [batches, setBatches] = useState<BatchPenjualanPengepul[]>(() =>
@@ -72,7 +79,11 @@ export default function PengepulAdmin() {
           selisihKasBss: selisih,
           tanggalDisalurkan:
             tahapBaru === "disalurkan_ke_nasabah"
-              ? "28 Okt 2026"
+              ? new Intl.DateTimeFormat("id-ID", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                }).format(new Date())
               : b.tanggalDisalurkan,
         };
       });
@@ -107,9 +118,9 @@ export default function PengepulAdmin() {
   return (
     <div className="dsh__page">
       <header className="dsh__head">
-        <h1 className="dsh__h1">Alur Penjualan Pengepul & Penyaluran Dana</h1>
+        <h1 className="dsh__h1">Penjualan ke Pengepul &amp; Bagi Hasil</h1>
         <p className="dsh__sub">
-          Manajemen 4 tahapan alur penjualan sampah ke mitra pengepul dan kalkulasi otomatis pembagian proporsional hak bagi hasil nasabah (FR-026 s.d FR-033).
+          Pantau empat tahap penjualan sampah ke mitra pengepul beserta pembagian proporsional hak tabungan nasabah.
         </p>
       </header>
 
@@ -120,9 +131,9 @@ export default function PengepulAdmin() {
       )}
       <ScreenAlert notif={errorNotif} onClose={tutupNotif} />
 
-      {/* Visualisasi 4 Tahap SRS */}
+      {/* Empat Tahapan Penyaluran */}
       <section className="dsh__card" aria-label="Visualisasi 4 Tahapan">
-        <h2 className="dsh__h2">4 Tahapan Alur Penyaluran (FR-029)</h2>
+        <h2 className="dsh__h2">Tahapan Penjualan &amp; Penyaluran</h2>
         <div className="dsh__pipeline">
           <div className="dsh__pipelinestep">
             <span className="dsh__stepbadge">Tahap 1</span>
@@ -150,12 +161,12 @@ export default function PengepulAdmin() {
         </div>
       </section>
 
-      {/* Rincian Batch & Kalkulasi Proporsional FR-033 */}
+      {/* Rincian Batch & Bagi Hasil */}
       <div className="dsh__split">
         <section className="dsh__card" aria-label="Rincian Pembagian Proporsional">
           <div className="dsh__cardhead">
             <div>
-              <h2 className="dsh__h2">Kalkulasi Proporsi Hak Nasabah</h2>
+              <h2 className="dsh__h2">Pembagian Hasil Nasabah</h2>
               <span className="dsh__meta">Batch: {batchAktif.nomorBatch} ({batchAktif.namaPengepul})</span>
             </div>
             <span
@@ -165,28 +176,17 @@ export default function PengepulAdmin() {
                   : "dsh__chip--amber"
               }`}
             >
-              {batchAktif.tahap.replace(/_/g, " ").toUpperCase()}
+              {LABEL_TAHAP[batchAktif.tahap] || batchAktif.tahap}
             </span>
           </div>
 
-          <div
-            style={{
-              background: "#fdf8ee",
-              border: "1px solid #ebd9b5",
-              borderRadius: "6px",
-              padding: "12px 14px",
-              fontSize: "13px",
-              color: "#774a06",
-              marginBottom: "16px",
-              lineHeight: 1.5,
-            }}
-          >
-            <strong>Transparansi Rumus Bagi Hasil Proporsional (FR-033 & BR-017):</strong>
-            <p style={{ margin: "4px 0 0 0" }}>
-              Pendapatan nasabah tidak dipatok di awal, melainkan dihitung otomatis saat uang penjualan dari pengepul diterima:
+          <div className="dsh__notebox" style={{ marginBottom: "16px" }}>
+            <strong>Perhitungan Bagi Hasil Wadiah:</strong>
+            <p>
+              Hasil nasabah dihitung saat uang penjualan diterima dari pengepul sesuai berat setoran masing-masing:
               <br />
-              <code style={{ background: "#f3e7cf", padding: "2px 6px", borderRadius: "4px", display: "inline-block", marginTop: "4px" }}>
-                Hak Nasabah = (Berat Setoran Nasabah / Total Berat Batch) × Total Dana Alokasi Nasabah
+              <code>
+                Hak Nasabah = (Berat Setoran Nasabah / Total Berat Batch) × Total Alokasi Nasabah
               </code>
             </p>
           </div>
@@ -205,7 +205,7 @@ export default function PengepulAdmin() {
               <tbody>
                 {batchAktif.penyaluran.length === 0 ? (
                   <tr>
-                    <td colSpan={5} style={{ textAlign: "center", padding: "20px", color: "#666" }}>
+                    <td colSpan={5} style={{ textAlign: "center", padding: "20px", color: "var(--ink-muted)" }}>
                       Belum ada rincian distribusi nasabah yang ditautkan ke batch ini.
                     </td>
                   </tr>
@@ -272,7 +272,7 @@ export default function PengepulAdmin() {
               </strong>
             </div>
             <div className="dsh__calcrow dsh__calcrow--highlight">
-              <span>Selisih Margin Operasional Kas BSS (FR-032):</span>
+              <span>Selisih untuk Kas Operasional BSS:</span>
               <strong>
                 {rp(
                   batchAktif.uangDiterima -
@@ -285,18 +285,8 @@ export default function PengepulAdmin() {
           <div className="dsh__actiongroup">
             {batchAktif.tahap !== "disalurkan_ke_nasabah" ? (
               sesi?.role === "admin" ? (
-                <div
-                  style={{
-                    background: "#f4f6f8",
-                    border: "1px solid #d0d7de",
-                    borderRadius: "6px",
-                    padding: "10px 14px",
-                    fontSize: "12px",
-                    color: "#57606a",
-                    lineHeight: 1.5,
-                  }}
-                >
-                  <strong>Hak Akses Pemantauan Admin (BR-011):</strong> Administrator memantau alur penyaluran dana secara read-only. Perubahan status menjadi <em>"Uang Telah Disalurkan"</em> dicatat oleh Bendahara (BR-012).
+                <div className="dsh__infobox">
+                  <strong>Catatan Wewenang:</strong> Admin hanya dapat memantau tahap penyaluran. Pembaruan status menjadi <em>Uang Telah Disalurkan</em> dicatat oleh Bendahara.
                 </div>
               ) : (
                 <button
@@ -309,7 +299,7 @@ export default function PengepulAdmin() {
                     )
                   }
                 >
-                  Tandai Uang Telah Disalurkan ke Nasabah (FR-028)
+                  Tandai Uang Disalurkan ke Nasabah
                 </button>
               )
             ) : (

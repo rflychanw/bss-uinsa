@@ -143,9 +143,7 @@ export default function PortalBssPage() {
             <div className="portal__intro">
               <h2>Portal Kerja Pengelola &amp; Pengawasan Kas</h2>
               <p>
-                Gerbang autentikasi terpisah bagi pengelola internal untuk
-                menjaga ketertiban pencatatan timbangan, validasi anggota, serta
-                pelaporan keuangan laboratorium FEBI.
+                Halaman masuk khusus petugas piket, bendahara kas, dan pengelola laboratorium FEBI UINSA.
               </p>
             </div>
 
@@ -153,7 +151,7 @@ export default function PortalBssPage() {
               <li className="portal__roleitem">
                 <span className="portal__rolecode">ADMIN</span>
                 <span className="portal__roledesc">
-                  Monitoring keaktifan, master pricelist &amp; manajemen akun staf
+                  Keaktifan penyetor, daftar harga sampah &amp; pengelolaan akun staf
                 </span>
               </li>
               <li className="portal__roleitem">

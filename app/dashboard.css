@@ -1,9 +1,4 @@
-/* ============================================================
-   BSS UINSA — dashboard (nasabah & petugas)
-   Satu bahasa dengan landing: bidang rata tanpa sudut bulat,
-   pemisah lewat nada (paper → paper-2 → card) dan jarak,
-   pil hanya untuk tombol.
-   ============================================================ */
+/* BSS UINSA Dashboard (Nasabah & Staf) */
 
 .dsh {
   display: grid;
@@ -569,9 +564,7 @@
   height: 26px;
 }
 
-/* ============================================================
-   ≥ 940px — sidebar menggantikan navigasi bawah
-   ============================================================ */
+/* Layar lebar: sidebar menggantikan navigasi bawah */
 
 @media (min-width: 940px) {
   .dsh {
@@ -995,7 +988,7 @@
   white-space: nowrap;
 }
 
-/* ---------- SRS v1.1 Penambahan Styling Bersih & Modern ---------- */
+/* Metrik & Kartu Ringkasan Dashboard */
 
 .dsh__statsgrid {
   display: grid;
@@ -1017,18 +1010,17 @@
   justify-content: space-between;
   padding: 20px 22px;
   border-radius: 10px;
-  background: #ffffff !important;
-  border: 1px solid rgba(23, 20, 15, 0.1);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
-  min-height: 140px;
+  background: var(--card);
+  border: 1px solid #dedad0;
+  min-height: 132px;
 }
 
 .dsh__statcard--accent {
-  border-color: rgba(222, 159, 54, 0.35);
+  border-color: rgba(138, 86, 8, 0.3);
 }
 
 .dsh__statcard--primary {
-  border-color: rgba(47, 125, 58, 0.35);
+  border-color: rgba(37, 99, 45, 0.3);
 }
 
 .dsh__statbadge {
@@ -1040,22 +1032,28 @@
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 6px;
-  background: #fdf5e6;
-  color: #9c6307;
+  background: #fdf6e6;
+  color: #8a5608;
   border: 1px solid #fae1b3;
   width: fit-content;
+}
+
+.dsh__statbadge--ok {
+  background: #eaf5eb;
+  color: #25632d;
+  border-color: #c8e6c9;
 }
 
 .dsh__statlabel {
   font-size: 13px;
   font-weight: 500;
-  color: #5c5546;
+  color: var(--ink-soft);
   margin: 0 0 10px 0;
   line-height: 1.3;
 }
 
 .dsh__statcard .dsh__big {
-  font-size: clamp(1.45rem, 1.25rem + 0.5vw, 1.85rem) !important;
+  font-size: clamp(1.45rem, 1.25rem + 0.5vw, 1.85rem);
   font-weight: 700;
   line-height: 1.15;
   color: var(--ink);
@@ -1108,15 +1106,13 @@
   border: 1px solid #bce1f1;
 }
 
-/* ============================================================
-   Kalkulator Pintar — Desain Rapi & Modern
-   ============================================================ */
+/* Kalkulator Setoran */
 
 .dsh__calc {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  background: #ffffff;
+  background: transparent;
   padding: 6px 0;
 }
 
@@ -1390,9 +1386,7 @@
   }
 }
 
-/* ============================================================
-   Tabel-Tabel Modern & Rapi
-   ============================================================ */
+/* Tabel Data */
 
 .dsh__tablewrap {
   width: 100%;
@@ -1476,16 +1470,13 @@
   border-radius: 4px;
 }
 
-/* ============================================================
-   Kartu Konten & Detail
-   ============================================================ */
+/* Kartu Konten & Detail */
 
 .dsh__card {
-  background: #ffffff !important;
-  border: 1px solid #e5e3db;
+  background: var(--card);
+  border: 1px solid #dedad0;
   border-radius: 10px;
   padding: clamp(16px, 2.4vw, 24px);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
@@ -1562,20 +1553,16 @@
 .dsh__tagbadge {
   display: inline-flex;
   align-items: center;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
-  color: #27632e;
-  background: #edf7ee;
-  border: 1px solid #c2e2c5;
-  padding: 2px 8px;
-  border-radius: 999px;
+  color: var(--ink-soft);
   line-height: 1.4;
   white-space: nowrap;
 }
 
 .dsh__carddesc {
   font-size: 13.5px;
-  color: #645e50;
+  color: var(--ink-soft);
   margin: 0 0 16px 0;
   line-height: 1.45;
 }
@@ -1992,6 +1979,42 @@
   margin: 0;
 }
 
+.dsh__notebox {
+  background: #fdf6e6;
+  border: 1px solid #ebd9b5;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: #614007;
+  line-height: 1.5;
+}
+
+.dsh__notebox p {
+  margin: 4px 0 0 0;
+}
+
+.dsh__notebox code {
+  background: #f3e7cf;
+  padding: 2px 6px;
+  border-radius: 4px;
+  display: inline-block;
+  margin-top: 4px;
+}
+
+.dsh__infobox {
+  background: var(--paper-2);
+  border: 1px solid #dedad0;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.dsh__mutedtext {
+  color: var(--ink-muted);
+}
+
 /* Syariah Flow */
 .dsh__flowsteps {
   display: grid;
@@ -2030,7 +2053,7 @@
 
 .dsh__flowstep p {
   font-size: 11.5px;
-  color: #716a5b;
+  color: var(--ink-muted);
   margin: 0;
   line-height: 1.35;
 }
@@ -2045,9 +2068,7 @@
   }
 }
 
-/* ============================================================
-   Dompet & Buku Tabungan Nasabah — Editorial Clean (Anti-Slop)
-   ============================================================ */
+/* Dompet & Buku Tabungan Nasabah */
 
 .dsh__wallet {
   background: var(--green-deep);
@@ -2275,9 +2296,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ============================================================
-   Floating Screen Alert & Modal Pop (Tampil Langsung pada Layar)
-   ============================================================ */
+/* Floating Screen Alert & Modal Overlay */
 
 @keyframes dshAlertSlide {
   from {

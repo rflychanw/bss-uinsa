@@ -1,8 +1,4 @@
-/* ============================================================
-   BSS UINSA — tokens
-   Palette lifted from the BSS UINSA emblem: amber #DE9F36 (ground),
-   green #399B45, blue #158AB7, near-black lettering.
-   ============================================================ */
+/* BSS UINSA — tokens (amber #DE9F36, green #399B45, blue #158AB7) */
 :root {
   --paper: #ecebe7;
   --paper-2: #dfddd7;
@@ -49,7 +45,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: "Roundo", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-family: var(--font-roundo), "Roundo", "Segoe UI", system-ui, -apple-system, sans-serif;
   font-size: var(--body);
   line-height: 1.6;
   font-weight: 400;
@@ -251,9 +247,7 @@ h3 {
   translate: 0 0;
 }
 
-/* ============================================================
-   header
-   ============================================================ */
+/* Header */
 .hdr {
   position: sticky;
   top: 0;
@@ -552,9 +546,7 @@ section[id] {
 }
 
 
-/* ============================================================
-   hero
-   ============================================================ */
+/* Hero */
 .hero {
   padding-block: clamp(28px, 4vw, 56px) clamp(56px, 7vw, 96px);
 }
@@ -782,9 +774,7 @@ section[id] {
   font-weight: 600;
 }
 
-/* ============================================================
-   cara kerja
-   ============================================================ */
+/* Cara kerja */
 .cara {
   padding-block: var(--gap-sec);
 }
@@ -895,9 +885,7 @@ section[id] {
   text-wrap: pretty;
 }
 
-/* ============================================================
-   kalkulator
-   ============================================================ */
+/* Kalkulator */
 .hitung {
   padding-block: var(--gap-sec);
 }
@@ -1131,9 +1119,7 @@ section[id] {
   background: var(--ink-soft);
 }
 
-/* ============================================================
-   program (statement + inline photographs)
-   ============================================================ */
+/* Program (statement + inline photographs) */
 .program {
   padding-block: var(--gap-sec);
 }
@@ -1177,9 +1163,7 @@ section[id] {
   align-self: start;
 }
 
-/* ============================================================
-   syariah panel
-   ============================================================ */
+/* Syariah panel */
 .syariah {
   background: var(--green-deep);
   color: var(--paper);
@@ -1244,9 +1228,7 @@ section[id] {
   margin-top: clamp(8px, 1.4vw, 18px);
 }
 
-/* ============================================================
-   kunjungi
-   ============================================================ */
+/* Kunjungi */
 .kunjungi {
   padding-block: var(--gap-sec);
 }
@@ -1315,9 +1297,7 @@ section[id] {
   text-wrap: pretty;
 }
 
-/* ============================================================
-   faq
-   ============================================================ */
+/* FAQ */
 .faq {
   padding-block: var(--gap-sec);
 }
@@ -1483,9 +1463,7 @@ section[id] {
   text-wrap: pretty;
 }
 
-/* ============================================================
-   cta
-   ============================================================ */
+/* CTA */
 .cta {
   background: var(--amber);
   color: var(--ink);
@@ -1519,9 +1497,7 @@ section[id] {
   max-width: 30ch;
 }
 
-/* ============================================================
-   footer
-   ============================================================ */
+/* Footer */
 .ftr {
   background: var(--ink);
   color: var(--paper);
@@ -1634,9 +1610,7 @@ section[id] {
   }
 }
 
-/* ============================================================
-   responsive
-   ============================================================ */
+/* Responsive */
 @media (max-width: 1080px) {
   .hero__grid {
     grid-template-columns: minmax(0, 1fr) clamp(280px, 40vw, 520px);
@@ -1868,9 +1842,7 @@ section[id] {
   }
 }
 
-/* ============================================================
-   halaman auth (masuk & daftar)
-   ============================================================ */
+/* Halaman auth (masuk & daftar) */
 
 .authload {
   min-height: 100dvh;
@@ -2314,11 +2286,7 @@ section[id] {
   color: var(--green);
 }
 
-/* ============================================================
-   PORTAL PENGELOLA BSS (/portal-bss)
-   Konsol masuk khusus internal: Admin, Bendahara, Petugas.
-   Satu bahasa material dengan BSS UINSA, tanpa ornamen berlebih.
-   ============================================================ */
+/* Portal pengelola BSS (/portal-bss) */
 
 .portal {
   min-height: 100dvh;

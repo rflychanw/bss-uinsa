@@ -272,13 +272,11 @@ export default function DashboardNasabah() {
       <header className="dsh__head">
         <h1 className="dsh__h1">Halo, {namaDepan}.</h1>
         <p className="dsh__sub">
-          Dompet Tabungan Wadiah Bank Sampah Syariah UINSA
+          Buku Tabungan Wadiah Bank Sampah Syariah UINSA
         </p>
       </header>
 
-      {/* ==============================================================
-          1. PANEL DOMPET DIGITAL (FLAT EDITORIAL SURFACE)
-         ============================================================== */}
+      {/* Panel Buku Tabungan */}
       <section className="dsh__wallet" aria-label="Dompet Tabungan Syariah">
         <div className="dsh__wallethead">
           <div className="dsh__walletid">
@@ -783,9 +781,7 @@ export default function DashboardNasabah() {
         </div>
       )}
 
-      {/* ==============================================================
-          3. NAVIGASI TAMPILAN BERANDA (RINGKASAN vs BUKU TABUNGAN FISIK)
-         ============================================================== */}
+      {/* Pilihan Tampilan Beranda */}
       <div className="dsh__filtertabs no-print" style={{ margin: "20px 0 16px 0" }} role="tablist">
         <button
           type="button"
@@ -949,25 +945,14 @@ export default function DashboardNasabah() {
             </div>
           </div>
 
-          {/* Transparansi Rumus */}
-          <div
-            style={{
-              background: "#fdf8ee",
-              border: "1px solid #ebd9b5",
-              borderRadius: "6px",
-              padding: "12px 14px",
-              fontSize: "13px",
-              color: "#774a06",
-              marginTop: "16px",
-              lineHeight: 1.5,
-            }}
-          >
-            <strong>Transparansi Rumus Bagi Hasil Proporsional (FR-033 & BR-017):</strong>
-            <p style={{ margin: "4px 0 0 0" }}>
-              Pendapatan nasabah tidak dipatok di awal, melainkan dihitung otomatis secara adil saat uang penjualan dari pengepul diterima:
+          {/* Rumus Pembagian Hasil */}
+          <div className="dsh__notebox" style={{ marginTop: "16px" }}>
+            <strong>Perhitungan Bagi Hasil Wadiah:</strong>
+            <p>
+              Hasil setor tidak dipatok di awal, melainkan dihitung sesuai proporsi berat setoranmu saat batch terjual ke pengepul:
               <br />
-              <code style={{ background: "#f3e7cf", padding: "2px 6px", borderRadius: "4px", display: "inline-block", marginTop: "4px" }}>
-                Hak Nasabah = (Berat Setoran Nasabah / Total Berat Batch) × Total Dana Alokasi Nasabah
+              <code>
+                Hak Nasabah = (Berat Setoran Nasabah / Total Berat Batch) × Total Alokasi Nasabah
               </code>
             </p>
           </div>

@@ -413,7 +413,7 @@ export default function DaftarPage() {
                   fontWeight: 700,
                   textTransform: "uppercase",
                   letterSpacing: "0.06em",
-                  color: "#736b5d",
+                  color: "var(--ink-muted)",
                   display: "block",
                   marginBottom: "2px",
                 }}
@@ -497,7 +497,7 @@ export default function DaftarPage() {
             </div>
           </div>
 
-          {/* ======================= DUMMY QRIS ======================= */}
+          {/* Kartu QRIS Pembayaran */}
           {metode === "qris" && (
             <div
               style={{
@@ -533,7 +533,7 @@ export default function DaftarPage() {
                   >
                     QRIS
                   </span>
-                  <span style={{ fontSize: "10px", fontWeight: 700, color: "#666" }}>
+                  <span style={{ fontSize: "10px", fontWeight: 700, color: "var(--ink-muted)" }}>
                     STANDAR PEMBAYARAN NASIONAL
                   </span>
                 </div>
@@ -556,7 +556,7 @@ export default function DaftarPage() {
                 <strong style={{ display: "block", fontSize: "14px", color: "#1a1a1a" }}>
                   BANK SAMPAH SYARIAH FEBI UINSA
                 </strong>
-                <span style={{ fontSize: "11px", color: "#666", display: "block" }}>
+                <span style={{ fontSize: "11px", color: "var(--ink-muted)", display: "block" }}>
                   NMID: ID1020261102998 • A01
                 </span>
                 <span
@@ -670,14 +670,14 @@ export default function DaftarPage() {
                 <p style={{ fontSize: "11px", color: "#555", margin: 0, lineHeight: 1.4 }}>
                   Scan dengan <b>BSI Mobile, BCA, Mandiri, BRI, GoPay, OVO, ShopeePay, DANA</b>, atau m-Banking apa saja.
                 </p>
-                <span style={{ fontSize: "10px", color: "#888", display: "block", marginTop: "4px" }}>
-                  Dicetak otomatis oleh Sistem Bank Sampah Syariah UINSA
+                <span style={{ fontSize: "10px", color: "#5c5648", display: "block", marginTop: "4px" }}>
+                  Bank Sampah Syariah UINSA
                 </span>
               </div>
             </div>
           )}
 
-          {/* ======================= VA BSI DENGAN FITUR SALIN ======================= */}
+          {/* Virtual Account BSI */}
           {metode === "va" && (
             <div
               style={{
@@ -689,7 +689,7 @@ export default function DaftarPage() {
               }}
             >
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
-                <span style={{ fontSize: "12px", color: "#666" }}>Bank Tujuan:</span>
+                <span style={{ fontSize: "12px", color: "var(--ink-muted)" }}>Bank Tujuan:</span>
                 <strong style={{ fontSize: "13px", color: "#221f19" }}>
                   Bank Syariah Indonesia (BSI)
                 </strong>
@@ -741,7 +741,7 @@ export default function DaftarPage() {
                     alignItems: "center",
                     gap: "5px",
                     boxShadow: "0 1px 2px rgba(0,0,0,0.04)",
-                    transition: "all 0.15s ease",
+                    transition: "background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease",
                   }}
                   title="Salin nomor Virtual Account ke clipboard"
                 >
@@ -750,7 +750,7 @@ export default function DaftarPage() {
               </div>
 
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px" }}>
-                <span style={{ color: "#666" }}>Atas Nama Rekening:</span>
+                <span style={{ color: "var(--ink-muted)" }}>Atas Nama Rekening:</span>
                 <span style={{ fontWeight: 600, color: "#333" }}>BSS FEBI UINSA</span>
               </div>
             </div>
@@ -769,13 +769,13 @@ export default function DaftarPage() {
               }}
             >
               <strong>Bayar Tunai di Meja Timbang:</strong>
-              <div style={{ marginTop: "2px", color: "#666" }}>
+              <div style={{ marginTop: "2px", color: "var(--ink-muted)" }}>
                 Biaya administrasi Rp 10.000 dapat diserahkan langsung kepada Petugas Jaga saat penimbangan setoran perdana di Pos Meja Timbang BSS FEBI UINSA.
               </div>
             </div>
           )}
 
-          {/* ======================= UPLOAD 1: BUKTI PEMBAYARAN / STRUK ======================= */}
+          {/* Upload 1: Bukti Pembayaran */}
           <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
             <div
               style={{
@@ -846,7 +846,7 @@ export default function DaftarPage() {
                   padding: "16px 14px",
                   textAlign: "center",
                   cursor: "pointer",
-                  transition: "all 0.2s ease",
+                  transition: "border-color 0.2s ease, background-color 0.2s ease",
                   outline: "none",
                 }}
               >
@@ -877,7 +877,7 @@ export default function DaftarPage() {
                     <div style={{ fontSize: "13px", fontWeight: 600, color: "#221f19" }}>
                       Pilih struk transfer / bukti bayar QRIS / VA
                     </div>
-                    <p style={{ fontSize: "11px", color: "#736b5d", margin: "4px 0 0" }}>
+                    <p style={{ fontSize: "11px", color: "var(--ink-muted)", margin: "4px 0 0" }}>
                       {metode === "tunai"
                         ? "Lampirkan tanda terima jika ada titipan uang muka"
                         : "Wajib lampirkan screenshot struk transfer yang berhasil"}
@@ -1059,7 +1059,7 @@ export default function DaftarPage() {
             </div>
           </div>
 
-          {/* ======================= UPLOAD 2: BUKTI FOLLOW IG BSS ======================= */}
+          {/* Upload 2: Bukti Follow IG BSS */}
           <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
             <label
               className="auth__label"
@@ -1113,7 +1113,7 @@ export default function DaftarPage() {
                   padding: "16px 14px",
                   textAlign: "center",
                   cursor: "pointer",
-                  transition: "all 0.2s ease",
+                  transition: "border-color 0.2s ease, background-color 0.2s ease",
                   outline: "none",
                 }}
               >
@@ -1145,7 +1145,7 @@ export default function DaftarPage() {
                     <div style={{ fontSize: "13px", fontWeight: 600, color: "#221f19" }}>
                       Pilih screenshot follow @bss_uinsa
                     </div>
-                    <p style={{ fontSize: "11px", color: "#736b5d", margin: "4px 0 0" }}>
+                    <p style={{ fontSize: "11px", color: "var(--ink-muted)", margin: "4px 0 0" }}>
                       Lampirkan tangkapan layar akun yang sudah memfollow @bss_uinsa
                     </p>
                   </>
@@ -1234,7 +1234,7 @@ export default function DaftarPage() {
             )}
           </div>
 
-          {/* ======================= UPLOAD 3: BUKTI FOLLOW IG LAB FEBI ======================= */}
+          {/* Upload 3: Bukti Follow IG Lab FEBI */}
           <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
             <label
               className="auth__label"
@@ -1288,7 +1288,7 @@ export default function DaftarPage() {
                   padding: "16px 14px",
                   textAlign: "center",
                   cursor: "pointer",
-                  transition: "all 0.2s ease",
+                  transition: "border-color 0.2s ease, background-color 0.2s ease",
                   outline: "none",
                 }}
               >
@@ -1320,7 +1320,7 @@ export default function DaftarPage() {
                     <div style={{ fontSize: "13px", fontWeight: 600, color: "#221f19" }}>
                       Pilih screenshot follow Lab FEBI UINSA
                     </div>
-                    <p style={{ fontSize: "11px", color: "#736b5d", margin: "4px 0 0" }}>
+                    <p style={{ fontSize: "11px", color: "var(--ink-muted)", margin: "4px 0 0" }}>
                       Lampirkan tangkapan layar akun yang sudah memfollow Lab FEBI
                     </p>
                   </>

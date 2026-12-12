@@ -355,7 +355,7 @@ export default function AktivasiAkunPage() {
                       style={{
                         display: "block",
                         fontSize: "11px",
-                        color: "#666",
+                        color: "var(--ink-muted)",
                         marginTop: "6px",
                         wordBreak: "break-all",
                         fontWeight: 500,
@@ -417,7 +417,7 @@ export default function AktivasiAkunPage() {
                       style={{
                         display: "block",
                         fontSize: "11px",
-                        color: "#666",
+                        color: "var(--ink-muted)",
                         marginTop: "6px",
                         wordBreak: "break-all",
                         fontWeight: 500,
@@ -513,7 +513,7 @@ export default function AktivasiAkunPage() {
         </div>
 
         {antreanTerfilter.length === 0 ? (
-          <div style={{ padding: "40px 20px", textAlign: "center", color: "#666" }}>
+          <div style={{ padding: "40px 20px", textAlign: "center", color: "var(--ink-muted)" }}>
             <p style={{ fontSize: "15px", fontWeight: 600, color: "#17140f", marginBottom: "6px" }}>
               Tidak Ada Antrean Verifikasi
             </p>

@@ -53,12 +53,12 @@ export default function PetugasDashboardPage() {
       }
       muatUlangData();
     } else {
-      const namaPetugas = sesi?.nama || "Ahmad Fauzi (Petugas Piket)";
+      const namaPetugas = sesi?.nama || "Petugas Piket BSS";
       const updated = verifikasiSetoran(item.id, namaPetugas);
       setRiwayat(updated);
     }
     setSuksesMsg(
-      `Setoran ${item.id} (${rp(item.estimasiNilai)}) atas nama ${item.namaNasabah} berhasil DIVERIFIKASI oleh Petugas Jaga dan langsung masuk ke Saldo Valid Nasabah.`
+      `Setoran ${item.id} (${rp(item.estimasiNilai)}) atas nama ${item.namaNasabah} berhasil diverifikasi dan langsung masuk ke saldo nasabah.`
     );
     setTimeout(() => setSuksesMsg(null), 6000);
   };
@@ -226,7 +226,7 @@ export default function PetugasDashboardPage() {
           <div>
             <h2 className="dsh__h2">Riwayat Pencatatan Setoran</h2>
             <p className="dsh__carddesc" style={{ marginBottom: 0, marginTop: "4px" }}>
-              Filter hari, bulan, dan tahun untuk memantau data penimbangan pos jaga secara presisi.
+              Saring data penimbangan pos jaga berdasarkan hari, bulan, atau tahun.
             </p>
           </div>
         </div>
@@ -258,7 +258,7 @@ export default function PetugasDashboardPage() {
               style={{
                 fontSize: "11px",
                 fontWeight: 700,
-                color: "#666",
+                color: "var(--ink-muted)",
                 textTransform: "uppercase",
               }}
             >
@@ -279,7 +279,7 @@ export default function PetugasDashboardPage() {
               style={{
                 fontSize: "11px",
                 fontWeight: 700,
-                color: "#666",
+                color: "var(--ink-muted)",
                 textTransform: "uppercase",
               }}
             >
@@ -306,7 +306,7 @@ export default function PetugasDashboardPage() {
               style={{
                 fontSize: "11px",
                 fontWeight: 700,
-                color: "#666",
+                color: "var(--ink-muted)",
                 textTransform: "uppercase",
               }}
             >
@@ -331,7 +331,7 @@ export default function PetugasDashboardPage() {
               style={{
                 fontSize: "11px",
                 fontWeight: 700,
-                color: "#666",
+                color: "var(--ink-muted)",
                 textTransform: "uppercase",
               }}
             >
@@ -469,8 +469,8 @@ export default function PetugasDashboardPage() {
                         )}
                       </td>
                       <td>
-                        <span className="dsh__subtext" style={{ color: "#444" }}>
-                          {item.dicatatOleh || "Ahmad Fauzi"}
+                        <span className="dsh__subtext" style={{ color: "var(--ink-soft)" }}>
+                          {item.dicatatOleh || "Petugas Piket BSS"}
                         </span>
                       </td>
                     </tr>
